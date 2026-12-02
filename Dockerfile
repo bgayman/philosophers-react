@@ -19,8 +19,8 @@ RUN npm run build
 # Stage 2: Serve the static files using a lightweight web server
 FROM nginx:alpine
 
-# Substitute only MAPKIT_JS_TOKEN at container startup so Nginx variables like $uri stay intact
-ENV NGINX_ENVSUBST_FILTER=^MAPKIT_JS_TOKEN$
+# Substitute only MAPKIT_JS_TOKEN and MAPKIT_JS_TOKEN_APP at startup so Nginx variables like $host/$uri stay intact
+ENV NGINX_ENVSUBST_FILTER=^MAPKIT_JS_TOKEN(_APP)?$
 
 # Copy the NGINX configuration template (rendered to /etc/nginx/conf.d/default.conf on boot)
 COPY nginx.conf /etc/nginx/templates/default.conf.template
