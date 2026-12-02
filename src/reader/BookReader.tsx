@@ -111,7 +111,7 @@ const BookReader: React.FC = () => {
   const routeState = (location.state as ReaderRouteState | null) ?? null;
 
   const [settings, setSettings] = useState<ReaderSettings>(() => loadReaderSettings());
-  const theme = READER_THEMES[settings.theme] ?? READER_THEMES.paper;
+  const theme = READER_THEMES[settings.theme] ?? READER_THEMES.light;
 
   const [meta, setMeta] = useState<ReaderBookMeta | null>(routeState?.book ?? null);
   const [rawPayload, setRawPayload] = useState<RawBookPayload | null>(null);
@@ -371,10 +371,58 @@ const BookReader: React.FC = () => {
   }, [pageMetrics.isSpread, pages.length]);
 
   const stepSize = pageMetrics.isSpread ? 2 : 1;
+  const spreadWidth = pageMetrics.isSpread
+    ? pageMetrics.pageCardWidth * 2
+    : pageMetrics.pageCardWidth;
+  const interPageGap = 20;
+  const slotStride = spreadWidth + interPageGap;
+
+  // ---------- SLIDE TRANSITION STATE (matches iOS UIPageViewController .scroll) ----------
+  const [slideOffsetX, setSlideOffsetX] = useState<number>(0);
+  const [isSliding, setIsSliding] = useState<boolean>(false);
+  const slideTargetRef = useRef<number | null>(null);
+  const slideTimeoutRef = useRef<number | null>(null);
+
+  const clearSlideTimer = useCallback(() => {
+    if (slideTimeoutRef.current !== null) {
+      window.clearTimeout(slideTimeoutRef.current);
+      slideTimeoutRef.current = null;
+    }
+  }, []);
+
+  const commitSlide = useCallback(() => {
+    clearSlideTimer();
+    const target = slideTargetRef.current;
+    slideTargetRef.current = null;
+    setIsSliding(false);
+    setSlideOffsetX(0);
+    if (target !== null && target >= 0 && target < pages.length) {
+      pendingRestoreOffsetRef.current = null;
+      setPageIndex(target);
+      const p = pages[target];
+      if (p) {
+        setCurrentCharOffset(p.charStart);
+      }
+    }
+  }, [clearSlideTimer, pages]);
+
+  // Cancel any active slide if geometry, layout, or book changes
+  useEffect(() => {
+    clearSlideTimer();
+    slideTargetRef.current = null;
+    setIsSliding(false);
+    setSlideOffsetX(0);
+  }, [clearSlideTimer, spreadWidth, settings.layout, bookId]);
+
+  useEffect(() => () => clearSlideTimer(), [clearSlideTimer]);
 
   const goToPage = useCallback(
     (nextIdx: number) => {
       if (pages.length === 0) return;
+      clearSlideTimer();
+      slideTargetRef.current = null;
+      setIsSliding(false);
+      setSlideOffsetX(0);
       let clamped = Math.min(Math.max(nextIdx, 0), pages.length - 1);
       if (pageMetrics.isSpread) {
         clamped = clamped - (clamped % 2);
@@ -386,16 +434,46 @@ const BookReader: React.FC = () => {
         setCurrentCharOffset(p.charStart);
       }
     },
-    [pages, pageMetrics.isSpread]
+    [clearSlideTimer, pages, pageMetrics.isSpread]
+  );
+
+  const slideToNeighbor = useCallback(
+    (direction: 1 | -1) => {
+      if (pages.length === 0) return;
+      // If a slide is already mid-flight, jump cleanly so rapid taps never stall
+      if (slideTargetRef.current !== null) {
+        goToPage(slideTargetRef.current + direction * stepSize);
+        return;
+      }
+      const target = pageIndex + direction * stepSize;
+      if (target < 0 || target >= pages.length) return;
+
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReducedMotion) {
+        goToPage(target);
+        return;
+      }
+
+      clearSlideTimer();
+      slideTargetRef.current = target;
+      setIsSliding(true);
+      setSlideOffsetX(direction === 1 ? -slotStride : slotStride);
+      slideTimeoutRef.current = window.setTimeout(() => {
+        commitSlide();
+      }, 340);
+    },
+    [clearSlideTimer, commitSlide, goToPage, pageIndex, pages.length, slotStride, stepSize]
   );
 
   const nextPage = useCallback(() => {
-    goToPage(pageIndex + stepSize);
-  }, [goToPage, pageIndex, stepSize]);
+    slideToNeighbor(1);
+  }, [slideToNeighbor]);
 
   const prevPage = useCallback(() => {
-    goToPage(pageIndex - stepSize);
-  }, [goToPage, pageIndex, stepSize]);
+    slideToNeighbor(-1);
+  }, [slideToNeighbor]);
 
   // Keyboard navigation in Pages mode
   useEffect(() => {
@@ -415,21 +493,81 @@ const BookReader: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [settings.layout, nextPage, prevPage, drawerTab]);
 
-  // Touch swipe navigation in Pages mode
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  // Interactive touch drag & swipe-to-slide in Pages mode
+  const suppressClickUntilRef = useRef<number>(0);
+  const touchDragRef = useRef<{
+    startX: number;
+    startY: number;
+    startTime: number;
+    locked: 'none' | 'horizontal' | 'vertical';
+    lastDx: number;
+  } | null>(null);
+
   const handleTouchStart = (e: React.TouchEvent) => {
     if (e.touches.length !== 1) return;
-    touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-  };
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (!touchStartRef.current || e.changedTouches.length !== 1) return;
-    const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
-    const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
-    touchStartRef.current = null;
-    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      if (dx < 0) nextPage();
-      else prevPage();
+    if (isSliding && slideTargetRef.current !== null) {
+      commitSlide();
     }
+    touchDragRef.current = {
+      startX: e.touches[0].clientX,
+      startY: e.touches[0].clientY,
+      startTime: Date.now(),
+      locked: 'none',
+      lastDx: 0,
+    };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    const drag = touchDragRef.current;
+    if (!drag || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - drag.startX;
+    const dy = e.touches[0].clientY - drag.startY;
+
+    if (drag.locked === 'none') {
+      if (Math.hypot(dx, dy) < 8) return;
+      drag.locked = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'horizontal' : 'vertical';
+    }
+    if (drag.locked !== 'horizontal') return;
+
+    const canPrevNow = pageIndex > 0;
+    const canNextNow = pageIndex + stepSize < pages.length;
+    let adjusted = dx;
+    if ((dx > 0 && !canPrevNow) || (dx < 0 && !canNextNow)) {
+      adjusted = dx * 0.25;
+    }
+    drag.lastDx = adjusted;
+    setIsSliding(false);
+    setSlideOffsetX(adjusted);
+  };
+
+  const handleTouchEnd = () => {
+    const drag = touchDragRef.current;
+    touchDragRef.current = null;
+    if (!drag || drag.locked !== 'horizontal') return;
+    suppressClickUntilRef.current = Date.now() + 280;
+
+    const dt = Math.max(Date.now() - drag.startTime, 1);
+    const velocity = drag.lastDx / dt;
+    const canPrevNow = pageIndex > 0;
+    const canNextNow = pageIndex + stepSize < pages.length;
+
+    clearSlideTimer();
+    if ((drag.lastDx < -spreadWidth * 0.2 || velocity < -0.4) && canNextNow) {
+      slideTargetRef.current = pageIndex + stepSize;
+      setIsSliding(true);
+      setSlideOffsetX(-slotStride);
+    } else if ((drag.lastDx > spreadWidth * 0.2 || velocity > 0.4) && canPrevNow) {
+      slideTargetRef.current = pageIndex - stepSize;
+      setIsSliding(true);
+      setSlideOffsetX(slotStride);
+    } else {
+      slideTargetRef.current = null;
+      setIsSliding(true);
+      setSlideOffsetX(0);
+    }
+    slideTimeoutRef.current = window.setTimeout(() => {
+      commitSlide();
+    }, 340);
   };
 
   // ---------- SCROLL MODE STATE & VIRTUALIZED RENDERING ----------
@@ -581,6 +719,95 @@ const BookReader: React.FC = () => {
   const rightPage = pageMetrics.isSpread ? pages[pageIndex + 1] ?? null : null;
   const canGoPrev = pageIndex > 0;
   const canGoNext = pageIndex + stepSize < pages.length;
+
+  const renderSpreadSlot = (slotStartIndex: number) => {
+    const slotLeft = slotStartIndex >= 0 ? pages[slotStartIndex] ?? null : null;
+    const slotRight =
+      pageMetrics.isSpread && slotStartIndex >= 0 ? pages[slotStartIndex + 1] ?? null : null;
+
+    if (!slotLeft) {
+      return (
+        <div
+          style={{
+            width: `${spreadWidth}px`,
+            height: `${pageMetrics.pageCardHeight}px`,
+            flexShrink: 0,
+            backgroundColor: theme.background,
+          }}
+        />
+      );
+    }
+
+    return (
+      <div
+        style={{
+          width: `${spreadWidth}px`,
+          height: `${pageMetrics.pageCardHeight}px`,
+          flexShrink: 0,
+          display: 'flex',
+          flexDirection: 'row',
+          position: 'relative',
+          backgroundColor: theme.pageBackground,
+        }}
+      >
+        <ReaderPageView
+          page={slotLeft}
+          totalPages={paginationDone ? pages.length : null}
+          pageWidth={pageMetrics.pageCardWidth}
+          pageHeight={pageMetrics.pageCardHeight}
+          horizontalPadding={pageMetrics.horizontalPadding}
+          headerHeight={pageMetrics.headerHeight}
+          footerHeight={pageMetrics.footerHeight}
+          theme={theme}
+          highlightCharOffset={highlightCharOffset}
+          bookTitle={meta?.title ?? ''}
+          onAnchorClick={handleAnchorClick}
+        />
+
+        {pageMetrics.isSpread && (
+          <>
+            {/* Subtle center spine shadow */}
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                left: `${pageMetrics.pageCardWidth - 14}px`,
+                top: 0,
+                bottom: 0,
+                width: '28px',
+                background: `linear-gradient(to right, transparent, ${theme.shadow}, transparent)`,
+                pointerEvents: 'none',
+                zIndex: 5,
+              }}
+            />
+            {slotRight ? (
+              <ReaderPageView
+                page={slotRight}
+                totalPages={paginationDone ? pages.length : null}
+                pageWidth={pageMetrics.pageCardWidth}
+                pageHeight={pageMetrics.pageCardHeight}
+                horizontalPadding={pageMetrics.horizontalPadding}
+                headerHeight={pageMetrics.headerHeight}
+                footerHeight={pageMetrics.footerHeight}
+                theme={theme}
+                highlightCharOffset={highlightCharOffset}
+                bookTitle={authorText || meta?.title || ''}
+                onAnchorClick={handleAnchorClick}
+              />
+            ) : (
+              <div
+                style={{
+                  width: `${pageMetrics.pageCardWidth}px`,
+                  height: `${pageMetrics.pageCardHeight}px`,
+                  backgroundColor: theme.pageBackground,
+                }}
+              />
+            )}
+          </>
+        )}
+      </div>
+    );
+  };
 
   const iconBtnStyle: React.CSSProperties = {
     border: 'none',
@@ -800,10 +1027,12 @@ const BookReader: React.FC = () => {
             ) : (
               <div
                 onTouchStart={handleTouchStart}
+                onTouchMove={handleTouchMove}
                 onTouchEnd={handleTouchEnd}
+                onTouchCancel={handleTouchEnd}
                 onClick={(e) => {
                   // On touch/narrow screens, tapping left/right edges turns the page if user isn't selecting text
-                  if (!pageMetrics.isPhone) return;
+                  if (!pageMetrics.isPhone || Date.now() < suppressClickUntilRef.current) return;
                   const sel = window.getSelection()?.toString();
                   if (sel && sel.length > 0) return;
                   const rect = e.currentTarget.getBoundingClientRect();
@@ -818,6 +1047,7 @@ const BookReader: React.FC = () => {
                   width: '100%',
                   height: '100%',
                   position: 'relative',
+                  touchAction: 'pan-y',
                 }}
               >
                 {/* Left Turn Button (desktop & tablet) */}
@@ -850,75 +1080,44 @@ const BookReader: React.FC = () => {
                   </button>
                 )}
 
-                {/* Book Frame (Single Page or Two-Page Open-Book Spread) */}
+                {/* Book Frame Viewport with 3-slot horizontal slide track */}
                 <div
                   style={{
-                    display: 'flex',
-                    flexDirection: 'row',
+                    width: `${spreadWidth}px`,
+                    height: `${pageMetrics.pageCardHeight}px`,
                     position: 'relative',
                     borderRadius: pageMetrics.isPhone ? 0 : '6px',
                     overflow: 'hidden',
+                    backgroundColor: theme.background,
                     boxShadow: pageMetrics.isPhone
                       ? 'none'
                       : `0 10px 32px ${theme.shadow}, 0 1px 4px ${theme.shadow}`,
                     border: pageMetrics.isPhone ? 'none' : `1px solid ${theme.border}`,
                   }}
                 >
-                  <ReaderPageView
-                    page={leftPage}
-                    totalPages={paginationDone ? pages.length : null}
-                    pageWidth={pageMetrics.pageCardWidth}
-                    pageHeight={pageMetrics.pageCardHeight}
-                    horizontalPadding={pageMetrics.horizontalPadding}
-                    headerHeight={pageMetrics.headerHeight}
-                    footerHeight={pageMetrics.footerHeight}
-                    theme={theme}
-                    highlightCharOffset={highlightCharOffset}
-                    bookTitle={meta?.title ?? ''}
-                    onAnchorClick={handleAnchorClick}
-                  />
-
-                  {pageMetrics.isSpread && (
-                    <>
-                      {/* Subtle center spine shadow */}
-                      <div
-                        aria-hidden="true"
-                        style={{
-                          position: 'absolute',
-                          left: `${pageMetrics.pageCardWidth - 14}px`,
-                          top: 0,
-                          bottom: 0,
-                          width: '28px',
-                          background: `linear-gradient(to right, transparent, ${theme.shadow}, transparent)`,
-                          pointerEvents: 'none',
-                          zIndex: 5,
-                        }}
-                      />
-                      {rightPage ? (
-                        <ReaderPageView
-                          page={rightPage}
-                          totalPages={paginationDone ? pages.length : null}
-                          pageWidth={pageMetrics.pageCardWidth}
-                          pageHeight={pageMetrics.pageCardHeight}
-                          horizontalPadding={pageMetrics.horizontalPadding}
-                          headerHeight={pageMetrics.headerHeight}
-                          footerHeight={pageMetrics.footerHeight}
-                          theme={theme}
-                          highlightCharOffset={highlightCharOffset}
-                          bookTitle={meta?.title ?? ''}
-                          onAnchorClick={handleAnchorClick}
-                        />
-                      ) : (
-                        <div
-                          style={{
-                            width: `${pageMetrics.pageCardWidth}px`,
-                            height: `${pageMetrics.pageCardHeight}px`,
-                            backgroundColor: theme.pageBackground,
-                          }}
-                        />
-                      )}
-                    </>
-                  )}
+                  <div
+                    onTransitionEnd={(e) => {
+                      if (e.target === e.currentTarget && e.propertyName === 'transform') {
+                        commitSlide();
+                      }
+                    }}
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      gap: `${interPageGap}px`,
+                      width: `${spreadWidth * 3 + interPageGap * 2}px`,
+                      height: `${pageMetrics.pageCardHeight}px`,
+                      transform: `translate3d(${-slotStride + slideOffsetX}px, 0, 0)`,
+                      transition: isSliding
+                        ? 'transform 300ms cubic-bezier(0.22, 1, 0.36, 1)'
+                        : 'none',
+                      willChange: 'transform',
+                    }}
+                  >
+                    {renderSpreadSlot(pageIndex - stepSize)}
+                    {renderSpreadSlot(pageIndex)}
+                    {renderSpreadSlot(pageIndex + stepSize)}
+                  </div>
                 </div>
 
                 {/* Right Turn Button (desktop & tablet) */}

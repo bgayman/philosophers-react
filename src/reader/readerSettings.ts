@@ -24,64 +24,76 @@ export interface ReaderTheme {
   text: string;
   mutedText: string;
   accent: string;
+  highlightSolid: string;
   border: string;
   chromeBackground: string;
   shadow: string;
   highlight: string;
 }
 
+/**
+ * Matches the iOS Philosophers reader color palette (`UIColor+Application.swift` & `Colors.xcassets`):
+ * - Light (iOS default): `#FFFFFF` page, `#F0F1F3` canvas (`rootBackgroundColor`), `#5A6A80` ink (`unselectedColor`),
+ *   `#4658AA` links (`linkColor`), `#A4B2EE` highlights (`highlightColor`).
+ * - Paper & Sepia: iOS warm tan family (`#F7EAD4` / `#F5E9DA` / `#F8F1E2`) paired with slate ink & periwinkle links.
+ * - Dark (iOS dark mode): deep slate-black canvas, `#F0F1F3` ink (`unselectedColor`), `#A4B2EE` links & highlights.
+ */
 export const READER_THEMES: Record<ReaderThemeId, ReaderTheme> = {
-  paper: {
-    id: 'paper',
-    name: 'Paper',
-    background: '#F3EFE6',
-    pageBackground: '#FAF7F0',
-    text: '#1F1D1A',
-    mutedText: 'rgba(31, 29, 26, 0.58)',
-    accent: '#235789',
-    border: 'rgba(31, 29, 26, 0.12)',
-    chromeBackground: 'rgba(250, 247, 240, 0.92)',
-    shadow: 'rgba(31, 29, 26, 0.09)',
-    highlight: 'rgba(35, 87, 137, 0.22)',
-  },
   light: {
     id: 'light',
     name: 'Light',
-    background: '#F4F4F5',
+    background: '#F0F1F3',
     pageBackground: '#FFFFFF',
-    text: '#18181B',
-    mutedText: 'rgba(24, 24, 27, 0.56)',
-    accent: '#235789',
-    border: 'rgba(24, 24, 27, 0.1)',
-    chromeBackground: 'rgba(255, 255, 255, 0.92)',
-    shadow: 'rgba(0, 0, 0, 0.08)',
-    highlight: 'rgba(35, 87, 137, 0.2)',
+    text: '#5A6A80',
+    mutedText: 'rgba(90, 106, 128, 0.58)',
+    accent: '#4658AA',
+    highlightSolid: '#A4B2EE',
+    border: 'rgba(90, 106, 128, 0.14)',
+    chromeBackground: 'rgba(248, 249, 251, 0.92)',
+    shadow: 'rgba(74, 81, 103, 0.10)',
+    highlight: 'rgba(164, 178, 238, 0.25)',
+  },
+  paper: {
+    id: 'paper',
+    name: 'Tan',
+    background: '#F5E9DA',
+    pageBackground: '#FBF6EE',
+    text: '#4B4F5A',
+    mutedText: 'rgba(75, 79, 90, 0.58)',
+    accent: '#4658AA',
+    highlightSolid: '#A4B2EE',
+    border: 'rgba(75, 79, 90, 0.13)',
+    chromeBackground: 'rgba(247, 234, 212, 0.92)',
+    shadow: 'rgba(75, 79, 90, 0.10)',
+    highlight: 'rgba(164, 178, 238, 0.28)',
   },
   sepia: {
     id: 'sepia',
     name: 'Sepia',
-    background: '#EAE0C8',
-    pageBackground: '#F4ECD8',
-    text: '#3A2E21',
-    mutedText: 'rgba(58, 46, 33, 0.6)',
-    accent: '#8C4A1C',
-    border: 'rgba(58, 46, 33, 0.14)',
-    chromeBackground: 'rgba(244, 236, 216, 0.93)',
-    shadow: 'rgba(58, 46, 33, 0.12)',
-    highlight: 'rgba(140, 74, 28, 0.22)',
+    background: '#EADCC6',
+    pageBackground: '#F7EAD4',
+    text: '#4B4F5A',
+    mutedText: 'rgba(75, 79, 90, 0.62)',
+    accent: '#475D80',
+    highlightSolid: '#A4B2EE',
+    border: 'rgba(75, 79, 90, 0.15)',
+    chromeBackground: 'rgba(245, 233, 218, 0.94)',
+    shadow: 'rgba(75, 79, 90, 0.12)',
+    highlight: 'rgba(164, 178, 238, 0.30)',
   },
   dark: {
     id: 'dark',
     name: 'Dark',
-    background: '#111113',
-    pageBackground: '#18181B',
-    text: '#E6E3DC',
-    mutedText: 'rgba(230, 227, 220, 0.55)',
-    accent: '#78A9DF',
-    border: 'rgba(230, 227, 220, 0.12)',
-    chromeBackground: 'rgba(24, 24, 27, 0.92)',
+    background: '#161A24',
+    pageBackground: '#0E1117',
+    text: '#F0F1F3',
+    mutedText: 'rgba(240, 241, 243, 0.55)',
+    accent: '#A4B2EE',
+    highlightSolid: '#A4B2EE',
+    border: 'rgba(240, 241, 243, 0.12)',
+    chromeBackground: 'rgba(22, 26, 36, 0.92)',
     shadow: 'rgba(0, 0, 0, 0.45)',
-    highlight: 'rgba(120, 169, 223, 0.26)',
+    highlight: 'rgba(164, 178, 238, 0.25)',
   },
 };
 
@@ -154,7 +166,7 @@ export function computeHorizontalPadding(settings: ReaderSettings, width: number
   return margin + extra;
 }
 
-const STORAGE_KEY = 'philosophers_reader_settings_v1';
+const STORAGE_KEY = 'philosophers_reader_settings_v2';
 
 export function defaultReaderSettings(): ReaderSettings {
   const isWide = typeof window !== 'undefined' ? window.innerWidth >= 768 : true;
@@ -167,7 +179,7 @@ export function defaultReaderSettings(): ReaderSettings {
     hyphenation: true,
     layout: 'pages',
     showsPageNumbers: false,
-    theme: 'paper',
+    theme: 'light',
   };
 }
 

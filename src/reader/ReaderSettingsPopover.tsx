@@ -22,7 +22,7 @@ interface ReaderSettingsPopoverProps {
   onClose: () => void;
 }
 
-const THEME_ORDER: ReaderThemeId[] = ['paper', 'light', 'sepia', 'dark'];
+const THEME_ORDER: ReaderThemeId[] = ['light', 'paper', 'sepia', 'dark'];
 
 export const ReaderSettingsPopover: React.FC<ReaderSettingsPopoverProps> = ({
   settings,
@@ -82,9 +82,9 @@ export const ReaderSettingsPopover: React.FC<ReaderSettingsPopoverProps> = ({
     fontSize: '13px',
     fontWeight: active ? 600 : 500,
     cursor: 'pointer',
-    backgroundColor: active ? theme.pageBackground : 'transparent',
+    backgroundColor: active ? theme.highlight : 'transparent',
     color: active ? theme.text : theme.mutedText,
-    boxShadow: active ? `0 1px 3px ${theme.shadow}` : 'none',
+    boxShadow: active ? `0 1px 2px ${theme.shadow}` : 'none',
     transition: 'all 0.14s ease',
   });
 
@@ -113,7 +113,7 @@ export const ReaderSettingsPopover: React.FC<ReaderSettingsPopoverProps> = ({
         padding: '2px',
         cursor: disabled ? 'not-allowed' : 'pointer',
         opacity: disabled ? 0.55 : 1,
-        backgroundColor: checked ? theme.accent : theme.border,
+        backgroundColor: checked ? theme.highlightSolid : theme.border,
         display: 'flex',
         alignItems: 'center',
         justifyContent: checked ? 'flex-end' : 'flex-start',
