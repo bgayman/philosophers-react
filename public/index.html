@@ -4,9 +4,20 @@
 <script>
   mapkit.init({
     authorizationCallback: function (done) {
-      done(
-        'eyJraWQiOiJDTFNDNjZMMkY5IiwidHlwIjoiSldUIiwiYWxnIjoiRVMyNTYifQ.eyJpc3MiOiI4RERVUUgyUlVEIiwiaWF0IjoxNzMxNjE0MjA4LCJvcmlnaW4iOiJwaGlsb3NvcGhlcnMuYXBwIiwiZXhwIjoxNzQ3MTYyNjA3fQ._sTFrpLetccUNsU2iuLKZaonkYNENJLKHRKUl1oQlbGdVnjRErTGbsQGuvqVpx4NOu84jG1Mu83WCn4_4bPoJg'
-      );
+      fetch('/mapkit-token')
+        .then(function (res) {
+          if (!res.ok) throw new Error('MapKit token fetch failed: ' + res.status);
+          return res.text();
+        })
+        .then(function (token) {
+          var trimmed = token.trim();
+          if (trimmed) {
+            done(trimmed);
+          }
+        })
+        .catch(function (err) {
+          console.error(err);
+        });
     },
   });
 </script>
@@ -23,7 +34,7 @@
   <meta name="twitter:title" content="Philosophers" />
   <meta name="twitter:description"
     content="Philosophers is an easy-to-use, fun, iOS app to learn more about the famous philosophers." />
-  <meta name="twitter:url" content=”https://philosophers.app” />
+  <meta name="twitter:url" content="https://philosophers.app" />
   <meta name="twitter:image" content="https://bradgayman.com/philosophers/screen.png" />
   <meta name="description" content="Web site created using create-react-app" />
   <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
