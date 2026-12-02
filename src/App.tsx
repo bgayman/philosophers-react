@@ -19,6 +19,7 @@ import { useMediaQuery } from 'react-responsive';
 import MobileTabBar from './MobileTabBar';
 import Notifications from './Notifications';
 import EBooks from './EBooks';
+import BookReader from './reader/BookReader';
 import Audiobooks from './Audiobooks';
 import Audiobook from './Audiobook';
 import KeyIdea from './KeyIdea';
@@ -47,22 +48,23 @@ const AppContent: React.FC = () => {
   const location = useLocation();
   const state = location.state as { backgroundLocation?: Location };
   const handlePost = (text: string) => { }
+  const isReaderRoute = /^\/(read\/\d+|profile\/[^/]+\/ebooks\/\d+)\/?$/.test(location.pathname);
 
   return (
     <div style={{
       display: 'flex',
       flexDirection: 'row',
       height: '100vh',
-      overflowY: 'auto',
+      overflowY: isReaderRoute ? 'hidden' : 'auto',
       margin: 'auto',
       justifyContent: 'space-around',
     }}>
-      {(isTablet || isDesktop) && <Sidebar compact={isTablet} />}
+      {!isReaderRoute && (isTablet || isDesktop) && <Sidebar compact={isTablet} />}
       <div style={{
         flex: 1,
         height: '100vh',
         width: '100%',
-        maxWidth: '600px',
+        maxWidth: isReaderRoute ? 'none' : '600px',
       }}>
         <Routes location={state?.backgroundLocation || location}>
           <Route path="/" element={<ForYou />} />
@@ -74,6 +76,8 @@ const AppContent: React.FC = () => {
           <Route path="/profile" element={User.getCurrentUser() ? <Profile /> : <Navigate to="/auth" replace />} />
           <Route path="/profile/:username" element={<Profile />} />
           <Route path="/profile/:username/ebooks" element={<EBooks />} />
+          <Route path="/profile/:username/ebooks/:bookId" element={<BookReader />} />
+          <Route path="/read/:bookId" element={<BookReader />} />
           <Route path="/profile/:username/keyIdeas" element={<PhilosophersKeyIdeas />} />
           <Route path="/profile/:username/audiobooks" element={<Audiobooks />} />
           <Route path="/profile/:username/audiobooks/:audiobookId" element={<Audiobook />} />
@@ -99,10 +103,10 @@ const AppContent: React.FC = () => {
         )}
       </div>
       {/* Only show Inspector on desktop */}
-      {(isTablet || isDesktop) && <Inspector />}
+      {!isReaderRoute && (isTablet || isDesktop) && <Inspector />}
       
       {/* Show TabBar only on mobile */}
-      {isMobile && <MobileTabBar />}
+      {!isReaderRoute && isMobile && <MobileTabBar />}
     </div>
   );
 };

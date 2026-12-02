@@ -1,6 +1,6 @@
 import { BrowserRouter as Router, Route, Routes, NavLink } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome as faHomeSolid, faSearch as faSearchSolid, faBell as faBellSolid, faUser as faUserSolid, faMap as faMapSolid, faTimeline as faTimelineSolid } from '@fortawesome/free-solid-svg-icons';
+import { faHome as faHomeSolid, faSearch as faSearchSolid, faBell as faBellSolid, faUser as faUserSolid, faMap as faMapSolid, faTimeline as faTimelineSolid, faTerminal as faTerminalSolid } from '@fortawesome/free-solid-svg-icons';
 import { faBell as faBellRegular, faUser as faUserRegular, faMap as faMapRegular } from '@fortawesome/free-regular-svg-icons';
 import colors from './color'
 import QuoteHeader from './QuoteHeader';
@@ -208,6 +208,30 @@ const Sidebar: React.FC<SidebarProps> = ({ compact = false }) => {
             )}
 
             <Spacer />
+
+            <a
+                href="https://philosophersapi.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Developers — Philosophers API"
+                aria-label="Developers — Philosophers API"
+                className="nav-link"
+                style={{
+                    textDecoration: 'none',
+                    color: '#555',
+                    fontSize: '0.95em',
+                    fontWeight: 600,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: compact ? 'center' : 'flex-start',
+                    gap: compact ? '0' : '8px',
+                    margin: compact ? '10px 0 20px 0' : '0 30px 14px 30px',
+                    opacity: 0.85,
+                }}
+            >
+                <FontAwesomeIcon icon={faTerminalSolid} />
+                {!compact && <span>Developers</span>}
+            </a>
 
             {!compact && User.current && (
                 <>
