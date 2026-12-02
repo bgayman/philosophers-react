@@ -17,6 +17,7 @@ import LoadingBounce from './LoadingBounce';
 import { User } from './User';
 import OwlImage from './OwlImage';
 import QuoteImage from './QuoteImage';
+import FaceFocusedImage from './FaceFocusedImage';
 import { QuoteWithDates } from './Quote';
 import PhilosopherBirthplaceModal from './PhilosopherBirthplaceModal';
 
@@ -250,14 +251,9 @@ const Profile: React.FC = () => {
                     overflow: 'hidden',
                     cursor: 'pointer',
                 }} onClick={handleFullImageClick}>
-                    <img
+                    <FaceFocusedImage
                         src={`https://philosophersapi.com${data.philosopherByUsername.images.fullImages.full1200x1600}`}
-                        style={{
-                            width: '100%',
-                            height: '100%',
-                            objectFit: 'cover',
-                            objectPosition: 'center center',
-                        }}
+                        focusKey={data.philosopherByUsername.name}
                         alt={`${data.philosopherByUsername.name} full portrait`}
                     />
                 </div>
