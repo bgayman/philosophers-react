@@ -120,6 +120,7 @@ const BookReader: React.FC = () => {
   const [retryCounter, setRetryCounter] = useState<number>(0);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsButtonRef = useRef<HTMLButtonElement>(null);
   const [drawerTab, setDrawerTab] = useState<'contents' | 'search' | null>(null);
   const [highlightCharOffset, setHighlightCharOffset] = useState<number | null>(null);
 
@@ -919,9 +920,11 @@ const BookReader: React.FC = () => {
             </>
           )}
           <button
+            ref={settingsButtonRef}
             type="button"
             onClick={() => setSettingsOpen((open) => !open)}
             aria-label="Typography settings"
+            aria-expanded={settingsOpen}
             title="Typography & theme"
             style={{
               ...iconBtnStyle,
@@ -1309,6 +1312,7 @@ const BookReader: React.FC = () => {
           settings={settings}
           theme={theme}
           hasPageNumbers={doc?.hasPageNumbers ?? false}
+          triggerRef={settingsButtonRef}
           onChange={handleSettingsChange}
           onClose={() => setSettingsOpen(false)}
         />

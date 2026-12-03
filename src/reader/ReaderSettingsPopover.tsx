@@ -18,6 +18,7 @@ interface ReaderSettingsPopoverProps {
   settings: ReaderSettings;
   theme: ReaderTheme;
   hasPageNumbers: boolean;
+  triggerRef?: React.RefObject<HTMLElement | null>;
   onChange: (next: ReaderSettings) => void;
   onClose: () => void;
 }
@@ -28,6 +29,7 @@ export const ReaderSettingsPopover: React.FC<ReaderSettingsPopoverProps> = ({
   settings,
   theme,
   hasPageNumbers,
+  triggerRef,
   onChange,
   onClose,
 }) => {
@@ -35,9 +37,10 @@ export const ReaderSettingsPopover: React.FC<ReaderSettingsPopoverProps> = ({
 
   useEffect(() => {
     const handlePointerDown = (e: MouseEvent) => {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
-        onClose();
-      }
+      const target = e.target as Node;
+      if (panelRef.current?.contains(target)) return;
+      if (triggerRef?.current?.contains(target)) return;
+      onClose();
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -48,7 +51,7 @@ export const ReaderSettingsPopover: React.FC<ReaderSettingsPopoverProps> = ({
       document.removeEventListener('mousedown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [onClose]);
+  }, [onClose, triggerRef]);
 
   const update = <K extends keyof ReaderSettings>(key: K, value: ReaderSettings[K]) => {
     onChange({ ...settings, [key]: value });
