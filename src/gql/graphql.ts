@@ -74,7 +74,7 @@ export type SearchKeyIdeasQueryVariables = Exact<{
 }>;
 
 
-export type SearchKeyIdeasQuery = { __typename?: 'Query', searchKeyIdeas: Array<{ __typename?: 'KeyIdeaDetailsResponse', text: string, id?: string | null, philosopher: { __typename?: 'PhilosopherResponse', id?: string | null, name: string, username: string, life: string, images: { __typename?: 'PhilosopherImages', thumbnailIllustrations: { __typename?: 'SmallIllustrationImages', thumbnailIll150x150: string } } } }> };
+export type SearchKeyIdeasQuery = { __typename?: 'Query', searchKeyIdeas: Array<{ __typename?: 'KeyIdeaDetailsResponse', text: string, id?: string | null, agreeingKeyIdeas?: Array<{ __typename?: 'KeyIdeaWithPhilosopher', id?: string | null }> | null, disagreeingKeyIdeas?: Array<{ __typename?: 'KeyIdeaWithPhilosopher', id?: string | null }> | null, philosopher: { __typename?: 'PhilosopherResponse', id?: string | null, name: string, username: string, life: string, birthYear: string, deathYear?: string | null, images: { __typename?: 'PhilosopherImages', thumbnailIllustrations: { __typename?: 'SmallIllustrationImages', thumbnailIll150x150: string } } } }> };
 
 export type AllPhilosophersNotificationsQueryVariables = Exact<{ [key: string]: never; }>;
 

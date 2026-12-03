@@ -9,6 +9,7 @@ import QuoteImage from './QuoteImage';
 import LoadingBounce from './LoadingBounce';
 import Divider from './Divider';
 import Spacer from './Spacer';
+import KeyIdeaRow, { KEY_IDEA_TEXT_INSET, useKeyIdeaConnections } from './KeyIdeaRow';
 
 // Define the GraphQL query
 const PHILOSOPHER_KEY_IDEAS_QUERY = gql`
@@ -68,6 +69,12 @@ const PhilosophersKeyIdeas: React.FC = () => {
       variables: { name: username ?? '' }
     }
   );
+
+  const keyIdeaIds = React.useMemo(
+    () => (data?.philosopherByUsername?.keyIdeas ?? []).map(idea => idea.id),
+    [data]
+  );
+  const connections = useKeyIdeaConnections(keyIdeaIds);
 
   const handleBack = () => {
     navigate(-1);
@@ -147,13 +154,15 @@ const PhilosophersKeyIdeas: React.FC = () => {
 
       {/* Content */}
       <div style={{
-        padding: '20px'
+        padding: '20px 12px'
       }}>
         <NavLink
           to={`/profile/${username}`}
           style={{
             textDecoration: 'none',
-            color: colors.black
+            color: colors.black,
+            display: 'block',
+            padding: `0 ${KEY_IDEA_TEXT_INSET}px`
           }}
         >
           <div style={{
@@ -189,29 +198,25 @@ const PhilosophersKeyIdeas: React.FC = () => {
         <div style={{
           display: 'flex',
           flexDirection: 'column',
-          gap: '12px',
-          marginTop: '20px'
+          gap: '8px',
+          marginTop: '16px'
         }}>
-          {philosopher.keyIdeas.map(keyIdea => (
-            <React.Fragment key={keyIdea.id}>
-              <NavLink
-                to={`/keyIdea/${keyIdea.id}`}
-                style={{
-                  textDecoration: 'none',
-                  color: colors.black,
-                  padding: '12px',
-                  borderRadius: '8px',
-                  fontSize: '1.0em',
-                  lineHeight: '1.5'
-                }}
-                onMouseEnter={e => e.currentTarget.style.backgroundColor = `${colors.black}10`}
-                onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
-              >
-                {keyIdea.text}
-              </NavLink>
-              <Divider />
-            </React.Fragment>
-          ))}
+          {philosopher.keyIdeas.map(keyIdea => {
+            const flags = connections.get(keyIdea.id);
+            return (
+              <React.Fragment key={keyIdea.id}>
+                <KeyIdeaRow
+                  id={keyIdea.id}
+                  text={keyIdea.text}
+                  hasPositive={flags?.hasPositive ?? false}
+                  hasNegative={flags?.hasNegative ?? false}
+                />
+                <div style={{ padding: `0 ${KEY_IDEA_TEXT_INSET}px` }}>
+                  <Divider />
+                </div>
+              </React.Fragment>
+            );
+          })}
         </div>
       </div>
     </div>

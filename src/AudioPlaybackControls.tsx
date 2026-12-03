@@ -23,6 +23,8 @@ const formatTime = (seconds: number): string => {
   return parts.join(' ');
 };
 
+const PLAYBACK_RATES = [1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+
 const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
   audioRef,
   isPlaying,
@@ -31,51 +33,73 @@ const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [playbackRate, setPlaybackRate] = useState(1);
+  const playbackRateRef = useRef(1);
   const progressRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
-    const updateTime = () => setCurrentTime(audio.currentTime);
-    const updateDuration = () => setDuration(audio.duration);
+    const updateTime = () => setCurrentTime(Number.isFinite(audio.currentTime) ? audio.currentTime : 0);
+    const updateDuration = () => setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
+    const handleEmptied = () => {
+      setCurrentTime(0);
+      setDuration(0);
+    };
+    const syncRate = () => {
+      audio.defaultPlaybackRate = playbackRateRef.current;
+      if (audio.playbackRate !== playbackRateRef.current) {
+        audio.playbackRate = playbackRateRef.current;
+      }
+    };
 
     audio.addEventListener('timeupdate', updateTime);
     audio.addEventListener('loadedmetadata', updateDuration);
+    audio.addEventListener('loadedmetadata', syncRate);
+    audio.addEventListener('durationchange', updateDuration);
+    audio.addEventListener('play', syncRate);
+    audio.addEventListener('emptied', handleEmptied);
 
     return () => {
       audio.removeEventListener('timeupdate', updateTime);
       audio.removeEventListener('loadedmetadata', updateDuration);
+      audio.removeEventListener('loadedmetadata', syncRate);
+      audio.removeEventListener('durationchange', updateDuration);
+      audio.removeEventListener('play', syncRate);
+      audio.removeEventListener('emptied', handleEmptied);
     };
   }, [audioRef]);
 
   const handleSkipForward = () => {
-    if (audioRef.current) {
-      audioRef.current.currentTime += 15;
-    }
+    const audio = audioRef.current;
+    if (!audio || !audio.src) return;
+    const maxTime = Number.isFinite(audio.duration) ? audio.duration : audio.currentTime + 15;
+    audio.currentTime = Math.min(maxTime, audio.currentTime + 15);
   };
 
   const handleSkipBackward = () => {
-    if (audioRef.current) {
-      audioRef.current.currentTime -= 15;
-    }
+    const audio = audioRef.current;
+    if (!audio || !audio.src) return;
+    audio.currentTime = Math.max(0, audio.currentTime - 15);
   };
 
   const handleProgressClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!progressRef.current || !audioRef.current) return;
+    if (!progressRef.current || !audioRef.current || !Number.isFinite(duration) || duration <= 0) return;
     
     const rect = progressRef.current.getBoundingClientRect();
-    const percent = (e.clientX - rect.left) / rect.width;
+    const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     audioRef.current.currentTime = percent * duration;
   };
 
   const handlePlaybackRateChange = () => {
-    if (!audioRef.current) return;
-    const rates = [1, 1.25, 1.5, 1.75, 2];
-    const currentIndex = rates.indexOf(playbackRate);
-    const nextRate = rates[(currentIndex + 1) % rates.length];
+    const currentIndex = PLAYBACK_RATES.indexOf(playbackRate);
+    const nextRate = PLAYBACK_RATES[(currentIndex + 1) % PLAYBACK_RATES.length];
+    playbackRateRef.current = nextRate;
     setPlaybackRate(nextRate);
-    audioRef.current.playbackRate = nextRate;
+    if (audioRef.current) {
+      audioRef.current.defaultPlaybackRate = nextRate;
+      audioRef.current.playbackRate = nextRate;
+    }
   };
 
   return (
@@ -114,7 +138,7 @@ const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
             left: 0,
             top: 0,
             height: '100%',
-            width: `${(currentTime / duration) * 100}%`,
+            width: `${duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0}%`,
             backgroundColor: colors.blue,
             borderRadius: '2px'
           }}
@@ -152,7 +176,8 @@ const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
             display: 'flex',
             alignItems: 'center',
             gap: '4px',
-            width: '60px',
+            width: '68px',
+            whiteSpace: 'nowrap',
           }}
         >
           <FontAwesomeIcon icon={faGauge} />
@@ -211,7 +236,7 @@ const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
           <span style={{ fontSize: '12px' }}>15</span>
         </button>
         <Spacer />
-        <div style={{ width: '60px' }} />
+        <div style={{ width: '68px' }} />
       </div>
     </div>
   );

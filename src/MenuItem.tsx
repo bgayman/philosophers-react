@@ -34,6 +34,10 @@ export const MenuItem: React.FC<MenuItemProps> = ({
                     fontSize: '14px',
                     color: isDestructive ? '#dc2626' : 'inherit',
                     borderRadius: '4px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    whiteSpace: 'nowrap',
                 }}
                 onMouseEnter={e => e.currentTarget.style.backgroundColor = '#eee'}
                 onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}

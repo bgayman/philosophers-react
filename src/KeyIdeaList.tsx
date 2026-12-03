@@ -6,17 +6,29 @@ import QuoteImage from './QuoteImage';
 import colors from './color';
 import LoadingBounce from './LoadingBounce';
 import Divider from './Divider';
+import KeyIdeaRow, {
+    KEY_IDEA_TEXT_INSET,
+    comparePhilosophersChronologically,
+} from './KeyIdeaRow';
 
 export const SEARCH_KEY_IDEAS = gql`
   query SearchKeyIdeas($search: String!) {
     searchKeyIdeas(search: $search) {
       text
       id
+      agreeingKeyIdeas {
+        id
+      }
+      disagreeingKeyIdeas {
+        id
+      }
       philosopher {
         id
         name
         username
         life
+        birthYear
+        deathYear
         images {
           thumbnailIllustrations {
             thumbnailIll150x150
@@ -26,38 +38,6 @@ export const SEARCH_KEY_IDEAS = gql`
     }
   }
 `;
-
-const highlightText = (text: string, highlight?: string) => {
-    if (!highlight || highlight.trim() === '') {
-        return <span>{text}</span>;
-    }
-
-    // Escape special characters in the search term
-    const escapedHighlight = highlight.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-    // Create regex with case-insensitive flag
-    const regex = new RegExp(`(${escapedHighlight})`, 'gi');
-
-    // Split text into parts
-    const parts = text.split(regex);
-
-    return (
-        <span>
-            {parts.map((part, i) => (
-                regex.test(part) ? (
-                    <span key={i} style={{
-                        fontWeight: 'bold',
-                        color: `${colors.darkBlue}`
-                    }}>
-                        {part}
-                    </span>
-                ) : (
-                    <span key={i}>{part}</span>
-                )
-            ))}
-        </span>
-    );
-};
 
 interface KeyIdeaListProps {
     searchTerm?: string;
@@ -105,7 +85,7 @@ const KeyIdeaList: React.FC<KeyIdeaListProps> = ({ searchTerm }) => {
         );
     }
 
-    // Group key ideas by philosopher
+    // Group key ideas by philosopher and sort chronologically (matching iOS)
     const keyIdeasByPhilosopher = data.searchKeyIdeas.reduce((acc, keyIdea) => {
         const philosopherId = keyIdea.philosopher.id;
         if (!acc[philosopherId ?? '']) {
@@ -118,14 +98,18 @@ const KeyIdeaList: React.FC<KeyIdeaListProps> = ({ searchTerm }) => {
         return acc;
     }, {} as Record<string, { philosopher: typeof data.searchKeyIdeas[0]['philosopher'], keyIdeas: typeof data.searchKeyIdeas }>);
 
+    const chronologicalSections = Object.values(keyIdeasByPhilosopher).sort((a, b) =>
+        comparePhilosophersChronologically(a.philosopher, b.philosopher)
+    );
+
     return (
         <div style={{
             display: 'flex',
             flexDirection: 'column',
             gap: '24px',
-            padding: '20px'
+            padding: '20px 12px'
         }}>
-            {Object.values(keyIdeasByPhilosopher).map(({ philosopher, keyIdeas }) => (
+            {chronologicalSections.map(({ philosopher, keyIdeas }) => (
                 <div key={philosopher.id} style={{
                     display: 'flex',
                     flexDirection: 'column',
@@ -135,7 +119,8 @@ const KeyIdeaList: React.FC<KeyIdeaListProps> = ({ searchTerm }) => {
                         to={`/profile/${philosopher.username}`}
                         style={{
                             textDecoration: 'none',
-                            color: colors.black
+                            color: colors.black,
+                            padding: `0 ${KEY_IDEA_TEXT_INSET}px`
                         }}
                     >
                         <div style={{
@@ -176,26 +161,20 @@ const KeyIdeaList: React.FC<KeyIdeaListProps> = ({ searchTerm }) => {
                         gap: '4px',
                     }}>
                         {keyIdeas.map(keyIdea => (
-                            <NavLink
-                                key={keyIdea.id}
-                                to={`/keyIdea/${keyIdea.id}`}
-                                style={{
-                                    textDecoration: 'none',
-                                    color: colors.black,
-                                    fontSize: '1em',
-                                    lineHeight: '1.5',
-                                    padding: '8px',
-                                    borderRadius: '8px',
-                                }}
-                                onMouseEnter={e => e.currentTarget.style.backgroundColor = `${colors.black}10`}
-                                onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
-                            >
-                                {highlightText(keyIdea.text, searchTerm)}
-                            </NavLink>
+                            <KeyIdeaRow
+                                key={keyIdea.id ?? keyIdea.text}
+                                id={keyIdea.id ?? ''}
+                                text={keyIdea.text}
+                                highlight={searchTerm}
+                                hasPositive={(keyIdea.agreeingKeyIdeas?.length ?? 0) > 0}
+                                hasNegative={(keyIdea.disagreeingKeyIdeas?.length ?? 0) > 0}
+                            />
                         ))}
                     </div>
 
-                    <Divider />
+                    <div style={{ padding: `0 ${KEY_IDEA_TEXT_INSET}px` }}>
+                        <Divider />
+                    </div>
                 </div>
             ))}
         </div>

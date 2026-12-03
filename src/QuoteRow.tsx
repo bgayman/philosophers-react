@@ -1,7 +1,4 @@
 import React from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCommentDots, faHeart as faHeartSolid } from '@fortawesome/free-solid-svg-icons';
-import { faHeart as faHeartRegular } from '@fortawesome/free-regular-svg-icons';
 import { GetQuotesQuery } from './gql/graphql';
 import QuoteHeader from './QuoteHeader';
 import Divider from './Divider';
@@ -21,14 +18,11 @@ interface QuoteRowProps {
 }
 
 const QuoteRow: React.FC<QuoteRowProps> = React.memo(({ quote, searchTerm, showLeadingMargin = false, showConnector = false }) => {
-  const { isFavoriteQuote, toggleFavoriteQuote, activeReplies } = useAccount();
+  const { isFavoriteQuote, toggleFavoriteQuote } = useAccount();
   const quoteId = quote.id ?? '';
   const favorited = quoteId ? isFavoriteQuote(quoteId) : false;
-  const replyCount = quoteId ? activeReplies.filter((r) => r.quoteId === quoteId).length : 0;
 
-  const handleToggleFavorite = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const handleToggleFavorite = () => {
     if (!quoteId) return;
     toggleFavoriteQuote({
       id: quoteId,
@@ -91,7 +85,12 @@ const QuoteRow: React.FC<QuoteRowProps> = React.memo(({ quote, searchTerm, showL
         gap: '8px',
         margin: '10px',
       }}>
-        <QuoteHeader philosopher={quote.philosopher} onCopy={handleCopy} />
+        <QuoteHeader
+          philosopher={quote.philosopher}
+          onCopy={handleCopy}
+          isFavorited={favorited}
+          onToggleFavorite={quoteId ? handleToggleFavorite : undefined}
+        />
         <div style={{
           display: 'flex',
           flexDirection: 'row'
@@ -134,51 +133,6 @@ const QuoteRow: React.FC<QuoteRowProps> = React.memo(({ quote, searchTerm, showL
               <Spacer />
             </NavLink>
             <QuoteFooter quote={quote} />
-            {quoteId && (
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '14px',
-                  marginTop: '2px',
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={handleToggleFavorite}
-                  aria-label={favorited ? 'Remove quote from favorites' : 'Save quote to favorites'}
-                  style={{
-                    border: 'none',
-                    background: 'transparent',
-                    padding: '2px 4px',
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '5px',
-                    fontSize: '12.5px',
-                    color: favorited ? colors.darkRed : '#6b7280',
-                  }}
-                >
-                  <FontAwesomeIcon icon={favorited ? faHeartSolid : faHeartRegular} />
-                  {favorited && <span>Saved</span>}
-                </button>
-                <NavLink
-                  to={`/quote/${quoteId}`}
-                  style={{
-                    textDecoration: 'none',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '5px',
-                    fontSize: '12.5px',
-                    color: replyCount > 0 ? colors.darkBlue : '#6b7280',
-                    padding: '2px 4px',
-                  }}
-                >
-                  <FontAwesomeIcon icon={faCommentDots} />
-                  {replyCount > 0 && <span>{replyCount}</span>}
-                </NavLink>
-              </div>
-            )}
             <Divider />
           </div>
         </div>

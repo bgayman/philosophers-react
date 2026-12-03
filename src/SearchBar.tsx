@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faLayerGroup, faSearch, faXmark } from '@fortawesome/free-solid-svg-icons';
 import colors from './color';
+import TintedImage from './TintedImage';
+import { getColorPairsForUUID } from './colorForUUID';
 
 const TYPEAHEAD_QUERY = gql`
   query SearchTypeahead($search: String!) {
@@ -22,6 +24,9 @@ const TYPEAHEAD_QUERY = gql`
       id
       name
       description
+      images {
+        banner800x600
+      }
     }
   }
 `;
@@ -42,6 +47,9 @@ interface TypeaheadResult {
     id?: string | null;
     name: string;
     description: string;
+    images?: {
+      banner800x600?: string | null;
+    } | null;
   }[];
 }
 
@@ -57,8 +65,10 @@ type SuggestionItem =
   | {
       kind: 'category';
       key: string;
+      id: string;
       title: string;
       subtitle: string;
+      image: string;
       path: string;
     }
   | {
@@ -143,7 +153,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
         kind: 'philosopher',
         key: `p-${p.id ?? p.username}`,
         title: p.name,
-        subtitle: `@${p.username}`,
+        subtitle: p.username,
         thumbnail: p.images?.thumbnailIllustrations?.thumbnailIll150x150 ?? '',
         path: `/profile/${p.username}`,
       });
@@ -155,8 +165,10 @@ const SearchBar: React.FC<SearchBarProps> = ({
       items.push({
         kind: 'category',
         key: `c-${c.id}`,
+        id: c.id,
         title: c.name,
         subtitle: c.description,
+        image: c.images?.banner800x600 ?? '',
         path: `/category/${c.id}`,
       });
     }
@@ -368,6 +380,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
             }
 
             if (item.kind === 'category') {
+              const colorPair = getColorPairsForUUID(item.id);
               return (
                 <button
                   key={item.key}
@@ -386,15 +399,25 @@ const SearchBar: React.FC<SearchBarProps> = ({
                       width: '32px',
                       height: '32px',
                       borderRadius: '8px',
-                      backgroundColor: 'rgba(164, 178, 238, 0.22)',
+                      backgroundColor: item.image ? colorPair[0] : 'rgba(164, 178, 238, 0.22)',
                       color: colors.darkBlue,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
+                      overflow: 'hidden',
                       flexShrink: 0,
                     }}
                   >
-                    <FontAwesomeIcon icon={faLayerGroup} size="sm" />
+                    {item.image ? (
+                      <TintedImage
+                        src={`https://philosophersapi.com${item.image}`}
+                        tintColor={colorPair[1]}
+                        width="32px"
+                        height="32px"
+                      />
+                    ) : (
+                      <FontAwesomeIcon icon={faLayerGroup} size="sm" />
+                    )}
                   </div>
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div

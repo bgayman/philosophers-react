@@ -16,6 +16,7 @@ import QuoteImage from './QuoteImage';
 import Spacer from './Spacer';
 import LoadingBounce from './LoadingBounce';
 import AudioPlaybackControls from './AudioPlaybackControls';
+import Modal from './Modal';
 import { AudiobookQuery, AudiobookQueryVariables } from './gql/graphql';
 import { useAccount } from './account/AccountContext';
 
@@ -105,8 +106,10 @@ const Audiobook = () => {
     const [currentlyPlayingId, setCurrentlyPlayingId] = useState<string | null>(null);
     const audioRef = useRef<HTMLAudioElement>(null);
     const [isPlaying, setIsPlaying] = useState(false);
+    const [isCoverOpen, setIsCoverOpen] = useState(false);
     const lastSavedSecondRef = useRef<number>(-10);
     const pendingSeekRef = useRef<number | null>(null);
+    const shouldAutoPlayRef = useRef<boolean>(false);
 
     const { loading, error, data } = useQuery<AudiobookQuery, AudiobookQueryVariables>(
         AUDIOBOOK_QUERY,
@@ -186,11 +189,19 @@ const Audiobook = () => {
     };
 
     const playSectionAt = (sectionId: string, url: string, startSeconds = 0) => {
-        if (!audioRef.current) return;
+        const audio = audioRef.current;
+        if (!audio) return;
+        const rate = audio.defaultPlaybackRate || audio.playbackRate || 1;
         pendingSeekRef.current = startSeconds > 0 ? startSeconds : null;
+        shouldAutoPlayRef.current = true;
         lastSavedSecondRef.current = startSeconds;
-        audioRef.current.src = url;
-        audioRef.current.play().catch(() => {});
+        audio.src = url;
+        audio.defaultPlaybackRate = rate;
+        audio.playbackRate = rate;
+        audio.load();
+        audio.play().catch(() => {
+            // Safari may finish loading asynchronously; onCanPlay will start playback.
+        });
         setCurrentlyPlayingId(sectionId);
         setIsPlaying(true);
     };
@@ -198,6 +209,7 @@ const Audiobook = () => {
     const handlePlayPause = (sectionId: string, url: string) => {
         if (currentlyPlayingId === sectionId) {
             if (isPlaying) {
+                shouldAutoPlayRef.current = false;
                 audioRef.current?.pause();
                 persistCurrentPosition(true);
             } else {
@@ -227,20 +239,52 @@ const Audiobook = () => {
             <audio
                 ref={audioRef}
                 onLoadedMetadata={() => {
-                    if (pendingSeekRef.current !== null && audioRef.current) {
-                        audioRef.current.currentTime = pendingSeekRef.current;
+                    const audio = audioRef.current;
+                    if (!audio) return;
+                    if (audio.defaultPlaybackRate && audio.playbackRate !== audio.defaultPlaybackRate) {
+                        audio.playbackRate = audio.defaultPlaybackRate;
+                    }
+                    if (pendingSeekRef.current !== null) {
+                        audio.currentTime = pendingSeekRef.current;
                         pendingSeekRef.current = null;
                     }
                 }}
+                onCanPlay={() => {
+                    const audio = audioRef.current;
+                    if (!audio || !shouldAutoPlayRef.current) return;
+                    shouldAutoPlayRef.current = false;
+                    if (audio.defaultPlaybackRate && audio.playbackRate !== audio.defaultPlaybackRate) {
+                        audio.playbackRate = audio.defaultPlaybackRate;
+                    }
+                    if (audio.paused) {
+                        audio.play().catch(() => {});
+                    }
+                }}
+                onPlay={() => {
+                    shouldAutoPlayRef.current = false;
+                    const audio = audioRef.current;
+                    if (audio && audio.defaultPlaybackRate && audio.playbackRate !== audio.defaultPlaybackRate) {
+                        audio.playbackRate = audio.defaultPlaybackRate;
+                    }
+                    setIsPlaying(true);
+                }}
                 onTimeUpdate={() => persistCurrentPosition(false)}
-                onPause={() => persistCurrentPosition(true)}
+                onPause={() => {
+                    persistCurrentPosition(true);
+                    if (!audioRef.current?.ended && !shouldAutoPlayRef.current) {
+                        setIsPlaying(false);
+                    }
+                }}
                 onEnded={() => {
                     persistCurrentPosition(true);
                     const idx = sortedSections.findIndex((s) => s.id === currentlyPlayingId);
-                    const next = idx >= 0 ? sortedSections[idx + 1] : undefined;
+                    const next = idx >= 0
+                        ? sortedSections.slice(idx + 1).find((s) => Boolean(s.listenURL))
+                        : undefined;
                     if (next?.listenURL) {
                         playSectionAt(next.id, next.listenURL, 0);
                     } else {
+                        shouldAutoPlayRef.current = false;
                         setIsPlaying(false);
                     }
                 }}
@@ -309,14 +353,18 @@ const Audiobook = () => {
                     alignItems: 'flex-start',
                     gap: '16px'
                 }}>
-                    <div style={{
-                        width: '192px',
-                        height: '192px',
-                        position: 'relative',
-                        borderRadius: '12px',
-                        overflow: 'hidden',
-                        backgroundColor: colors.tan
-                    }}>
+                    <div
+                        onClick={() => setIsCoverOpen(true)}
+                        style={{
+                            width: '192px',
+                            height: '192px',
+                            position: 'relative',
+                            borderRadius: '12px',
+                            overflow: 'hidden',
+                            backgroundColor: colors.tan,
+                            cursor: 'pointer',
+                        }}
+                    >
                         <img
                             src={`https://philosophersapi.com/Images/LibriVox/${audiobook.id}.jpg`}
                             alt={audiobook.title ?? ''}
@@ -506,12 +554,45 @@ const Audiobook = () => {
                         if (currentlyPlayingId) {
                             handlePlayPause(
                                 currentlyPlayingId,
-                                audiobook.sections?.find(s => s.id === currentlyPlayingId)?.listenURL ?? ''
+                                sortedSections.find(s => s.id === currentlyPlayingId)?.listenURL ?? ''
                             );
+                        } else {
+                            const firstPlayable = sortedSections.find(s => Boolean(s.listenURL));
+                            if (firstPlayable?.listenURL) {
+                                playSectionAt(firstPlayable.id, firstPlayable.listenURL, 0);
+                            }
                         }
                     }}
                 />
             </div>
+
+            {isCoverOpen && (
+                <Modal
+                    backgroundColor="#ffffff00"
+                    shadowOpacity={0}
+                    onClose={() => setIsCoverOpen(false)}
+                >
+                    <div style={{
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        width: '100%',
+                        height: '100%',
+                        maxHeight: '80vh',
+                    }}>
+                        <img
+                            src={`https://philosophersapi.com/Images/LibriVox/${audiobook.id}.jpg`}
+                            style={{
+                                maxWidth: '90%',
+                                maxHeight: '90%',
+                                objectFit: 'contain',
+                                borderRadius: '20px',
+                            }}
+                            alt={audiobook.title ?? ''}
+                        />
+                    </div>
+                </Modal>
+            )}
 
         </div>
     );

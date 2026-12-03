@@ -10,6 +10,11 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faArrowUpFromBracket } from '@fortawesome/free-solid-svg-icons';
 import IconButton from './IconButton';
 import Spacer from './Spacer';
+import KeyIdeaRow, {
+    KEY_IDEA_TEXT_INSET,
+    comparePhilosophersChronologically,
+    useKeyIdeaConnections,
+} from './KeyIdeaRow';
 
 const KEY_IDEA_QUERY = gql`
   query KeyIdea($idString: String!) {
@@ -73,6 +78,8 @@ type RelatedKeyIdeaType = NonNullable<NonNullable<KeyIdeaType['agreeingKeyIdeas'
 
 interface IdeaWithType extends Omit<RelatedKeyIdeaType, '__typename'> {
     type: 'main' | 'agreeing' | 'disagreeing';
+    hasPositive: boolean;
+    hasNegative: boolean;
 }
 
 interface PhilosopherSection {
@@ -80,27 +87,10 @@ interface PhilosopherSection {
     ideas: IdeaWithType[];
 }
 
-const compareYears = (year1: string | null | undefined, year2: string | null | undefined): number => {
-    if (!year1) return 1;
-    if (!year2) return -1;
-
-    const num1 = parseInt(year1.replace(/[^-\d]/g, ''));
-    const num2 = parseInt(year2.replace(/[^-\d]/g, ''));
-    const isBC1 = year1.includes('BC');
-    const isBC2 = year2.includes('BC');
-
-    if (isBC1 && !isBC2) return -1;
-    if (!isBC1 && isBC2) return 1;
-    if (isBC1) return num2 - num1;
-    return num1 - num2;
-};
-
 const sortPhilosophers = (ideas: RelatedKeyIdeaType[]) => {
-    return [...ideas].sort((a, b) => {
-        const yearA = a.philosopher.deathYear || a.philosopher.birthYear;
-        const yearB = b.philosopher.deathYear || b.philosopher.birthYear;
-        return compareYears(yearA, yearB);
-    });
+    return [...ideas].sort((a, b) =>
+        comparePhilosophersChronologically(a.philosopher, b.philosopher)
+    );
 };
 
 const KeyIdea = () => {
@@ -118,6 +108,15 @@ const KeyIdea = () => {
         disagreeing: []
     });
 
+    const relatedIds = React.useMemo(
+        () => [
+            ...(data?.keyIdea?.agreeingKeyIdeas ?? []).map(idea => idea?.id),
+            ...(data?.keyIdea?.disagreeingKeyIdeas ?? []).map(idea => idea?.id),
+        ],
+        [data]
+    );
+    const relatedConnections = useKeyIdeaConnections(relatedIds);
+
     const navigate = useNavigate();
     const handleBack = () => {
         navigate(-1);
@@ -128,82 +127,90 @@ const KeyIdea = () => {
     };
 
     React.useEffect(() => {
-        if (!data?.keyIdea || !svgRef.current || !containerRef.current) return;
+        const computeCurves = () => {
+            if (!data?.keyIdea || !svgRef.current || !containerRef.current) return;
 
-        const mainElement = document.getElementById(`idea-${data.keyIdea.id}`);
-        if (!mainElement) return;
+            const svgRect = svgRef.current.getBoundingClientRect();
+            const mainPosDot = document.getElementById(`idea-pos-${data.keyIdea.id}`);
+            const mainNegDot = document.getElementById(`idea-neg-${data.keyIdea.id}`);
 
-        const svgRect = svgRef.current.getBoundingClientRect();
-        const containerRect = containerRef.current.getBoundingClientRect();
-        const mainRect = mainElement.getBoundingClientRect();
+            const agreeingPaths: string[] = [];
+            const disagreeingPaths: string[] = [];
 
-        const agreeingPaths: string[] = [];
-        const disagreeingPaths: string[] = [];
-
-        // Handle agreeing ideas - arc from left of main text to left edge to left of related text
-        (data.keyIdea.agreeingKeyIdeas || []).forEach(idea => {
-            if (!idea) return;
-            const element = document.getElementById(`idea-${idea.id}`);
-            if (element) {
-                const rect = element.getBoundingClientRect();
-
-                // Start point: 4px left of main idea's text
-                const startX = mainRect.left - svgRect.left - 4;
+            // Handle agreeing ideas - arc from left green dot of main idea to left green dot of related idea
+            if (mainPosDot) {
+                const mainRect = mainPosDot.getBoundingClientRect();
+                const startX = mainRect.left - svgRect.left + mainRect.width / 2;
                 const startY = mainRect.top - svgRect.top + mainRect.height / 2;
 
-                // Middle point: left edge of container
-                const midX = containerRect.left - svgRect.left;
-                const midY = (startY + rect.top - svgRect.top + rect.height / 2) / 2;
+                (data.keyIdea.agreeingKeyIdeas || []).forEach(idea => {
+                    if (!idea?.id) return;
+                    const targetDot = document.getElementById(`idea-pos-${idea.id}`);
+                    if (!targetDot) return;
+                    const rect = targetDot.getBoundingClientRect();
+                    const endX = rect.left - svgRect.left + rect.width / 2;
+                    const endY = rect.top - svgRect.top + rect.height / 2;
+                    const distY = Math.abs(endY - startY);
+                    const minX = Math.min(startX, endX);
+                    const maxGutter = Math.max(0, minX - 4);
+                    const midX = minX - Math.min(maxGutter, Math.max(14, distY * 0.45));
+                    const midY = (startY + endY) / 2;
 
-                // End point: 4px left of related idea's text
-                const endX = rect.left - svgRect.left - 4;
-                const endY = rect.top - svgRect.top + rect.height / 2;
-
-                // Create a path that goes through three points
-                const path = `
-              M ${startX} ${startY}
-              Q ${midX} ${startY} ${midX} ${midY}
-              Q ${midX} ${endY} ${endX} ${endY}
-            `;
-
-                agreeingPaths.push(path);
+                    agreeingPaths.push(`
+                        M ${startX} ${startY}
+                        Q ${midX} ${startY} ${midX} ${midY}
+                        Q ${midX} ${endY} ${endX} ${endY}
+                    `);
+                });
             }
-        });
 
-        // Handle disagreeing ideas - arc from right of main text to right edge to right of related text
-        (data.keyIdea.disagreeingKeyIdeas || []).forEach(idea => {
-            if (!idea) return;
-            const element = document.getElementById(`idea-${idea.id}`);
-            if (element) {
-                const rect = element.getBoundingClientRect();
-
-                // Start point: 4px right of main idea's text
-                const startX = mainRect.right - svgRect.left + 4;
+            // Handle disagreeing ideas - arc from right red dot of main idea to right red dot of related idea
+            if (mainNegDot) {
+                const mainRect = mainNegDot.getBoundingClientRect();
+                const startX = mainRect.left - svgRect.left + mainRect.width / 2;
                 const startY = mainRect.top - svgRect.top + mainRect.height / 2;
 
-                // Middle point: right edge of container
-                const midX = containerRect.right - svgRect.left;
-                const midY = (startY + rect.top - svgRect.top + rect.height / 2) / 2;
+                (data.keyIdea.disagreeingKeyIdeas || []).forEach(idea => {
+                    if (!idea?.id) return;
+                    const targetDot = document.getElementById(`idea-neg-${idea.id}`);
+                    if (!targetDot) return;
+                    const rect = targetDot.getBoundingClientRect();
+                    const endX = rect.left - svgRect.left + rect.width / 2;
+                    const endY = rect.top - svgRect.top + rect.height / 2;
+                    const distY = Math.abs(endY - startY);
+                    const maxX = Math.max(startX, endX);
+                    const maxGutter = Math.max(0, svgRect.width - maxX - 4);
+                    const midX = maxX + Math.min(maxGutter, Math.max(14, distY * 0.45));
+                    const midY = (startY + endY) / 2;
 
-                // End point: 4px right of related idea's text
-                const endX = rect.right - svgRect.left + 4;
-                const endY = rect.top - svgRect.top + rect.height / 2;
-
-                // Create a path that goes through three points
-                const path = `
-              M ${startX} ${startY}
-              Q ${midX} ${startY} ${midX} ${midY}
-              Q ${midX} ${endY} ${endX} ${endY}
-            `;
-
-                disagreeingPaths.push(path);
+                    disagreeingPaths.push(`
+                        M ${startX} ${startY}
+                        Q ${midX} ${startY} ${midX} ${midY}
+                        Q ${midX} ${endY} ${endX} ${endY}
+                    `);
+                });
             }
-        });
 
-        setCurves({
-            agreeing: agreeingPaths,
-            disagreeing: disagreeingPaths
-        });
+            setCurves({
+                agreeing: agreeingPaths,
+                disagreeing: disagreeingPaths
+            });
+        };
+
+        const frameId = window.requestAnimationFrame(computeCurves);
+        const container = containerRef.current;
+        let observer: ResizeObserver | null = null;
+        if (container && typeof ResizeObserver !== 'undefined') {
+            observer = new ResizeObserver(computeCurves);
+            observer.observe(container);
+        }
+        window.addEventListener('resize', computeCurves);
+
+        return () => {
+            window.cancelAnimationFrame(frameId);
+            observer?.disconnect();
+            window.removeEventListener('resize', computeCurves);
+        };
     }, [data]);
 
     if (loading) return <LoadingBounce />;
@@ -214,26 +221,52 @@ const KeyIdea = () => {
     const sortedAgreeingIdeas = sortPhilosophers(mainIdea.agreeingKeyIdeas ?? []);
     const sortedDisagreeingIdeas = sortPhilosophers(mainIdea.disagreeingKeyIdeas ?? []);
 
-    const allIdeas: IdeaWithType[] = [
-        {
-            id: mainIdea.id,
-            text: mainIdea.text,
-            philosopher: mainIdea.philosopher,
-            type: 'main' as const // Use const assertion
-        },
-        ...sortedAgreeingIdeas.map(idea => ({
+    const allIdeasMap = new Map<string, IdeaWithType>();
+    const addOrMergeIdea = (item: IdeaWithType) => {
+        const key = item.id ?? item.text;
+        const existing = allIdeasMap.get(key);
+        if (existing) {
+            existing.hasPositive = existing.hasPositive || item.hasPositive;
+            existing.hasNegative = existing.hasNegative || item.hasNegative;
+        } else {
+            allIdeasMap.set(key, item);
+        }
+    };
+
+    addOrMergeIdea({
+        id: mainIdea.id,
+        text: mainIdea.text,
+        philosopher: mainIdea.philosopher,
+        type: 'main',
+        hasPositive: sortedAgreeingIdeas.length > 0,
+        hasNegative: sortedDisagreeingIdeas.length > 0,
+    });
+
+    sortedAgreeingIdeas.forEach(idea => {
+        const extra = idea.id ? relatedConnections.get(idea.id) : undefined;
+        addOrMergeIdea({
             id: idea.id,
             text: idea.text,
             philosopher: idea.philosopher,
-            type: 'agreeing' as const
-        })),
-        ...sortedDisagreeingIdeas.map(idea => ({
+            type: 'agreeing',
+            hasPositive: true,
+            hasNegative: extra?.hasNegative ?? false,
+        });
+    });
+
+    sortedDisagreeingIdeas.forEach(idea => {
+        const extra = idea.id ? relatedConnections.get(idea.id) : undefined;
+        addOrMergeIdea({
             id: idea.id,
             text: idea.text,
             philosopher: idea.philosopher,
-            type: 'disagreeing' as const
-        }))
-    ];
+            type: 'disagreeing',
+            hasPositive: extra?.hasPositive ?? false,
+            hasNegative: true,
+        });
+    });
+
+    const allIdeas: IdeaWithType[] = Array.from(allIdeasMap.values());
 
     const renderPhilosopherSection = (philosopher: PhilosopherType, ideas: IdeaWithType[]) => (
         <div className="philosopher-section" key={philosopher.id}>
@@ -246,7 +279,7 @@ const KeyIdea = () => {
                     textDecoration: 'none',
                     color: 'inherit',
                     display: 'block',
-                    margin: '8px 0px'
+                    margin: `8px ${KEY_IDEA_TEXT_INSET}px`
                 }}
             >
                 <div style={{
@@ -280,39 +313,29 @@ const KeyIdea = () => {
                 gap: '8px',
             }}>
                 {ideas.map(idea => (
-                    <NavLink
-                        key={idea.id}
-                        to={`/keyIdea/${idea.id}`}
-                        id={`idea-${idea.id}`}
-                        style={{
-                            textDecoration: 'none',
-                            color: colors.black,
-                            padding: '12px',
-                            borderRadius: '8px',
-                        }}
-                        onMouseEnter={e => {
-                            if (idea.type !== 'main') {
-                                e.currentTarget.style.backgroundColor = `${colors.black}10`;
-                            }
-                        }}
-                        onMouseLeave={e => {
-                            if (idea.type !== 'main') {
-                                e.currentTarget.style.backgroundColor = 'transparent';
-                            }
-                        }}
-                    >
-                        {idea.text}
-                    </NavLink>
+                    <KeyIdeaRow
+                        key={idea.id ?? idea.text}
+                        id={idea.id ?? ''}
+                        text={idea.text}
+                        hasPositive={idea.hasPositive}
+                        hasNegative={idea.hasNegative}
+                        isCurrent={idea.type === 'main'}
+                        rowId={`idea-${idea.id}`}
+                        positiveDotId={`idea-pos-${idea.id}`}
+                        negativeDotId={`idea-neg-${idea.id}`}
+                    />
                 ))}
             </div>
             <div style={{
                 height: '10px',
             }} />
-            <Divider />
+            <div style={{ padding: `0 ${KEY_IDEA_TEXT_INSET}px` }}>
+                <Divider />
+            </div>
         </div>
     );
 
-    // Group ideas by philosopher
+    // Group ideas by philosopher and sort philosopher sections chronologically (matching iOS)
     const ideasByPhilosopher = allIdeas.reduce<Record<string, PhilosopherSection>>((acc, idea) => {
         const philosopherId = idea.philosopher.id ?? '';
         if (!acc[philosopherId]) {
@@ -324,6 +347,10 @@ const KeyIdea = () => {
         acc[philosopherId].ideas.push(idea);
         return acc;
     }, {});
+
+    const chronologicalSections = Object.values(ideasByPhilosopher).sort((a, b) =>
+        comparePhilosophersChronologically(a.philosopher, b.philosopher)
+    );
 
     return (
         <div style={{
@@ -367,7 +394,7 @@ const KeyIdea = () => {
             <div ref={containerRef} style={{
                 position: 'relative',
                 margin: '0 auto',
-                padding: '0px 20px',
+                padding: '0px 24px',
                 overflow: 'visible',
             }}>
                 <svg
@@ -379,7 +406,7 @@ const KeyIdea = () => {
                         width: '100%',
                         height: '100%',
                         pointerEvents: 'none',
-                        zIndex: 10,
+                        zIndex: 1,
                         overflow: 'visible',
                     }}
                 >
@@ -390,7 +417,7 @@ const KeyIdea = () => {
                             stroke={colors.green}
                             strokeWidth="2"
                             fill="none"
-                            opacity={0.4}
+                            opacity={0.55}
                         />
                     ))}
                     {curves.disagreeing.map((path, i) => (
@@ -400,7 +427,7 @@ const KeyIdea = () => {
                             stroke={colors.darkRed}
                             strokeWidth="2"
                             fill="none"
-                            opacity={0.4}
+                            opacity={0.55}
                         />
                     ))}
                 </svg>
@@ -408,9 +435,9 @@ const KeyIdea = () => {
                 <div style={{
                     position: 'relative',
                     zIndex: 2,
-                    padding: '20px',
+                    padding: '12px 0px',
                 }}>
-                    {Object.values(ideasByPhilosopher).map(({ philosopher, ideas }) =>
+                    {chronologicalSections.map(({ philosopher, ideas }) =>
                         renderPhilosopherSection(philosopher, ideas)
                     )}
                 </div>

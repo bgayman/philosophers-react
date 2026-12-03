@@ -231,7 +231,7 @@ const Sidebar: React.FC<SidebarProps> = ({ compact = false }) => {
                             Synced with Passkey
                         </span>
                     </NavLink>
-                    <div style={{ margin: '0 30px 20px 30px', width: 'calc(100% - 60px)' }}>
+                    <div style={{ margin: '0 30px 20px 30px' }}>
                         <button
                             onClick={handleLogout}
                             style={{
@@ -253,7 +253,7 @@ const Sidebar: React.FC<SidebarProps> = ({ compact = false }) => {
             )}
 
             {!compact && !isSignedIn && (
-                <div style={{ margin: '0 30px 40px 30px', width: 'calc(100% - 60px)' }}>
+                <div style={{ margin: '0 30px 40px 30px' }}>
                     <button
                         onClick={() => navigate('/auth')}
                         style={{

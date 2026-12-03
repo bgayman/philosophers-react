@@ -10,9 +10,10 @@ interface ModalProps {
     isOpen?: boolean;
     backgroundColor?: string;
     shadowOpacity?: number;
+    onClose?: () => void;
 }
 
-const Modal: React.FC<ModalProps> = ({ children, isOpen = true, backgroundColor = colors.white, shadowOpacity = 0.1 }) => {
+const Modal: React.FC<ModalProps> = ({ children, isOpen = true, backgroundColor = colors.white, shadowOpacity = 0.1, onClose }) => {
     const dialogRef = useRef<HTMLDialogElement>(null);
     const navigate = useNavigate();
 
@@ -24,7 +25,11 @@ const Modal: React.FC<ModalProps> = ({ children, isOpen = true, backgroundColor 
     }, []);
 
     const handleClose = () => {
-        navigate(-1);
+        if (onClose) {
+            onClose();
+        } else {
+            navigate(-1);
+        }
     };
 
     return (

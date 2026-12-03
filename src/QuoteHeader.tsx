@@ -3,7 +3,8 @@ import QuoteImage from './QuoteImage';
 import colors from './color';
 import { User } from './User'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faEllipsisH, faCopy, faTrashCan } from '@fortawesome/free-solid-svg-icons';
+import { faEllipsisH, faCopy, faTrashCan, faHeartCrack } from '@fortawesome/free-solid-svg-icons';
+import { faHeart as faHeartRegular } from '@fortawesome/free-regular-svg-icons';
 import OwlImage from './OwlImage';
 import { NavLink } from 'react-router-dom';
 import { MenuDivider, MenuItem } from './MenuItem';
@@ -31,6 +32,8 @@ interface QuoteHeaderProps {
   showMoreButton?: boolean;
   onDelete?: () => void;
   onCopy?: () => void;
+  isFavorited?: boolean;
+  onToggleFavorite?: () => void;
 }
 
 const QuoteHeader: React.FC<QuoteHeaderProps> = ({
@@ -40,6 +43,8 @@ const QuoteHeader: React.FC<QuoteHeaderProps> = ({
   showMoreButton = true,
   onDelete,
   onCopy,
+  isFavorited = false,
+  onToggleFavorite,
 }) => {
   const hasImage = philosopher.images?.thumbnailIllustrations?.thumbnailIll150x150;
   const profilePath = User.current && User.current.id === philosopher.id
@@ -137,15 +142,28 @@ const QuoteHeader: React.FC<QuoteHeaderProps> = ({
           {isOwnQuote && (
                 <>
                   <MenuItem onClick={onDelete} isDestructive={true}>
-                    <FontAwesomeIcon icon={faTrashCan} size='lg' />
-                    &nbsp;Delete
+                    <FontAwesomeIcon icon={faTrashCan} size='lg' style={{ width: '18px' }} />
+                    <span>Delete</span>
+                  </MenuItem>
+                  <MenuDivider />
+                </>
+              )}
+              {onToggleFavorite && (
+                <>
+                  <MenuItem onClick={onToggleFavorite}>
+                    <FontAwesomeIcon
+                      icon={isFavorited ? faHeartCrack : faHeartRegular}
+                      size='lg'
+                      style={{ width: '18px' }}
+                    />
+                    <span>{isFavorited ? 'Unfavorite Quote' : 'Favorite Quote'}</span>
                   </MenuItem>
                   <MenuDivider />
                 </>
               )}
               <MenuItem onClick={onCopy}>
-                <FontAwesomeIcon icon={faCopy} size='lg' />
-                &nbsp;Copy Quote
+                <FontAwesomeIcon icon={faCopy} size='lg' style={{ width: '18px' }} />
+                <span>Copy Quote</span>
               </MenuItem>
 
         </MenuButton>
