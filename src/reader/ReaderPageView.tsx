@@ -1,4 +1,5 @@
 import React from 'react';
+import { HighlightItem } from '../account/passkeyApi';
 import { StyledLineSegment, TypesetPage, TypesetPageLine } from './pageLayoutEngine';
 import { ReaderInline } from './readerDocument';
 import { ReaderTheme } from './readerSettings';
@@ -7,22 +8,68 @@ interface TypesetLineRowProps {
   line: TypesetPageLine;
   theme: ReaderTheme;
   isHighlighted?: boolean;
+  savedHighlights?: HighlightItem[];
   onAnchorClick?: (anchor: string) => void;
+  onHighlightClick?: (highlight: HighlightItem, rect: DOMRect) => void;
+}
+
+const HIGHLIGHT_FILL = 'rgba(255, 204, 0, 0.28)';
+
+interface HighlightedPiece {
+  text: string;
+  highlight: HighlightItem | null;
+}
+
+function splitTextByHighlights(
+  text: string,
+  segCharStart: number,
+  overlapping: HighlightItem[]
+): HighlightedPiece[] {
+  if (overlapping.length === 0 || text.length === 0) {
+    return [{ text, highlight: null }];
+  }
+  const segCharEnd = segCharStart + text.length;
+  const cuts = new Set<number>([segCharStart, segCharEnd]);
+  for (const h of overlapping) {
+    const hs = Math.max(segCharStart, h.location);
+    const he = Math.min(segCharEnd, h.location + h.length);
+    if (he > hs) {
+      cuts.add(hs);
+      cuts.add(he);
+    }
+  }
+  const sorted = Array.from(cuts).sort((a, b) => a - b);
+  const out: HighlightedPiece[] = [];
+  for (let i = 0; i < sorted.length - 1; i++) {
+    const a = sorted[i];
+    const b = sorted[i + 1];
+    if (b <= a) continue;
+    const hit =
+      overlapping.find((h) => h.location <= a && h.location + h.length >= b) ?? null;
+    out.push({
+      text: text.slice(a - segCharStart, b - segCharStart),
+      highlight: hit,
+    });
+  }
+  return out;
 }
 
 const renderSegment = (
   seg: StyledLineSegment,
   idx: number,
+  segCharStart: number,
+  overlapping: HighlightItem[],
   lineMuted: boolean,
   theme: ReaderTheme,
-  onAnchorClick?: (anchor: string) => void
+  onAnchorClick?: (anchor: string) => void,
+  onHighlightClick?: (highlight: HighlightItem, rect: DOMRect) => void
 ) => {
   const isItalic = (seg.inline & ReaderInline.ITALIC) !== 0;
   const isBold = (seg.inline & ReaderInline.BOLD) !== 0 || (seg.isDisplay && !isItalic);
   const isSmallCaps = (seg.inline & ReaderInline.SMALL_CAPS) !== 0;
   const isSuper = (seg.inline & ReaderInline.SUPERSCRIPT) !== 0;
 
-  const style: React.CSSProperties = {
+  const baseStyle: React.CSSProperties = {
     fontFamily: seg.fontFamily,
     fontSize: isSuper ? `${Math.round(seg.fontSize * 0.7)}px` : `${seg.fontSize}px`,
     fontStyle: isItalic ? 'italic' : 'normal',
@@ -50,22 +97,71 @@ const renderSegment = (
             onAnchorClick(seg.link!.slice(1));
           }
         }}
-        style={{ ...style, cursor: 'pointer' }}
+        style={{ ...baseStyle, cursor: 'pointer' }}
       >
         {seg.text}
       </a>
     );
   }
 
+  const pieces = splitTextByHighlights(seg.text, segCharStart, overlapping);
+  if (pieces.length === 1 && !pieces[0].highlight) {
+    return (
+      <span key={idx} style={baseStyle}>
+        {seg.text}
+      </span>
+    );
+  }
+
   return (
-    <span key={idx} style={style}>
-      {seg.text}
-    </span>
+    <React.Fragment key={idx}>
+      {pieces.map((piece, pIdx) => {
+        if (!piece.highlight) {
+          return (
+            <span key={pIdx} style={baseStyle}>
+              {piece.text}
+            </span>
+          );
+        }
+        const hl = piece.highlight;
+        return (
+          <mark
+            key={pIdx}
+            title={hl.note ? `Note: ${hl.note}` : 'Highlighted passage — click to edit or remove'}
+            onClick={(e) => {
+              const sel = window.getSelection()?.toString();
+              if (sel && sel.length > 0) return;
+              e.stopPropagation();
+              if (onHighlightClick) {
+                onHighlightClick(hl, e.currentTarget.getBoundingClientRect());
+              }
+            }}
+            style={{
+              ...baseStyle,
+              backgroundColor: HIGHLIGHT_FILL,
+              borderRadius: '3px',
+              padding: '1px 0',
+              borderBottom: hl.note ? '1.5px dotted rgba(180, 130, 0, 0.85)' : undefined,
+              cursor: 'pointer',
+            }}
+          >
+            {piece.text}
+          </mark>
+        );
+      })}
+    </React.Fragment>
   );
 };
 
 export const TypesetLineRow: React.FC<TypesetLineRowProps> = React.memo(
-  ({ line, theme, isHighlighted, onAnchorClick }) => {
+  ({ line, theme, isHighlighted, savedHighlights, onAnchorClick, onHighlightClick }) => {
+    const overlapping =
+      savedHighlights && savedHighlights.length > 0
+        ? savedHighlights.filter(
+            (h) => h.location < line.charEnd && h.location + h.length > line.charStart
+          )
+        : [];
+
     const style: React.CSSProperties = {
       position: 'absolute',
       left: `${line.x}px`,
@@ -85,11 +181,27 @@ export const TypesetLineRow: React.FC<TypesetLineRowProps> = React.memo(
       WebkitFontSmoothing: 'antialiased',
     };
 
+    let segCursor = line.charStart;
     return (
-      <div style={style}>
-        {line.segments.map((seg, idx) =>
-          renderSegment(seg, idx, line.isMuted, theme, onAnchorClick)
-        )}
+      <div
+        data-char-start={line.charStart}
+        data-char-end={line.charEnd}
+        style={style}
+      >
+        {line.segments.map((seg, idx) => {
+          const start = segCursor;
+          segCursor += seg.text.length;
+          return renderSegment(
+            seg,
+            idx,
+            start,
+            overlapping,
+            line.isMuted,
+            theme,
+            onAnchorClick,
+            onHighlightClick
+          );
+        })}
       </div>
     );
   }
@@ -105,8 +217,10 @@ interface ReaderPageViewProps {
   footerHeight: number;
   theme: ReaderTheme;
   highlightCharOffset: number | null;
+  savedHighlights?: HighlightItem[];
   bookTitle: string;
   onAnchorClick?: (anchor: string) => void;
+  onHighlightClick?: (highlight: HighlightItem, rect: DOMRect) => void;
 }
 
 export const ReaderPageView: React.FC<ReaderPageViewProps> = React.memo(
@@ -120,8 +234,10 @@ export const ReaderPageView: React.FC<ReaderPageViewProps> = React.memo(
     footerHeight,
     theme,
     highlightCharOffset,
+    savedHighlights,
     bookTitle,
     onAnchorClick,
+    onHighlightClick,
   }) => {
     const firstLine = page.lines[0];
     const isChapterOpening =
@@ -193,7 +309,9 @@ export const ReaderPageView: React.FC<ReaderPageViewProps> = React.memo(
                 line={line}
                 theme={theme}
                 isHighlighted={isHighlighted}
+                savedHighlights={savedHighlights}
                 onAnchorClick={onAnchorClick}
+                onHighlightClick={onHighlightClick}
               />
             );
           })}

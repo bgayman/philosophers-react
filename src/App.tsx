@@ -27,15 +27,19 @@ import PhilosophersKeyIdeas from './PhilosophersKeyIdeas';
 import PhilosophersMap from './PhilosophersMap';
 import Timeline from './Timeline';
 import Auth from './Auth';
+import { AccountProvider } from './account/AccountContext';
+import MyProfile from './account/MyProfile';
 
 
 function App() {
   return (
     <ApolloProvider client={client}>
-      <Router>
-        <ScrollToTop />
-        <AppContent /> {/* Move all the route logic to a new component */}
-      </Router>
+      <AccountProvider>
+        <Router>
+          <ScrollToTop />
+          <AppContent /> {/* Move all the route logic to a new component */}
+        </Router>
+      </AccountProvider>
     </ApolloProvider>
   );
 }
@@ -73,7 +77,7 @@ const AppContent: React.FC = () => {
           <Route path="/map" element={<PhilosophersMap />} />
           <Route path="/timeline" element={<Timeline />} />
           <Route path="/auth" element={<Auth />} />
-          <Route path="/profile" element={User.getCurrentUser() ? <Profile /> : <Navigate to="/auth" replace />} />
+          <Route path="/profile" element={<MyProfile />} />
           <Route path="/profile/:username" element={<Profile />} />
           <Route path="/profile/:username/ebooks" element={<EBooks />} />
           <Route path="/profile/:username/ebooks/:bookId" element={<BookReader />} />

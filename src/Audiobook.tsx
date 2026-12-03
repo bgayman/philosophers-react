@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import { gql } from '@apollo/client';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -17,6 +17,7 @@ import Spacer from './Spacer';
 import LoadingBounce from './LoadingBounce';
 import AudioPlaybackControls from './AudioPlaybackControls';
 import { AudiobookQuery, AudiobookQueryVariables } from './gql/graphql';
+import { useAccount } from './account/AccountContext';
 
 const AUDIOBOOK_QUERY = gql`
   query Audiobook($idString: String!) {
@@ -100,22 +101,70 @@ const formatPlaybackTime = (totalSeconds: number): string => {
 const Audiobook = () => {
     const { audiobookId } = useParams();
     const navigate = useNavigate();
+    const { library, saveListeningProgress } = useAccount();
     const [currentlyPlayingId, setCurrentlyPlayingId] = useState<string | null>(null);
     const audioRef = useRef<HTMLAudioElement>(null);
     const [isPlaying, setIsPlaying] = useState(false);
+    const lastSavedSecondRef = useRef<number>(-10);
+    const pendingSeekRef = useRef<number | null>(null);
 
     const { loading, error, data } = useQuery<AudiobookQuery, AudiobookQueryVariables>(
         AUDIOBOOK_QUERY,
         { variables: { idString: audiobookId ?? '' } }
     );
 
-    if (loading) return <LoadingBounce />;
-    if (error) return null;
-
     const { philosopher, audiobook } = data?.philosopherByAudiobookID || {};
-    if (!philosopher || !audiobook) return null;
 
-    const handleBack = () => navigate(-1);
+    const sortedSections = useMemo(
+        () =>
+            [...(audiobook?.sections ?? [])].sort(
+                (a, b) => parseInt(a.sectionNumber) - parseInt(b.sectionNumber)
+            ),
+        [audiobook?.sections]
+    );
+
+    const savedProgress = audiobook?.id ? library.listeningProgress[audiobook.id] : undefined;
+
+    const persistCurrentPosition = useCallback(
+        (force = false) => {
+            if (!audiobook || !philosopher || !currentlyPlayingId || !audioRef.current) return;
+            const currentSec = audioRef.current.currentTime || 0;
+            if (!force && Math.abs(currentSec - lastSavedSecondRef.current) < 5) return;
+            lastSavedSecondRef.current = currentSec;
+
+            const sectionIdx = sortedSections.findIndex((s) => s.id === currentlyPlayingId);
+            if (sectionIdx < 0) return;
+
+            let priorSeconds = 0;
+            for (let i = 0; i < sectionIdx; i++) {
+                priorSeconds += parseInt(sortedSections[i].playtime ?? '0', 10) || 0;
+            }
+            const totalDuration =
+                audiobook.totalTimeSecs ||
+                sortedSections.reduce((acc, s) => acc + (parseInt(s.playtime ?? '0', 10) || 0), 0);
+
+            saveListeningProgress({
+                audiobookId: audiobook.id,
+                sectionIndex: sectionIdx,
+                sectionTitle: sortedSections[sectionIdx].title ?? null,
+                secondsIn: currentSec,
+                totalSecondsElapsed: priorSeconds + currentSec,
+                totalDuration,
+                title: audiobook.title,
+                philosopherName: philosopher.name,
+                philosopherUsername: philosopher.username,
+            });
+        },
+        [audiobook, philosopher, currentlyPlayingId, sortedSections, saveListeningProgress]
+    );
+
+    if (loading) return <LoadingBounce />;
+    if (error || !philosopher || !audiobook) return null;
+
+    const handleBack = () => {
+        persistCurrentPosition(true);
+        navigate(-1);
+    };
 
     const handleShare = async () => {
         if (navigator.share) {
@@ -136,27 +185,37 @@ const Audiobook = () => {
         }
     };
 
+    const playSectionAt = (sectionId: string, url: string, startSeconds = 0) => {
+        if (!audioRef.current) return;
+        pendingSeekRef.current = startSeconds > 0 ? startSeconds : null;
+        lastSavedSecondRef.current = startSeconds;
+        audioRef.current.src = url;
+        audioRef.current.play().catch(() => {});
+        setCurrentlyPlayingId(sectionId);
+        setIsPlaying(true);
+    };
+
     const handlePlayPause = (sectionId: string, url: string) => {
         if (currentlyPlayingId === sectionId) {
             if (isPlaying) {
                 audioRef.current?.pause();
+                persistCurrentPosition(true);
             } else {
-                audioRef.current?.play();
+                audioRef.current?.play().catch(() => {});
             }
             setIsPlaying(!isPlaying);
         } else {
-            if (audioRef.current) {
-                audioRef.current.src = url;
-                audioRef.current.play();
-                setCurrentlyPlayingId(sectionId);
-                setIsPlaying(true);
-            }
+            persistCurrentPosition(true);
+            playSectionAt(sectionId, url, 0);
         }
     };
 
-    const sortedSections = [...(audiobook.sections ?? [])].sort((a, b) =>
-        parseInt(a.sectionNumber) - parseInt(b.sectionNumber)
-    );
+    const handleResumeSaved = () => {
+        if (!savedProgress) return;
+        const targetSection = sortedSections[savedProgress.sectionIndex] ?? sortedSections[0];
+        if (!targetSection?.listenURL) return;
+        playSectionAt(targetSection.id, targetSection.listenURL, savedProgress.secondsIn);
+    };
 
     return (
         <div style={{
@@ -164,8 +223,28 @@ const Audiobook = () => {
             backgroundColor: colors.white,
             paddingBottom: '160px' // Space for playback controls
         }}>
-            {/* Hidden audio element */}
-            <audio ref={audioRef} />
+            {/* Hidden audio element with place-saving listeners */}
+            <audio
+                ref={audioRef}
+                onLoadedMetadata={() => {
+                    if (pendingSeekRef.current !== null && audioRef.current) {
+                        audioRef.current.currentTime = pendingSeekRef.current;
+                        pendingSeekRef.current = null;
+                    }
+                }}
+                onTimeUpdate={() => persistCurrentPosition(false)}
+                onPause={() => persistCurrentPosition(true)}
+                onEnded={() => {
+                    persistCurrentPosition(true);
+                    const idx = sortedSections.findIndex((s) => s.id === currentlyPlayingId);
+                    const next = idx >= 0 ? sortedSections[idx + 1] : undefined;
+                    if (next?.listenURL) {
+                        playSectionAt(next.id, next.listenURL, 0);
+                    } else {
+                        setIsPlaying(false);
+                    }
+                }}
+            />
 
             {/* Navigation Bar */}
             <div style={{
@@ -322,6 +401,40 @@ const Audiobook = () => {
 
                 </div>
             </div>
+
+            {/* Saved Place Resume Bar */}
+            {savedProgress && !currentlyPlayingId && (
+                <div style={{ padding: '12px 16px 0 16px' }}>
+                    <button
+                        type="button"
+                        onClick={handleResumeSaved}
+                        style={{
+                            width: '100%',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '12px',
+                            padding: '12px 14px',
+                            borderRadius: '10px',
+                            border: '1px solid rgba(90, 106, 128, 0.2)',
+                            backgroundColor: '#FFFFFF',
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                        }}
+                    >
+                        <div>
+                            <div style={{ fontSize: '13.5px', fontWeight: 700, color: colors.darkBlue }}>
+                                Resume Listening
+                            </div>
+                            <div style={{ fontSize: '12.5px', color: '#6b7280', marginTop: '2px' }}>
+                                {savedProgress.sectionTitle || `Part ${savedProgress.sectionIndex + 1}`} ·{' '}
+                                {formatPlaybackTime(Math.floor(savedProgress.secondsIn))}
+                            </div>
+                        </div>
+                        <FontAwesomeIcon icon={faPlay} style={{ color: colors.darkBlue }} />
+                    </button>
+                </div>
+            )}
 
             {/* Sections List */}
             <div style={{ padding: '16px' }}>

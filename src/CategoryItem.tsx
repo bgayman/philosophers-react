@@ -63,6 +63,16 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
                 </div>
                 {!hideDescription && <div style={{
                     textAlign: 'center',
+                    fontSize: '0.82em',
+                    lineHeight: 1.35,
+                    color: colors.black,
+                    opacity: 0.62,
+                    display: '-webkit-box',
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: 'vertical',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    width: '100%',
                 }}>
                     {category.description}
                 </div>}

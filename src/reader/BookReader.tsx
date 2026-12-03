@@ -5,11 +5,17 @@ import {
   faArrowLeft,
   faChevronLeft,
   faChevronRight,
+  faCopy,
   faDownload,
+  faHighlighter,
   faListUl,
   faMagnifyingGlass,
+  faNoteSticky,
   faRotateRight,
+  faTrash,
 } from '@fortawesome/free-solid-svg-icons';
+import { useAccount } from '../account/AccountContext';
+import { HighlightItem } from '../account/passkeyApi';
 import {
   TypesetPage,
   TypesetPageLine,
@@ -51,6 +57,69 @@ function toHttpsUrl(url?: string | null): string | null {
 interface ReaderRouteState {
   book?: ReaderBookMeta;
   philosopherName?: string;
+  jumpToCharOffset?: number;
+}
+
+interface PendingSelection {
+  location: number;
+  length: number;
+  text: string;
+  x: number;
+  y: number;
+}
+
+function findLineHost(node: Node | null): HTMLElement | null {
+  let cur: Node | null = node;
+  while (cur) {
+    if (cur instanceof HTMLElement && cur.dataset.charStart !== undefined) {
+      return cur;
+    }
+    cur = cur.parentNode;
+  }
+  return null;
+}
+
+function offsetInsideElement(host: HTMLElement, target: Node, offset: number): number {
+  try {
+    const r = document.createRange();
+    r.selectNodeContents(host);
+    r.setEnd(target, offset);
+    return r.toString().length;
+  } catch {
+    return 0;
+  }
+}
+
+function resolveSelectionFromDOM(): PendingSelection | null {
+  if (typeof window === 'undefined') return null;
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || sel.rangeCount === 0) return null;
+  const text = sel.toString().replace(/\s+/g, ' ').trim();
+  if (!text) return null;
+
+  const range = sel.getRangeAt(0);
+  const startHost = findLineHost(range.startContainer);
+  const endHost = findLineHost(range.endContainer);
+  if (!startHost || !endHost) return null;
+
+  const startBase = parseInt(startHost.dataset.charStart ?? '', 10);
+  const endBase = parseInt(endHost.dataset.charStart ?? '', 10);
+  if (Number.isNaN(startBase) || Number.isNaN(endBase)) return null;
+
+  const startOffset = startBase + offsetInsideElement(startHost, range.startContainer, range.startOffset);
+  const endOffset = endBase + offsetInsideElement(endHost, range.endContainer, range.endOffset);
+  const location = Math.min(startOffset, endOffset);
+  const length = Math.max(1, Math.abs(endOffset - startOffset));
+
+  const rect = range.getBoundingClientRect();
+  if (rect.width === 0 && rect.height === 0) return null;
+  return {
+    location,
+    length,
+    text,
+    x: rect.left + rect.width / 2,
+    y: rect.top,
+  };
 }
 
 interface RawBookPayload {
@@ -114,9 +183,20 @@ function findFirstLineAtOrAfterY(lines: TypesetPageLine[], targetY: number): num
 
 const BookReader: React.FC = () => {
   const { bookId, username } = useParams<{ bookId: string; username?: string }>();
+  const numericBookId = bookId ? parseInt(bookId, 10) : NaN;
   const navigate = useNavigate();
   const location = useLocation();
   const routeState = (location.state as ReaderRouteState | null) ?? null;
+
+  const {
+    library,
+    activeHighlights,
+    saveReadingProgress,
+    addHighlight,
+    updateHighlightNote,
+    deleteHighlight,
+    recordReaderSettingsChange,
+  } = useAccount();
 
   const [settings, setSettings] = useState<ReaderSettings>(() => loadReaderSettings());
   const theme = READER_THEMES[settings.theme] ?? READER_THEMES.light;
@@ -131,12 +211,37 @@ const BookReader: React.FC = () => {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const settingsButtonRef = useRef<HTMLButtonElement>(null);
   const [drawerTab, setDrawerTab] = useState<'contents' | 'search' | null>(null);
-  const [highlightCharOffset, setHighlightCharOffset] = useState<number | null>(null);
+  const [highlightCharOffset, setHighlightCharOffset] = useState<number | null>(
+    typeof routeState?.jumpToCharOffset === 'number' ? routeState.jumpToCharOffset : null
+  );
+
+  // Floating text-selection highlight pill & active-highlight note editor
+  const [pendingSelection, setPendingSelection] = useState<PendingSelection | null>(null);
+  const [selectionAddingNote, setSelectionAddingNote] = useState(false);
+  const [selectionNoteDraft, setSelectionNoteDraft] = useState('');
+  const [activeHighlightPopover, setActiveHighlightPopover] = useState<{
+    highlight: HighlightItem;
+    x: number;
+    y: number;
+  } | null>(null);
+  const [activeHighlightNoteDraft, setActiveHighlightNoteDraft] = useState('');
+
+  const bookHighlights = useMemo(
+    () =>
+      Number.isNaN(numericBookId)
+        ? []
+        : activeHighlights.filter((h) => h.bookId === numericBookId),
+    [activeHighlights, numericBookId]
+  );
 
   // Reading position tracked as character offset so resizes, settings changes, & Pages<->Scroll preserve place
-  const [currentCharOffset, setCurrentCharOffset] = useState<number>(() =>
-    bookId ? loadSavedCharOffset(bookId) : 0
-  );
+  const [currentCharOffset, setCurrentCharOffset] = useState<number>(() => {
+    if (typeof routeState?.jumpToCharOffset === 'number') return routeState.jumpToCharOffset;
+    if (!Number.isNaN(numericBookId) && library.readingProgress[numericBookId]) {
+      return library.readingProgress[numericBookId].charOffset;
+    }
+    return bookId ? loadSavedCharOffset(bookId) : 0;
+  });
   const currentCharOffsetRef = useRef<number>(currentCharOffset);
   useEffect(() => {
     currentCharOffsetRef.current = currentCharOffset;
@@ -145,26 +250,27 @@ const BookReader: React.FC = () => {
   // Reset char offset when navigating to a different book
   useEffect(() => {
     if (!bookId) return;
-    const saved = loadSavedCharOffset(bookId);
+    const saved =
+      typeof routeState?.jumpToCharOffset === 'number'
+        ? routeState.jumpToCharOffset
+        : !Number.isNaN(numericBookId) && library.readingProgress[numericBookId]
+        ? library.readingProgress[numericBookId].charOffset
+        : loadSavedCharOffset(bookId);
     setCurrentCharOffset(saved);
     currentCharOffsetRef.current = saved;
-    setHighlightCharOffset(null);
+    setHighlightCharOffset(
+      typeof routeState?.jumpToCharOffset === 'number' ? routeState.jumpToCharOffset : null
+    );
+    setPendingSelection(null);
+    setActiveHighlightPopover(null);
     setCoverLoadFailed(false);
     if (routeState?.book && String(routeState.book.id) === bookId) {
       setMeta(routeState.book);
     } else {
       setMeta(null);
     }
-  }, [bookId, routeState?.book]);
-
-  // Persist reading progress (debounced slightly)
-  useEffect(() => {
-    if (!bookId || !rawPayload) return;
-    const timer = window.setTimeout(() => {
-      saveCharOffset(bookId, currentCharOffset);
-    }, 350);
-    return () => window.clearTimeout(timer);
-  }, [bookId, currentCharOffset, rawPayload]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bookId, routeState?.book, routeState?.jumpToCharOffset]);
 
   // Update browser tab title while reading
   useEffect(() => {
@@ -177,10 +283,14 @@ const BookReader: React.FC = () => {
     };
   }, [meta?.title]);
 
-  const handleSettingsChange = useCallback((next: ReaderSettings) => {
-    setSettings(next);
-    saveReaderSettings(next);
-  }, []);
+  const handleSettingsChange = useCallback(
+    (next: ReaderSettings) => {
+      setSettings(next);
+      saveReaderSettings(next);
+      recordReaderSettingsChange(next);
+    },
+    [recordReaderSettingsChange]
+  );
 
   // Fetch raw book HTML/plain text (and fallback metadata if opened directly via URL)
   useEffect(() => {
@@ -795,6 +905,81 @@ const BookReader: React.FC = () => {
     return routeState?.philosopherName ?? '';
   }, [meta?.authors, routeState?.philosopherName]);
 
+  // Persist reading progress locally & to synced account library (debounced)
+  useEffect(() => {
+    if (!bookId || !doc) return;
+    const timer = window.setTimeout(() => {
+      saveCharOffset(bookId, currentCharOffset);
+      if (!Number.isNaN(numericBookId)) {
+        saveReadingProgress({
+          bookId: numericBookId,
+          charOffset: currentCharOffset,
+          totalChars: doc.totalChars,
+          title: meta?.title || `Book #${bookId}`,
+          philosopherName: authorText || null,
+          philosopherUsername: username || null,
+          coverUrl: coverUrl || null,
+        });
+      }
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [
+    bookId,
+    numericBookId,
+    currentCharOffset,
+    doc,
+    meta?.title,
+    authorText,
+    username,
+    coverUrl,
+    saveReadingProgress,
+  ]);
+
+  const handleHighlightClick = useCallback((highlight: HighlightItem, rect: DOMRect) => {
+    setPendingSelection(null);
+    setActiveHighlightNoteDraft(highlight.note ?? '');
+    setActiveHighlightPopover({
+      highlight,
+      x: rect.left + rect.width / 2,
+      y: rect.top,
+    });
+  }, []);
+
+  const handleStageMouseUp = useCallback(() => {
+    window.setTimeout(() => {
+      const resolved = resolveSelectionFromDOM();
+      if (resolved) {
+        setActiveHighlightPopover(null);
+        setSelectionAddingNote(false);
+        setSelectionNoteDraft('');
+        setPendingSelection(resolved);
+      } else {
+        setPendingSelection(null);
+      }
+    }, 10);
+  }, []);
+
+  const commitSelectionHighlight = useCallback(
+    (note: string | null) => {
+      if (!pendingSelection || Number.isNaN(numericBookId)) return;
+      addHighlight({
+        bookId: numericBookId,
+        location: pendingSelection.location,
+        length: pendingSelection.length,
+        text: pendingSelection.text,
+        note,
+        bookTitle: meta?.title || `Book #${numericBookId}`,
+        philosopherName: authorText || null,
+        philosopherUsername: username || null,
+      });
+      window.getSelection()?.removeAllRanges();
+      setPendingSelection(null);
+      setSelectionAddingNote(false);
+      setSelectionNoteDraft('');
+    },
+    [pendingSelection, numericBookId, addHighlight, meta?.title, authorText, username]
+  );
+
   const progressPercent = useMemo(() => {
     if (!doc || doc.totalChars <= 0) return 0;
     return Math.min(100, Math.max(0, Math.round((currentCharOffset / doc.totalChars) * 100)));
@@ -846,8 +1031,10 @@ const BookReader: React.FC = () => {
         footerHeight={pageMetrics.footerHeight}
         theme={theme}
         highlightCharOffset={highlightCharOffset}
+        savedHighlights={bookHighlights}
         bookTitle={headerFallback}
         onAnchorClick={handleAnchorClick}
+        onHighlightClick={handleHighlightClick}
       />
     );
   };
@@ -1058,6 +1245,10 @@ const BookReader: React.FC = () => {
       {/* Main Reading Stage */}
       <main
         ref={stageRef}
+        onMouseUp={handleStageMouseUp}
+        onMouseDown={() => {
+          if (activeHighlightPopover) setActiveHighlightPopover(null);
+        }}
         style={{
           flex: 1,
           minHeight: 0,
@@ -1370,7 +1561,9 @@ const BookReader: React.FC = () => {
                         line={line}
                         theme={theme}
                         isHighlighted={isHighlighted}
+                        savedHighlights={bookHighlights}
                         onAnchorClick={handleAnchorClick}
+                        onHighlightClick={handleHighlightClick}
                       />
                     );
                   })}
@@ -1459,6 +1652,268 @@ const BookReader: React.FC = () => {
             </>
           )}
         </footer>
+      )}
+
+      {/* Floating Selection Toolbar (Highlight / Note / Copy) */}
+      {pendingSelection && (
+        <div
+          onMouseDown={(e) => e.stopPropagation()}
+          onMouseUp={(e) => e.stopPropagation()}
+          style={{
+            position: 'fixed',
+            left: `${Math.min(Math.max(pendingSelection.x, 140), window.innerWidth - 140)}px`,
+            top: `${Math.max(pendingSelection.y - (selectionAddingNote ? 124 : 48), 58)}px`,
+            transform: 'translateX(-50%)',
+            zIndex: 600,
+            backgroundColor: theme.pageBackground,
+            color: theme.text,
+            border: `1px solid ${theme.border}`,
+            borderRadius: '12px',
+            boxShadow: `0 10px 28px ${theme.shadow}, 0 2px 8px ${theme.shadow}`,
+            padding: selectionAddingNote ? '10px' : '5px 8px',
+            width: selectionAddingNote ? '270px' : 'auto',
+          }}
+        >
+          {!selectionAddingNote ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <button
+                type="button"
+                onClick={() => commitSelectionHighlight(null)}
+                style={{
+                  border: 'none',
+                  backgroundColor: 'rgba(255, 204, 0, 0.25)',
+                  color: theme.text,
+                  borderRadius: '8px',
+                  padding: '6px 10px',
+                  fontSize: '12.5px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                }}
+              >
+                <FontAwesomeIcon icon={faHighlighter} size="sm" />
+                <span>Highlight</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectionAddingNote(true)}
+                style={{
+                  border: 'none',
+                  backgroundColor: 'transparent',
+                  color: theme.text,
+                  borderRadius: '8px',
+                  padding: '6px 10px',
+                  fontSize: '12.5px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                }}
+              >
+                <FontAwesomeIcon icon={faNoteSticky} size="sm" />
+                <span>Note</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(pendingSelection.text).catch(() => {});
+                  window.getSelection()?.removeAllRanges();
+                  setPendingSelection(null);
+                }}
+                style={{
+                  border: 'none',
+                  backgroundColor: 'transparent',
+                  color: theme.text,
+                  borderRadius: '8px',
+                  padding: '6px 10px',
+                  fontSize: '12.5px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                }}
+              >
+                <FontAwesomeIcon icon={faCopy} size="sm" />
+                <span>Copy</span>
+              </button>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <textarea
+                autoFocus
+                rows={2}
+                value={selectionNoteDraft}
+                onChange={(e) => setSelectionNoteDraft(e.target.value)}
+                placeholder="Add a private note on this passage…"
+                style={{
+                  width: '100%',
+                  boxSizing: 'border-box',
+                  padding: '7px 9px',
+                  borderRadius: '8px',
+                  border: `1px solid ${theme.border}`,
+                  backgroundColor: theme.background,
+                  color: theme.text,
+                  fontSize: '13px',
+                  fontFamily: 'inherit',
+                  outline: 'none',
+                }}
+              />
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '6px' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectionAddingNote(false);
+                    setPendingSelection(null);
+                  }}
+                  style={{
+                    border: 'none',
+                    background: 'transparent',
+                    color: theme.mutedText,
+                    fontSize: '12px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => commitSelectionHighlight(selectionNoteDraft)}
+                  style={{
+                    border: 'none',
+                    backgroundColor: theme.accent,
+                    color: '#FFFFFF',
+                    borderRadius: '7px',
+                    padding: '5px 11px',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Save Highlight
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Existing Highlight Edit / Remove Popover */}
+      {activeHighlightPopover && (
+        <div
+          onMouseDown={(e) => e.stopPropagation()}
+          onMouseUp={(e) => e.stopPropagation()}
+          style={{
+            position: 'fixed',
+            left: `${Math.min(Math.max(activeHighlightPopover.x, 160), window.innerWidth - 160)}px`,
+            top: `${Math.max(activeHighlightPopover.y - 165, 58)}px`,
+            transform: 'translateX(-50%)',
+            zIndex: 600,
+            width: '290px',
+            backgroundColor: theme.pageBackground,
+            color: theme.text,
+            border: `1px solid ${theme.border}`,
+            borderRadius: '12px',
+            boxShadow: `0 12px 32px ${theme.shadow}`,
+            padding: '12px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
+          }}
+        >
+          <div
+            style={{
+              fontSize: '12px',
+              color: theme.mutedText,
+              fontStyle: 'italic',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              display: '-webkit-box',
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: 'vertical',
+            }}
+          >
+            “{activeHighlightPopover.highlight.text}”
+          </div>
+          <textarea
+            rows={2}
+            value={activeHighlightNoteDraft}
+            onChange={(e) => setActiveHighlightNoteDraft(e.target.value)}
+            placeholder="Private note…"
+            style={{
+              width: '100%',
+              boxSizing: 'border-box',
+              padding: '7px 9px',
+              borderRadius: '8px',
+              border: `1px solid ${theme.border}`,
+              backgroundColor: theme.background,
+              color: theme.text,
+              fontSize: '13px',
+              fontFamily: 'inherit',
+              outline: 'none',
+            }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <button
+              type="button"
+              onClick={() => {
+                deleteHighlight(activeHighlightPopover.highlight.id);
+                setActiveHighlightPopover(null);
+              }}
+              style={{
+                border: 'none',
+                background: 'transparent',
+                color: '#DC2626',
+                fontSize: '12px',
+                fontWeight: 600,
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+              }}
+            >
+              <FontAwesomeIcon icon={faTrash} size="xs" />
+              <span>Remove</span>
+            </button>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <button
+                type="button"
+                onClick={() => setActiveHighlightPopover(null)}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  color: theme.mutedText,
+                  fontSize: '12px',
+                  cursor: 'pointer',
+                }}
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  updateHighlightNote(activeHighlightPopover.highlight.id, activeHighlightNoteDraft);
+                  setActiveHighlightPopover(null);
+                }}
+                style={{
+                  border: 'none',
+                  backgroundColor: theme.accent,
+                  color: '#FFFFFF',
+                  borderRadius: '7px',
+                  padding: '5px 11px',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Save Note
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Typography Settings Popover */}

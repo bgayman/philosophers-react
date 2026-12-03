@@ -6,7 +6,9 @@ import { PhilosopherByUsernameQuery, PhilosopherByUsernameQueryVariables, GetQuo
 import colors from './color';
 import { getColorForUUID } from './colorForUUID';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faMapPin, faArrowUpFromBracket, faFileLines, faBook, faHeadphones, faLightbulb } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faMapPin, faArrowUpFromBracket, faFileLines, faBook, faHeadphones, faLightbulb, faHeart as faHeartSolid } from '@fortawesome/free-solid-svg-icons';
+import { faHeart as faHeartRegular } from '@fortawesome/free-regular-svg-icons';
+import { useAccount } from './account/AccountContext';
 import IconButton from './IconButton';
 import Spacer from './Spacer';
 import { MenuButton } from './MenuButton';
@@ -87,6 +89,7 @@ const Profile: React.FC = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const state = location.state as { backgroundLocation?: Location };
+    const { isFavoritePhilosopher, toggleFavoritePhilosopher } = useAccount();
 
     // Determine if this is the current user's profile
     const isCurrentUser = !!User.current && (!username || username === User.current.username);
@@ -242,6 +245,8 @@ const Profile: React.FC = () => {
 
     const renderPhilosopherProfile = () => {
         if (!data?.philosopherByUsername) return null;
+        const phil = data.philosopherByUsername;
+        const philFavorited = phil.id ? isFavoritePhilosopher(phil.id) : false;
 
         return (
             <div>
@@ -312,6 +317,38 @@ const Profile: React.FC = () => {
                             gap: '8px',
                         }}>
                             <Spacer />
+                            {phil.id && (
+                                <button
+                                    type="button"
+                                    aria-label={philFavorited ? 'Remove philosopher from favorites' : 'Favorite philosopher'}
+                                    title={philFavorited ? 'Saved in Favorites' : 'Save to Favorites'}
+                                    onClick={() =>
+                                        toggleFavoritePhilosopher({
+                                            id: phil.id!,
+                                            name: phil.name,
+                                            username: username || phil.name.toLowerCase(),
+                                            life: phil.life,
+                                            thumbnail: phil.images.illustrations.ill500x500,
+                                        })
+                                    }
+                                    style={{
+                                        width: '40px',
+                                        height: '40px',
+                                        fontSize: '1.3em',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        backgroundColor: philFavorited ? colors.darkRed : 'transparent',
+                                        color: philFavorited ? '#FFFFFF' : colors.blue,
+                                        borderRadius: '20px',
+                                        border: `solid 1px ${philFavorited ? colors.darkRed : colors.blue}`,
+                                        cursor: 'pointer',
+                                        padding: 0,
+                                    }}
+                                >
+                                    <FontAwesomeIcon icon={philFavorited ? faHeartSolid : faHeartRegular} />
+                                </button>
+                            )}
                             <NavLink to={`/profile/${data.philosopherByUsername.username}/keyIdeas`}>
                                 <div style={{
                                     width: '40px',

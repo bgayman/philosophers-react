@@ -1,77 +1,460 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { gql, useLazyQuery } from '@apollo/client';
+import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faSearch } from '@fortawesome/free-solid-svg-icons';
+import { faLayerGroup, faSearch, faXmark } from '@fortawesome/free-solid-svg-icons';
 import colors from './color';
 
-interface SearchBarProps {
-    onSearch: (query: string) => void;
-    initialSearchTerm?: string;
-    resetOnSubmit?: boolean;
+const TYPEAHEAD_QUERY = gql`
+  query SearchTypeahead($search: String!) {
+    searchPhilosophers(search: $search) {
+      id
+      name
+      username
+      life
+      images {
+        thumbnailIllustrations {
+          thumbnailIll150x150
+        }
+      }
+    }
+    searchCategories(search: $search) {
+      id
+      name
+      description
+    }
+  }
+`;
+
+interface TypeaheadResult {
+  searchPhilosophers: {
+    id?: string | null;
+    name: string;
+    username: string;
+    life: string;
+    images: {
+      thumbnailIllustrations: {
+        thumbnailIll150x150: string;
+      };
+    };
+  }[];
+  searchCategories: {
+    id?: string | null;
+    name: string;
+    description: string;
+  }[];
 }
 
-const SearchBar: React.FC<SearchBarProps> = ({ onSearch, initialSearchTerm = '', resetOnSubmit = false }) => {
-    const [inputValue, setInputValue] = useState<string>(initialSearchTerm);
-
-    // Update input value when initialSearchTerm changes
-    useEffect(() => {
-        if (initialSearchTerm) {
-            setInputValue(initialSearchTerm);
-        }
-    }, [initialSearchTerm, onSearch]);
-
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (inputValue.trim() !== '' && inputValue.length >= 3) {
-            onSearch(inputValue.trim());
-        }
-        if (resetOnSubmit) {
-            setInputValue('');
-        }
+type SuggestionItem =
+  | {
+      kind: 'philosopher';
+      key: string;
+      title: string;
+      subtitle: string;
+      thumbnail: string;
+      path: string;
+    }
+  | {
+      kind: 'category';
+      key: string;
+      title: string;
+      subtitle: string;
+      path: string;
+    }
+  | {
+      kind: 'search';
+      key: string;
+      query: string;
     };
 
-    return (
-        <form onSubmit={handleSubmit} style={{ 
-            position: 'relative', 
-            display: 'flex', 
-            alignItems: 'center',
-            marginBottom: '10px',
-             }}>
-            <FontAwesomeIcon
-                icon={faSearch}
+interface SearchBarProps {
+  onSearch: (query: string) => void;
+  initialSearchTerm?: string;
+  resetOnSubmit?: boolean;
+  liveSearch?: boolean;
+}
+
+const SearchBar: React.FC<SearchBarProps> = ({
+  onSearch,
+  initialSearchTerm = '',
+  resetOnSubmit = false,
+  liveSearch = false,
+}) => {
+  const navigate = useNavigate();
+  const [inputValue, setInputValue] = useState<string>(initialSearchTerm);
+  const [isFocused, setIsFocused] = useState<boolean>(false);
+  const [activeIndex, setActiveIndex] = useState<number>(-1);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const [runTypeahead, { data }] = useLazyQuery<TypeaheadResult>(TYPEAHEAD_QUERY, {
+    fetchPolicy: 'cache-first',
+  });
+
+  // Sync external initialSearchTerm changes
+  useEffect(() => {
+    setInputValue(initialSearchTerm ?? '');
+  }, [initialSearchTerm]);
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    const handlePointerDown = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setIsFocused(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    return () => document.removeEventListener('mousedown', handlePointerDown);
+  }, []);
+
+  // Debounced type-ahead query
+  useEffect(() => {
+    const trimmed = inputValue.trim();
+    if (!isFocused || trimmed.length < 2) return;
+    const timer = window.setTimeout(() => {
+      runTypeahead({ variables: { search: trimmed } }).catch(() => {});
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [inputValue, isFocused, runTypeahead]);
+
+  // Optional live debounced search-as-you-type (used on /search page)
+  useEffect(() => {
+    if (!liveSearch) return;
+    const trimmed = inputValue.trim();
+    if (trimmed.length === 0) {
+      onSearch('');
+      return;
+    }
+    if (trimmed.length < 2) return;
+    const timer = window.setTimeout(() => {
+      onSearch(trimmed);
+    }, 280);
+    return () => window.clearTimeout(timer);
+  }, [inputValue, liveSearch, onSearch]);
+
+  const trimmedQuery = inputValue.trim();
+
+  const suggestions = useMemo<SuggestionItem[]>(() => {
+    if (trimmedQuery.length < 2) return [];
+    const items: SuggestionItem[] = [];
+
+    const philosophers = (data?.searchPhilosophers ?? []).slice(0, 4);
+    for (const p of philosophers) {
+      items.push({
+        kind: 'philosopher',
+        key: `p-${p.id ?? p.username}`,
+        title: p.name,
+        subtitle: `@${p.username}`,
+        thumbnail: p.images?.thumbnailIllustrations?.thumbnailIll150x150 ?? '',
+        path: `/profile/${p.username}`,
+      });
+    }
+
+    const categories = (data?.searchCategories ?? []).slice(0, 3);
+    for (const c of categories) {
+      if (!c.id) continue;
+      items.push({
+        kind: 'category',
+        key: `c-${c.id}`,
+        title: c.name,
+        subtitle: c.description,
+        path: `/category/${c.id}`,
+      });
+    }
+
+    items.push({
+      kind: 'search',
+      key: `q-${trimmedQuery}`,
+      query: trimmedQuery,
+    });
+
+    return items;
+  }, [data, trimmedQuery]);
+
+  useEffect(() => {
+    setActiveIndex(-1);
+  }, [trimmedQuery]);
+
+  const showDropdown = isFocused && trimmedQuery.length >= 2 && suggestions.length > 0;
+
+  const triggerSubmit = (query: string) => {
+    const q = query.trim();
+    if (q.length >= 2) {
+      onSearch(q);
+    }
+    setIsFocused(false);
+    if (resetOnSubmit) {
+      setInputValue('');
+    }
+  };
+
+  const selectSuggestion = (item: SuggestionItem) => {
+    setIsFocused(false);
+    if (item.kind === 'search') {
+      triggerSubmit(item.query);
+      return;
+    }
+    if (resetOnSubmit) {
+      setInputValue('');
+    }
+    navigate(item.path);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (activeIndex >= 0 && activeIndex < suggestions.length) {
+      selectSuggestion(suggestions[activeIndex]);
+      return;
+    }
+    triggerSubmit(inputValue);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!showDropdown) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev + 1) % suggestions.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev <= 0 ? suggestions.length - 1 : prev - 1));
+    } else if (e.key === 'Escape') {
+      setIsFocused(false);
+    }
+  };
+
+  return (
+    <div ref={containerRef} style={{ position: 'relative', marginBottom: '10px' }}>
+      <form
+        onSubmit={handleSubmit}
+        style={{
+          position: 'relative',
+          display: 'flex',
+          alignItems: 'center',
+        }}
+      >
+        <FontAwesomeIcon
+          icon={faSearch}
+          style={{
+            position: 'absolute',
+            left: '10px',
+            color: '#aaa',
+            padding: '10px',
+            pointerEvents: 'none',
+          }}
+        />
+        <input
+          type="text"
+          placeholder="Search..."
+          value={inputValue}
+          onChange={(e) => {
+            setInputValue(e.target.value);
+            setIsFocused(true);
+          }}
+          onFocus={() => setIsFocused(true)}
+          onKeyDown={handleKeyDown}
+          aria-autocomplete="list"
+          aria-expanded={showDropdown}
+          style={{
+            padding: '10px 34px 10px 40px',
+            fontSize: '1.15em',
+            width: '100%',
+            border: `1px solid ${isFocused ? colors.blue : '#ccc'}`,
+            borderRadius: '25px',
+            margin: '0px 5px',
+            transition: 'border-color 0.2s, box-shadow 0.2s',
+            outline: 'none',
+            boxShadow: isFocused ? `0 0 0 3px ${colors.blue}25` : 'none',
+            backgroundColor: '#FFFFFF',
+          }}
+        />
+        {inputValue.length > 0 && (
+          <button
+            type="button"
+            aria-label="Clear search"
+            onClick={() => {
+              setInputValue('');
+              if (liveSearch) onSearch('');
+            }}
+            style={{
+              position: 'absolute',
+              right: '14px',
+              border: 'none',
+              background: 'transparent',
+              color: '#9ca3af',
+              cursor: 'pointer',
+              padding: '4px',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <FontAwesomeIcon icon={faXmark} size="sm" />
+          </button>
+        )}
+      </form>
+
+      {showDropdown && (
+        <div
+          role="listbox"
+          style={{
+            position: 'absolute',
+            top: 'calc(100% + 6px)',
+            left: '5px',
+            right: '5px',
+            backgroundColor: '#FFFFFF',
+            border: '1px solid rgba(90, 106, 128, 0.18)',
+            borderRadius: '14px',
+            boxShadow: '0 12px 30px rgba(74, 81, 103, 0.14)',
+            zIndex: 350,
+            overflow: 'hidden',
+            padding: '4px 0',
+          }}
+        >
+          {suggestions.map((item, idx) => {
+            const active = idx === activeIndex;
+            const rowStyle: React.CSSProperties = {
+              width: '100%',
+              border: 'none',
+              backgroundColor: active ? 'rgba(164, 178, 238, 0.22)' : 'transparent',
+              padding: '8px 12px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              textAlign: 'left',
+              cursor: 'pointer',
+            };
+
+            if (item.kind === 'philosopher') {
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  onMouseEnter={() => setActiveIndex(idx)}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    selectSuggestion(item);
+                  }}
+                  style={rowStyle}
+                >
+                  <img
+                    src={`https://philosophersapi.com${item.thumbnail}`}
+                    alt={item.title}
+                    style={{
+                      width: '32px',
+                      height: '32px',
+                      borderRadius: '50%',
+                      objectFit: 'cover',
+                      backgroundColor: colors.tan,
+                      flexShrink: 0,
+                    }}
+                  />
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div
+                      style={{
+                        fontSize: '13.5px',
+                        fontWeight: 600,
+                        color: '#111827',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
+                      {item.title}
+                    </div>
+                    <div style={{ fontSize: '11.5px', color: '#6b7280' }}>{item.subtitle}</div>
+                  </div>
+                </button>
+              );
+            }
+
+            if (item.kind === 'category') {
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  onMouseEnter={() => setActiveIndex(idx)}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    selectSuggestion(item);
+                  }}
+                  style={rowStyle}
+                >
+                  <div
+                    style={{
+                      width: '32px',
+                      height: '32px',
+                      borderRadius: '8px',
+                      backgroundColor: 'rgba(164, 178, 238, 0.22)',
+                      color: colors.darkBlue,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <FontAwesomeIcon icon={faLayerGroup} size="sm" />
+                  </div>
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div
+                      style={{
+                        fontSize: '13.5px',
+                        fontWeight: 600,
+                        color: '#111827',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
+                      {item.title}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: '11.5px',
+                        color: '#6b7280',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
+                      {item.subtitle}
+                    </div>
+                  </div>
+                </button>
+              );
+            }
+
+            return (
+              <button
+                key={item.key}
+                type="button"
+                role="option"
+                aria-selected={active}
+                onMouseEnter={() => setActiveIndex(idx)}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  selectSuggestion(item);
+                }}
                 style={{
-                    position: 'absolute',
-                    left: '10px',
-                    color: '#aaa',
-                    padding: '10px',
+                  ...rowStyle,
+                  borderTop: suggestions.length > 1 ? '1px solid rgba(90, 106, 128, 0.12)' : 'none',
+                  paddingTop: '9px',
+                  paddingBottom: '9px',
+                  color: colors.darkBlue,
+                  fontSize: '13px',
+                  fontWeight: 600,
                 }}
-            />
-            <input
-                type="text"
-                placeholder="Search..."
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                style={{
-                    padding: '10px 10px 10px 40px',
-                    fontSize: '1.2em',
-                    width: '100%',
-                    border: '1px solid #ccc',
-                    borderRadius: '25px',
-                    margin: '0px 5px',
-                    transition: 'border-color 0.3s',
-                    outline: 'none',
-                    boxShadow: 'none',
-                }}
-                onFocus={(e) => {
-                    e.currentTarget.style.borderColor = colors.blue;
-                    e.currentTarget.style.boxShadow = `0 0 0 3px ${colors.blue}25`;  // Adding a subtle shadow with 25% opacity
-                }}
-                onBlur={(e) => {
-                    e.currentTarget.style.borderColor = colors.tan;
-                    e.currentTarget.style.boxShadow = 'none';
-                }}
-            />
-        </form>
-    );
+              >
+                <FontAwesomeIcon icon={faSearch} size="sm" />
+                <span>Search all for “{item.query}”</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
 };
 
 export default SearchBar;

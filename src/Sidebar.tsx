@@ -3,10 +3,9 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHome as faHomeSolid, faSearch as faSearchSolid, faBell as faBellSolid, faUser as faUserSolid, faMap as faMapSolid, faTimeline as faTimelineSolid } from '@fortawesome/free-solid-svg-icons';
 import { faBell as faBellRegular, faUser as faUserRegular, faMap as faMapRegular } from '@fortawesome/free-regular-svg-icons';
 import colors from './color'
-import QuoteHeader from './QuoteHeader';
-import { User } from './User'
 import { useNavigate, useLocation } from 'react-router-dom';
 import Spacer from './Spacer';
+import { useAccount } from './account/AccountContext';
 
 interface SidebarProps {
     compact?: boolean;
@@ -15,6 +14,7 @@ interface SidebarProps {
 const Sidebar: React.FC<SidebarProps> = ({ compact = false }) => {
     const navigate = useNavigate();
     const location = useLocation();
+    const { isSignedIn, session, signOut } = useAccount();
     const handlePost = () => {
         navigate("/compose/post", {
             state: {
@@ -23,9 +23,9 @@ const Sidebar: React.FC<SidebarProps> = ({ compact = false }) => {
         });
     };
 
-    const handleLogout = () => {
-        User.logout();
-        navigate('/auth');
+    const handleLogout = async () => {
+        await signOut();
+        navigate('/profile');
     };
 
     return (
@@ -209,32 +209,29 @@ const Sidebar: React.FC<SidebarProps> = ({ compact = false }) => {
 
             <Spacer />
 
-            {!compact && User.current && (
+            {!compact && isSignedIn && session && (
                 <>
-                    <div
+                    <NavLink
+                        to="/profile"
                         className={"nav-link"}
                         style={{
-                            marginBottom: '20px',
+                            margin: '0 20px 10px 20px',
+                            padding: '10px 14px',
                             textDecoration: 'none',
                             color: '#333',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '2px',
                         }}
                     >
-                        <QuoteHeader
-                            philosopher={{
-                                id: User.current.id,
-                                name: User.current.name,
-                                username: User.current.username,
-                                images: {
-                                    thumbnailIllustrations: {
-                                        thumbnailIll150x150: "",
-                                    }
-                                },
-                            }}
-                            imageWidth='40px'
-                            imageHeight='40px'
-                        />
-                    </div>
-                    <div style={{ margin: '0 30px 20px 30px' }}>
+                        <span style={{ fontWeight: 700, fontSize: '0.95em', color: colors.black }}>
+                            {session.user.displayName}
+                        </span>
+                        <span style={{ fontSize: '0.75em', color: '#6b7280' }}>
+                            Synced with Passkey
+                        </span>
+                    </NavLink>
+                    <div style={{ margin: '0 30px 20px 30px', width: 'calc(100% - 60px)' }}>
                         <button
                             onClick={handleLogout}
                             style={{
@@ -249,14 +246,14 @@ const Sidebar: React.FC<SidebarProps> = ({ compact = false }) => {
                                 fontWeight: 700,
                             }}
                         >
-                            Log Out
+                            Sign Out
                         </button>
                     </div>
                 </>
             )}
 
-            {!compact && !User.current && (
-                <div style={{ margin: '0 30px 40px 30px' }}>
+            {!compact && !isSignedIn && (
+                <div style={{ margin: '0 30px 40px 30px', width: 'calc(100% - 60px)' }}>
                     <button
                         onClick={() => navigate('/auth')}
                         style={{

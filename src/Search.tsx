@@ -17,12 +17,10 @@ const Search: React.FC = () => {
     const [currentSearchTerm, setCurrentSearchTerm] = React.useState(searchTerm);
     const [currentSegment, setCurrentSegment] = React.useState("Quotes");
 
-    const handleSearchSubmit = (term: string) => {
+    const handleSearchSubmit = React.useCallback((term: string) => {
         const trimmedTerm = term?.trim();
-        if (trimmedTerm) {
-            setCurrentSearchTerm(trimmedTerm);
-        }
-    };
+        setCurrentSearchTerm(trimmedTerm || undefined);
+    }, []);
 
     // Add useEffect to watch for searchTerm changes
     useEffect(() => {
@@ -53,7 +51,7 @@ const Search: React.FC = () => {
                 zIndex: 10,
                 paddingTop: '20px'
             }}>
-                <SearchBar onSearch={handleSearchSubmit} initialSearchTerm={searchTerm} />
+                <SearchBar onSearch={handleSearchSubmit} initialSearchTerm={searchTerm} liveSearch={true} />
                 <SegmentedControl segments={[
                     "Quotes",
                     "Philosophers",
