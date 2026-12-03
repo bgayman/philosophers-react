@@ -34,7 +34,7 @@ export type PhilosopherAudiobooksQueryVariables = Exact<{
 }>;
 
 
-export type PhilosopherAudiobooksQuery = { __typename?: 'Query', philosopherByUsername: { __typename?: 'PhilosopherResponse', id?: string | null, name: string, username: string, images: { __typename?: 'PhilosopherImages', illustrations: { __typename?: 'IllustrationImages', ill750x750: string } }, libriVoxBooks: Array<{ __typename?: 'LibriVoxBook', id: string, title: string, totalTime?: string | null }> } };
+export type PhilosopherAudiobooksQuery = { __typename?: 'Query', philosopherByUsername: { __typename?: 'PhilosopherResponse', id?: string | null, name: string, username: string, images: { __typename?: 'PhilosopherImages', illustrations: { __typename?: 'IllustrationImages', ill750x750: string } }, libriVoxBooks: Array<{ __typename?: 'LibriVoxBook', id: string, title: string, totalTime?: string | null, relation?: string | null, year?: number | null, series?: string | null, volume?: number | null }> } };
 
 export type CategoryQueryVariables = Exact<{
   idString: Scalars['String']['input'];
@@ -55,7 +55,7 @@ export type PhilosopherEBooksQueryVariables = Exact<{
 }>;
 
 
-export type PhilosopherEBooksQuery = { __typename?: 'Query', philosopherByUsername: { __typename?: 'PhilosopherResponse', id?: string | null, name: string, username: string, libriVoxIDs: Array<string>, libriVoxGetRequestLinks: Array<string>, images: { __typename?: 'PhilosopherImages', illustrations: { __typename?: 'IllustrationImages', ill750x750: string } }, ebooks: Array<{ __typename?: 'GutenbergBook', id: number, title: string, copyright: boolean, bookshelves: Array<string>, languages: Array<string>, mediaType: string, subjects: Array<string>, authors: Array<{ __typename?: 'GutenbergAuthor', name: string, birthYear?: number | null, deathYear?: number | null }>, formats: { __typename?: 'GutenbergFormats', epubZip?: string | null, html?: string | null, image?: string | null, mobi?: string | null, plainText?: string | null, plainTextISO?: string | null, plainTextUTF8?: string | null, rdf?: string | null, zip?: string | null } }> } };
+export type PhilosopherEBooksQuery = { __typename?: 'Query', philosopherByUsername: { __typename?: 'PhilosopherResponse', id?: string | null, name: string, username: string, libriVoxIDs: Array<string>, libriVoxGetRequestLinks: Array<string>, images: { __typename?: 'PhilosopherImages', illustrations: { __typename?: 'IllustrationImages', ill750x750: string } }, ebooks: Array<{ __typename?: 'GutenbergBook', id: number, title: string, copyright: boolean, bookshelves: Array<string>, languages: Array<string>, mediaType: string, subjects: Array<string>, relation?: string | null, year?: number | null, series?: string | null, volume?: number | null, authors: Array<{ __typename?: 'GutenbergAuthor', name: string, birthYear?: number | null, deathYear?: number | null }>, formats: { __typename?: 'GutenbergFormats', epubZip?: string | null, html?: string | null, image?: string | null, thumbnail?: string | null, mobi?: string | null, plainText?: string | null, plainTextISO?: string | null, plainTextUTF8?: string | null, rdf?: string | null, zip?: string | null } }> } };
 
 export type GetQuotesQueryVariables = Exact<{ [key: string]: never; }>;
 

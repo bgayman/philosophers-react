@@ -214,7 +214,82 @@ export const ReaderPageView: React.FC<ReaderPageViewProps> = React.memo(
             userSelect: 'none',
           }}
         >
-          {totalPages ? `${page.pageNumber} / ${totalPages}` : `${page.pageNumber}`}
+          {totalPages ? `${page.pageNumber} of ${totalPages}` : `${page.pageNumber}`}
+        </div>
+      </article>
+    );
+  }
+);
+
+interface ReaderCoverPageViewProps {
+  coverUrl: string;
+  title: string;
+  pageWidth: number;
+  pageHeight: number;
+  horizontalPadding: number;
+  headerHeight: number;
+  footerHeight: number;
+  theme: ReaderTheme;
+  onImageError?: () => void;
+}
+
+/**
+ * Matches iOS `ReaderPageView` cover rendering: centered 2:3 cover framed at 80% of the
+ * text area with rounded corners and a soft ambient drop shadow, no running header or footer.
+ */
+export const ReaderCoverPageView: React.FC<ReaderCoverPageViewProps> = React.memo(
+  ({
+    coverUrl,
+    title,
+    pageWidth,
+    pageHeight,
+    horizontalPadding,
+    headerHeight,
+    footerHeight,
+    theme,
+    onImageError,
+  }) => {
+    const textWidth = Math.max(pageWidth - horizontalPadding * 2, 120);
+    const textHeight = Math.max(pageHeight - headerHeight - footerHeight, 120);
+    const coverWidth = Math.min(textWidth * 0.8, (textHeight * 0.8) / 1.5);
+    const coverHeight = coverWidth * 1.5;
+
+    return (
+      <article
+        aria-label={`Cover: ${title}`}
+        style={{
+          width: `${pageWidth}px`,
+          height: `${pageHeight}px`,
+          backgroundColor: theme.pageBackground,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          boxSizing: 'border-box',
+          overflow: 'hidden',
+          userSelect: 'none',
+        }}
+      >
+        <div
+          style={{
+            width: `${coverWidth}px`,
+            height: `${coverHeight}px`,
+            borderRadius: '6px',
+            overflow: 'hidden',
+            backgroundColor: theme.background,
+            boxShadow: `0 12px 32px ${theme.shadow}, 0 3px 10px ${theme.shadow}`,
+          }}
+        >
+          <img
+            src={coverUrl}
+            alt={title}
+            onError={onImageError}
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              display: 'block',
+            }}
+          />
         </div>
       </article>
     );

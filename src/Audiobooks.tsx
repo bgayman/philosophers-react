@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useQuery } from '@apollo/client';
 import { gql } from '@apollo/client';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faArrowUpFromBracket, faHeadphones } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faArrowUpFromBracket } from '@fortawesome/free-solid-svg-icons';
 import { useParams, useNavigate, NavLink } from 'react-router-dom';
 import colors from './color';
 import IconButton from './IconButton';
@@ -11,6 +11,7 @@ import BooksCollection from './BooksCollection';
 import LoadingBounce from './LoadingBounce';
 import { PhilosopherAudiobooksQuery } from './gql/graphql';
 import Spacer from './Spacer';
+import { buildBookShelfSections, formatPublicationYear } from './bookShelf';
 
 const PHILOSOPHER_AUDIOBOOKS_QUERY = gql`
   query PhilosopherAudiobooks($name: String!) {
@@ -27,6 +28,10 @@ const PHILOSOPHER_AUDIOBOOKS_QUERY = gql`
         id
         title
         totalTime
+        relation
+        year
+        series
+        volume
       }
     }
   }
@@ -38,15 +43,23 @@ const Audiobooks = () => {
     const { username } = useParams();
     const navigate = useNavigate();
 
-    const { loading, error, data } = useQuery(PHILOSOPHER_AUDIOBOOKS_QUERY, {
+    const { loading, error, data } = useQuery<PhilosopherAudiobooksQuery>(PHILOSOPHER_AUDIOBOOKS_QUERY, {
         variables: { name: username || '' }
     });
 
-    if (loading) return <LoadingBounce />;
-    if (error) return null;
-
     const philosopher = data?.philosopherByUsername;
-    if (!philosopher) return null;
+
+    const sections = useMemo(() => {
+        if (!philosopher) return [];
+        // Matches iOS AudiobooksViewController: group by Works / Collections / About,
+        // sorted by year, with series parts listed in volume order inline.
+        return buildBookShelfSections(philosopher.libriVoxBooks, philosopher.name, {
+            groupingSeries: false,
+        });
+    }, [philosopher]);
+
+    if (loading) return <LoadingBounce />;
+    if (error || !philosopher) return null;
 
     const handleBack = () => {
         navigate(-1);
@@ -108,16 +121,18 @@ const Audiobooks = () => {
                         fontSize: '1.4em',
                         color: colors.black,
                     }}>
-                        {data?.philosopherByUsername.name ?? ''}
+                        {philosopher.name}
                     </div>
-                    {data && <div style={{
+                    <div style={{
                         fontWeight: 500,
                         fontSize: '0.8em',
                         color: colors.black,
                         opacity: 0.9,
                     }}>
-                        {philosopher.libriVoxBooks.length === 1 ? `${philosopher.libriVoxBooks.length ?? 0} audiobook` : `${philosopher.libriVoxBooks.length ?? 0} audiobooks`}
-                    </div>}
+                        {philosopher.libriVoxBooks.length === 1
+                            ? '1 audiobook'
+                            : `${philosopher.libriVoxBooks.length} audiobooks`}
+                    </div>
                 </div>
                 <Spacer />
                 <IconButton onClick={handleShare}>
@@ -125,7 +140,7 @@ const Audiobooks = () => {
                 </IconButton>
             </div>
 
-            {/* Content */}
+            {/* Header */}
             <div style={{
                 padding: '16px',
                 backgroundColor: `${colors.black}10`,
@@ -135,7 +150,6 @@ const Audiobooks = () => {
                 display: 'grid',
                 gridTemplate: '1fr / 1fr'
             }}>
-
                 <div style={{
                     gridArea: '1 / 1',
                     display: 'flex',
@@ -198,67 +212,100 @@ const Audiobooks = () => {
                 </div>
             </div>
 
-            {/* Books List */}
+            {/* Grouped Audiobooks List (Works, Collections, About <Philosopher>) */}
             <div style={{ padding: '16px' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                    {philosopher.libriVoxBooks.map((book: Audiobook) => (
-                        <NavLink to={`/profile/${philosopher.username}/audiobooks/${book.id}`} className="nav-link">
-                            <div
-                                key={book.id}
-                                style={{
-                                    display: 'flex',
-                                    gap: '8px',
-                                    padding: '8px',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    borderRadius: '8px',
-                                    textDecoration: 'none',
-                                }}
-                            >
-                                <div style={{
-                                    width: '80px',
-                                    height: '80px',
-                                    backgroundColor: colors.tan,
-                                    borderRadius: '6px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    overflow: 'hidden',
-                                }}>
-                                    <img
-                                        src={`https://philosophersapi.com/Images/LibriVox/${book.id}.jpg`}
-                                        alt={book.title}
-                                        style={{
-                                            width: '100%',
-                                            height: '100%',
-                                            objectFit: 'cover',
-                                        }}
-                                        onError={(e) => {
-                                            const target = e.target as HTMLImageElement;
-                                            target.style.display = 'none';
-                                            target.parentElement!.innerHTML = `<div style="color: ${colors.blue}"><font-awesome-icon icon="headphones" size="lg" /></div>`;
-                                        }}
-                                    />
-                                </div>
-                                <div style={{ flex: 1 }}>
-                                    <h3 style={{
-                                        fontSize: '16px',
-                                        fontWeight: 600,
-                                        color: colors.black,
-                                        textDecoration: 'none',
-                                        margin: 0,
-                                    }}>{book.title}</h3>
-                                    <p style={{
-                                        fontSize: '14px',
-                                        color: '#6b7280',
-                                        textDecoration: 'none',
-                                        margin: '4px 0',
-                                    }}>{book.totalTime}</p>
-                                </div>
-                            </div>
-                        </NavLink>
-                    ))}
-                </div>
+                {sections.map((section, sectionIndex) => (
+                    <section
+                        key={section.title ?? `section-${sectionIndex}`}
+                        style={{ marginTop: sectionIndex === 0 ? 0 : '22px' }}
+                    >
+                        {section.title && (
+                            <h2 style={{
+                                fontSize: '18px',
+                                fontWeight: 700,
+                                color: colors.black,
+                                margin: '0 0 10px 8px',
+                                letterSpacing: '-0.01em',
+                            }}>
+                                {section.title}
+                            </h2>
+                        )}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                            {section.items.map((item) => {
+                                if (item.type !== 'book') return null;
+                                const book = item.book;
+                                const yearLabel = formatPublicationYear(book.year);
+                                const subtitle = [book.totalTime, yearLabel].filter(Boolean).join(' · ');
+
+                                return (
+                                    <NavLink
+                                        key={book.id}
+                                        to={`/profile/${philosopher.username}/audiobooks/${book.id}`}
+                                        className="nav-link"
+                                        style={{ padding: 0, borderRadius: '10px' }}
+                                    >
+                                        <div
+                                            style={{
+                                                display: 'flex',
+                                                gap: '12px',
+                                                padding: '8px',
+                                                alignItems: 'center',
+                                                borderRadius: '8px',
+                                                textDecoration: 'none',
+                                            }}
+                                        >
+                                            <div style={{
+                                                width: '72px',
+                                                height: '72px',
+                                                flexShrink: 0,
+                                                backgroundColor: colors.tan,
+                                                borderRadius: '6px',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                overflow: 'hidden',
+                                                boxShadow: '0 2px 6px rgba(0, 0, 0, 0.08)',
+                                            }}>
+                                                <img
+                                                    src={`https://philosophersapi.com/Images/LibriVox/${book.id}.jpg`}
+                                                    alt={book.title}
+                                                    style={{
+                                                        width: '100%',
+                                                        height: '100%',
+                                                        objectFit: 'cover',
+                                                    }}
+                                                    onError={(e) => {
+                                                        const target = e.target as HTMLImageElement;
+                                                        target.style.display = 'none';
+                                                        target.parentElement!.innerHTML = `<div style="color: ${colors.blue}"><font-awesome-icon icon="headphones" size="lg" /></div>`;
+                                                    }}
+                                                />
+                                            </div>
+                                            <div style={{ flex: 1, minWidth: 0 }}>
+                                                <h3 style={{
+                                                    fontSize: '16px',
+                                                    fontWeight: 600,
+                                                    color: colors.black,
+                                                    textDecoration: 'none',
+                                                    margin: 0,
+                                                    lineHeight: 1.3,
+                                                }}>{book.title}</h3>
+                                                {subtitle && (
+                                                    <p style={{
+                                                        fontSize: '13.5px',
+                                                        color: '#6b7280',
+                                                        textDecoration: 'none',
+                                                        margin: '4px 0 0 0',
+                                                    }}>{subtitle}</p>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </NavLink>
+                                );
+                            })}
+                        </div>
+                    </section>
+                ))}
             </div>
         </div>
     );

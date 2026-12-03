@@ -1,8 +1,16 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import { gql } from '@apollo/client';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faArrowUpFromBracket, faBook, faBookOpen, faChevronRight } from '@fortawesome/free-solid-svg-icons';
+import {
+    faArrowLeft,
+    faArrowUpFromBracket,
+    faBook,
+    faBookOpen,
+    faChevronDown,
+    faChevronRight,
+    faLayerGroup,
+} from '@fortawesome/free-solid-svg-icons';
 import { useParams, useNavigate } from 'react-router-dom';
 import colors from './color';
 import IconButton from './IconButton';
@@ -12,6 +20,7 @@ import BooksCollection from './BooksCollection';
 import { Book } from './BooksCollection';
 import QuoteImage from './QuoteImage';
 import LoadingBounce from './LoadingBounce';
+import { buildBookShelfSections, formatPublicationYear } from './bookShelf';
 
 const PHILOSOPHER_EBOOKS_QUERY = gql`
   query PhilosopherEBooks($username: String!) {
@@ -29,6 +38,10 @@ const PHILOSOPHER_EBOOKS_QUERY = gql`
       ebooks {
         id
         title
+        relation
+        year
+        series
+        volume
         copyright
         bookshelves
         authors {
@@ -43,6 +56,7 @@ const PHILOSOPHER_EBOOKS_QUERY = gql`
           epubZip
           html
           image
+          thumbnail
           mobi
           plainText
           plainTextISO
@@ -60,19 +74,23 @@ type PhilosopherEBook = PhilosopherEBooksQuery['philosopherByUsername']['ebooks'
 const EBooks = () => {
     const { username } = useParams();
     const navigate = useNavigate();
+    const [expandedSeries, setExpandedSeries] = useState<Record<string, boolean>>({});
 
-    const { loading, error, data } = useQuery(PHILOSOPHER_EBOOKS_QUERY, {
+    const { loading, error, data } = useQuery<PhilosopherEBooksQuery>(PHILOSOPHER_EBOOKS_QUERY, {
         variables: { username }
     });
 
-    if (loading) return (
-        <LoadingBounce />
-    );
-
-    if (error) return null;
-
     const philosopher = data?.philosopherByUsername;
-    if (!philosopher) return null;
+
+    const sections = useMemo(() => {
+        if (!philosopher) return [];
+        return buildBookShelfSections(philosopher.ebooks, philosopher.name, {
+            groupingSeries: true,
+        });
+    }, [philosopher]);
+
+    if (loading) return <LoadingBounce />;
+    if (error || !philosopher) return null;
 
     const handleBack = () => {
         navigate(-1);
@@ -89,6 +107,118 @@ const EBooks = () => {
                 console.error('Share failed:', err);
             }
         }
+    };
+
+    const openBookReader = (book: PhilosopherEBook) => {
+        navigate(`/profile/${username}/ebooks/${book.id}`, {
+            state: {
+                book: {
+                    id: book.id,
+                    title: book.title,
+                    authors: book.authors,
+                    coverImage: book.formats.image || book.formats.thumbnail || null,
+                },
+                philosopherName: philosopher.name,
+            },
+        });
+    };
+
+    const toggleSeries = (key: string) => {
+        setExpandedSeries((prev) => ({ ...prev, [key]: !prev[key] }));
+    };
+
+    const renderBookRow = (book: PhilosopherEBook, indented = false) => {
+        const coverUrl = book.formats.thumbnail || book.formats.image;
+        const authorsLine = book.authors.map((a) => a.name).join(', ');
+        const yearLabel = formatPublicationYear(book.year);
+        const subtitle = [authorsLine, yearLabel].filter(Boolean).join(' · ');
+
+        return (
+            <button
+                key={book.id}
+                type="button"
+                className="ebook-row"
+                onClick={() => openBookReader(book)}
+                style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                    padding: indented ? '8px 10px' : '10px',
+                    borderRadius: '10px',
+                    border: 'none',
+                    backgroundColor: 'transparent',
+                    textAlign: 'left',
+                    width: '100%',
+                    cursor: 'pointer',
+                    transition: 'background-color 0.15s ease',
+                }}
+            >
+                <div style={{
+                    width: indented ? '48px' : '64px',
+                    height: indented ? '64px' : '84px',
+                    flexShrink: 0,
+                    backgroundColor: colors.tan,
+                    borderRadius: '6px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: colors.blue,
+                    overflow: 'hidden',
+                    boxShadow: '0 2px 6px rgba(0, 0, 0, 0.08)',
+                }}>
+                    {coverUrl ? (
+                        <img
+                            src={coverUrl}
+                            alt={book.title}
+                            style={{
+                                width: '100%',
+                                height: '100%',
+                                objectFit: 'cover',
+                            }}
+                        />
+                    ) : (
+                        <FontAwesomeIcon icon={faBook} />
+                    )}
+                </div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                    <h3 style={{
+                        fontSize: indented ? '15px' : '16px',
+                        fontWeight: 600,
+                        color: '#111827',
+                        margin: 0,
+                        lineHeight: 1.3,
+                    }}>{book.title}</h3>
+                    {subtitle && (
+                        <p style={{
+                            fontSize: '13.5px',
+                            color: '#6b7280',
+                            margin: '4px 0 0 0',
+                        }}>{subtitle}</p>
+                    )}
+                    <div style={{
+                        marginTop: '6px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        fontSize: '12.5px',
+                        fontWeight: 600,
+                        color: colors.darkBlue,
+                    }}>
+                        <FontAwesomeIcon icon={faBookOpen} size="sm" />
+                        <span>Read</span>
+                    </div>
+                </div>
+                <FontAwesomeIcon
+                    icon={faChevronRight}
+                    style={{
+                        color: '#9ca3af',
+                        fontSize: '13px',
+                        flexShrink: 0,
+                        paddingRight: '4px',
+                    }}
+                />
+            </button>
+        );
     };
 
     return (
@@ -127,16 +257,16 @@ const EBooks = () => {
                         fontSize: '1.4em',
                         color: colors.black,
                     }}>
-                        {data?.philosopherByUsername.name ?? ''}
+                        {philosopher.name}
                     </div>
-                    {data && <div style={{
+                    <div style={{
                         fontWeight: 500,
                         fontSize: '0.8em',
                         color: colors.black,
                         opacity: 0.9,
                     }}>
-                        {philosopher.ebooks.length === 1 ? `${philosopher.ebooks.length ?? 0} ebook` : `${philosopher.ebooks.length ?? 0} ebooks`}
-                    </div>}
+                        {philosopher.ebooks.length === 1 ? '1 ebook' : `${philosopher.ebooks.length} ebooks`}
+                    </div>
                 </div>
                 <Spacer />
                 <IconButton onClick={handleShare}>
@@ -165,7 +295,7 @@ const EBooks = () => {
                         books={philosopher.ebooks.map((book: PhilosopherEBook): Book => ({
                             id: `${book.id}`,
                             title: book.title,
-                            image: book.formats.image  // Note: it's formats not format
+                            image: book.formats.thumbnail || book.formats.image
                         }))}
                     />
                     <div>
@@ -222,105 +352,150 @@ const EBooks = () => {
                 </div>
             </div>
 
-            {/* Books List */}
+            {/* Grouped Books List (Works, Collections, About <Philosopher>) */}
             <div style={{ padding: '16px' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    {philosopher.ebooks.map((book: PhilosopherEBook) => (
-                        <button
-                            key={book.id}
-                            type="button"
-                            className="ebook-row"
-                            onClick={() =>
-                                navigate(`/profile/${username}/ebooks/${book.id}`, {
-                                    state: {
-                                        book: {
-                                            id: book.id,
-                                            title: book.title,
-                                            authors: book.authors,
-                                        },
-                                        philosopherName: philosopher.name,
-                                    },
-                                })
-                            }
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '12px',
-                                padding: '10px',
-                                borderRadius: '10px',
-                                border: 'none',
-                                backgroundColor: 'transparent',
-                                textAlign: 'left',
-                                width: '100%',
-                                cursor: 'pointer',
-                                transition: 'background-color 0.15s ease',
-                            }}
-                        >
-                            <div style={{
-                                width: '64px',
-                                height: '84px',
-                                flexShrink: 0,
-                                backgroundColor: colors.tan,
-                                borderRadius: '6px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                color: colors.blue,
-                                overflow: 'hidden',
-                                boxShadow: '0 2px 6px rgba(0, 0, 0, 0.08)',
+                {sections.map((section, sectionIndex) => (
+                    <section
+                        key={section.title ?? `section-${sectionIndex}`}
+                        style={{ marginTop: sectionIndex === 0 ? 0 : '22px' }}
+                    >
+                        {section.title && (
+                            <h2 style={{
+                                fontSize: '18px',
+                                fontWeight: 700,
+                                color: colors.black,
+                                margin: '0 0 10px 8px',
+                                letterSpacing: '-0.01em',
                             }}>
-                                {book.formats.image ? (
-                                    <img
-                                        src={book.formats.image}
-                                        alt={book.title}
-                                        style={{
-                                            width: '100%',
-                                            height: '100%',
-                                            objectFit: 'cover',
-                                        }}
-                                    />
-                                ) : (
-                                    <FontAwesomeIcon icon={faBook} />
-                                )}
-                            </div>
-                            <div style={{ flex: 1, minWidth: 0 }}>
-                                <h3 style={{
-                                    fontSize: '16px',
-                                    fontWeight: 600,
-                                    color: '#111827',
-                                    margin: 0,
-                                    lineHeight: 1.3,
-                                }}>{book.title}</h3>
-                                <p style={{
-                                    fontSize: '14px',
-                                    color: '#6b7280',
-                                    margin: '4px 0 0 0',
-                                }}>{book.authors.map(author => author.name).join(', ')}</p>
-                                <div style={{
-                                    marginTop: '8px',
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    gap: '6px',
-                                    fontSize: '12.5px',
-                                    fontWeight: 600,
-                                    color: colors.blue,
-                                }}>
-                                    <FontAwesomeIcon icon={faBookOpen} size="sm" />
-                                    <span>Read</span>
-                                </div>
-                            </div>
-                            <FontAwesomeIcon
-                                icon={faChevronRight}
-                                style={{
-                                    color: '#9ca3af',
-                                    fontSize: '13px',
-                                    flexShrink: 0,
-                                    paddingRight: '4px',
-                                }}
-                            />
-                        </button>
-                    ))}
-                </div>
+                                {section.title}
+                            </h2>
+                        )}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                            {section.items.map((item) => {
+                                if (item.type === 'book') {
+                                    return renderBookRow(item.book);
+                                }
+                                const seriesKey = `${section.title ?? 'works'}::${item.title}`;
+                                const isExpanded = !!expandedSeries[seriesKey];
+                                const leadBook = item.volumes[0];
+                                const coverUrl = leadBook?.formats.thumbnail || leadBook?.formats.image;
+                                const firstYear = formatPublicationYear(leadBook?.year);
+                                const seriesMeta = [
+                                    `${item.volumes.length} volumes`,
+                                    firstYear,
+                                ].filter(Boolean).join(' · ');
+
+                                return (
+                                    <div key={seriesKey}>
+                                        <button
+                                            type="button"
+                                            className="ebook-row"
+                                            aria-expanded={isExpanded}
+                                            onClick={() => toggleSeries(seriesKey)}
+                                            style={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: '12px',
+                                                padding: '10px',
+                                                borderRadius: '10px',
+                                                border: 'none',
+                                                backgroundColor: isExpanded ? 'rgba(71, 93, 128, 0.05)' : 'transparent',
+                                                textAlign: 'left',
+                                                width: '100%',
+                                                cursor: 'pointer',
+                                                transition: 'background-color 0.15s ease',
+                                            }}
+                                        >
+                                            {/* Stacked cover appearance for multivolume series */}
+                                            <div style={{
+                                                position: 'relative',
+                                                width: '64px',
+                                                height: '84px',
+                                                flexShrink: 0,
+                                            }}>
+                                                <div style={{
+                                                    position: 'absolute',
+                                                    top: '-3px',
+                                                    left: '4px',
+                                                    width: '60px',
+                                                    height: '80px',
+                                                    borderRadius: '6px',
+                                                    backgroundColor: colors.tan,
+                                                    border: '1px solid rgba(75, 79, 90, 0.14)',
+                                                }} />
+                                                <div style={{
+                                                    position: 'relative',
+                                                    width: '62px',
+                                                    height: '82px',
+                                                    marginTop: '2px',
+                                                    backgroundColor: colors.tan,
+                                                    borderRadius: '6px',
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    color: colors.blue,
+                                                    overflow: 'hidden',
+                                                    boxShadow: '0 2px 6px rgba(0, 0, 0, 0.12)',
+                                                }}>
+                                                    {coverUrl ? (
+                                                        <img
+                                                            src={coverUrl}
+                                                            alt={item.title}
+                                                            style={{
+                                                                width: '100%',
+                                                                height: '100%',
+                                                                objectFit: 'cover',
+                                                            }}
+                                                        />
+                                                    ) : (
+                                                        <FontAwesomeIcon icon={faLayerGroup} />
+                                                    )}
+                                                </div>
+                                            </div>
+                                            <div style={{ flex: 1, minWidth: 0 }}>
+                                                <h3 style={{
+                                                    fontSize: '16px',
+                                                    fontWeight: 600,
+                                                    color: '#111827',
+                                                    margin: 0,
+                                                    lineHeight: 1.3,
+                                                }}>{item.title}</h3>
+                                                <p style={{
+                                                    fontSize: '13.5px',
+                                                    color: '#6b7280',
+                                                    margin: '4px 0 0 0',
+                                                }}>{seriesMeta}</p>
+                                            </div>
+                                            <FontAwesomeIcon
+                                                icon={isExpanded ? faChevronDown : faChevronRight}
+                                                style={{
+                                                    color: '#9ca3af',
+                                                    fontSize: '13px',
+                                                    flexShrink: 0,
+                                                    paddingRight: '4px',
+                                                }}
+                                            />
+                                        </button>
+
+                                        {isExpanded && (
+                                            <div style={{
+                                                marginLeft: '20px',
+                                                marginTop: '4px',
+                                                paddingLeft: '12px',
+                                                borderLeft: `2px solid ${colors.tan}`,
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                gap: '4px',
+                                            }}>
+                                                {item.volumes.map((vol) => renderBookRow(vol, true))}
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </section>
+                ))}
             </div>
 
             <style>
@@ -330,7 +505,7 @@ const EBooks = () => {
             to { transform: rotate(360deg); }
           }
           .ebook-row:hover {
-            background-color: rgba(35, 87, 137, 0.06) !important;
+            background-color: rgba(71, 93, 128, 0.06) !important;
           }
           .ebook-row:focus-visible {
             outline: 2px solid ${colors.blue};
@@ -338,7 +513,7 @@ const EBooks = () => {
           }
         `}
             </style>
-        </div >
+        </div>
     );
 };
 

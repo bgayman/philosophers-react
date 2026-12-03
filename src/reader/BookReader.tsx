@@ -28,7 +28,7 @@ import {
   saveReaderSettings,
 } from './readerSettings';
 import { ReaderContentsDrawer } from './ReaderContentsDrawer';
-import { ReaderPageView, TypesetLineRow } from './ReaderPageView';
+import { ReaderCoverPageView, ReaderPageView, TypesetLineRow } from './ReaderPageView';
 import { ReaderSettingsPopover } from './ReaderSettingsPopover';
 
 const API_BASE = 'https://philosophersapi.com';
@@ -38,6 +38,7 @@ interface ReaderBookMeta {
   id: number;
   title: string;
   authors?: { name: string }[];
+  coverImage?: string | null;
 }
 
 interface ReaderRouteState {
@@ -114,6 +115,7 @@ const BookReader: React.FC = () => {
   const theme = READER_THEMES[settings.theme] ?? READER_THEMES.light;
 
   const [meta, setMeta] = useState<ReaderBookMeta | null>(routeState?.book ?? null);
+  const [coverLoadFailed, setCoverLoadFailed] = useState<boolean>(false);
   const [rawPayload, setRawPayload] = useState<RawBookPayload | null>(null);
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [loadingSource, setLoadingSource] = useState<boolean>(true);
@@ -140,6 +142,7 @@ const BookReader: React.FC = () => {
     setCurrentCharOffset(saved);
     currentCharOffsetRef.current = saved;
     setHighlightCharOffset(null);
+    setCoverLoadFailed(false);
     if (routeState?.book && String(routeState.book.id) === bookId) {
       setMeta(routeState.book);
     } else {
@@ -212,7 +215,13 @@ const BookReader: React.FC = () => {
     };
 
     const fetchMetaIfNeeded = async () => {
-      if (routeState?.book && String(routeState.book.id) === bookId) return;
+      if (
+        routeState?.book &&
+        String(routeState.book.id) === bookId &&
+        routeState.book.coverImage !== undefined
+      ) {
+        return;
+      }
       try {
         const res = await fetch(`${API_BASE}/api/books/${encodeURIComponent(bookId)}`, {
           signal: controller.signal,
@@ -222,9 +231,23 @@ const BookReader: React.FC = () => {
           id: number;
           title: string;
           authors?: { name: string }[];
+          coverURL?: string | null;
+          thumbnailURL?: string | null;
+          formats?: { image?: string | null; thumbnail?: string | null };
         };
         if (!cancelled && json?.title) {
-          setMeta({ id: json.id, title: json.title, authors: json.authors });
+          const coverImage =
+            json.coverURL ||
+            json.formats?.image ||
+            json.thumbnailURL ||
+            json.formats?.thumbnail ||
+            null;
+          setMeta({
+            id: json.id,
+            title: json.title,
+            authors: json.authors,
+            coverImage,
+          });
         }
       } catch {
         // Non-fatal: reader can still display without metadata
@@ -316,10 +339,34 @@ const BookReader: React.FC = () => {
   }, [stageSize.width, stageSize.height, settings]);
 
   // ---------- PAGES MODE STATE & PROGRESSIVE PAGINATION ----------
+  const coverUrl = !coverLoadFailed ? meta?.coverImage ?? null : null;
+  const hasCover = Boolean(coverUrl);
+  const pageOffset = hasCover ? 1 : 0;
+
   const [pages, setPages] = useState<TypesetPage[]>([]);
   const [paginationDone, setPaginationDone] = useState<boolean>(false);
   const [pageIndex, setPageIndex] = useState<number>(0);
   const pendingRestoreOffsetRef = useRef<number | null>(null);
+
+  const totalSlots = pages.length + pageOffset;
+
+  const textPageAtSlot = useCallback(
+    (slotIdx: number): TypesetPage | null => {
+      const ti = slotIdx - pageOffset;
+      return ti >= 0 && ti < pages.length ? pages[ti] : null;
+    },
+    [pages, pageOffset]
+  );
+
+  const charOffsetForSlot = useCallback(
+    (slotIdx: number): number => {
+      if (hasCover && slotIdx === 0) return 0;
+      const ti = slotIdx - pageOffset;
+      if (ti >= 0 && ti < pages.length) return pages[ti].charStart;
+      return 0;
+    },
+    [hasCover, pageOffset, pages]
+  );
 
   useEffect(() => {
     if (!doc || settings.layout !== 'pages') return;
@@ -340,11 +387,16 @@ const BookReader: React.FC = () => {
 
         const targetOffset = pendingRestoreOffsetRef.current;
         if (targetOffset !== null && partialPages.length > 0) {
+          if (targetOffset === 0 && hasCover) {
+            setPageIndex(0);
+            pendingRestoreOffsetRef.current = null;
+            return;
+          }
           const lastCovered = partialPages[partialPages.length - 1].charEnd;
           if (lastCovered >= targetOffset || isComplete) {
-            const found = findPageIndexForChar(partialPages, targetOffset);
-            const aligned = pageMetrics.isSpread ? found - (found % 2) : found;
-            setPageIndex(Math.min(aligned, Math.max(partialPages.length - 1, 0)));
+            const foundSlot = findPageIndexForChar(partialPages, targetOffset) + pageOffset;
+            const aligned = pageMetrics.isSpread ? foundSlot - (foundSlot % 2) : foundSlot;
+            setPageIndex(Math.min(aligned, Math.max(partialPages.length + pageOffset - 1, 0)));
             pendingRestoreOffsetRef.current = null;
           }
         }
@@ -360,16 +412,18 @@ const BookReader: React.FC = () => {
     pageMetrics.textWidth,
     pageMetrics.textHeight,
     pageMetrics.isSpread,
+    hasCover,
+    pageOffset,
   ]);
 
-  // Keep pageIndex aligned & bounded if spread/single changes
+  // Keep pageIndex aligned & bounded if spread/single or cover visibility changes
   useEffect(() => {
-    if (pages.length === 0) return;
+    if (totalSlots === 0) return;
     setPageIndex((prev) => {
-      const clamped = Math.min(Math.max(prev, 0), pages.length - 1);
+      const clamped = Math.min(Math.max(prev, 0), totalSlots - 1);
       return pageMetrics.isSpread ? clamped - (clamped % 2) : clamped;
     });
-  }, [pageMetrics.isSpread, pages.length]);
+  }, [pageMetrics.isSpread, totalSlots]);
 
   const stepSize = pageMetrics.isSpread ? 2 : 1;
   const spreadWidth = pageMetrics.isSpread
@@ -397,15 +451,12 @@ const BookReader: React.FC = () => {
     slideTargetRef.current = null;
     setIsSliding(false);
     setSlideOffsetX(0);
-    if (target !== null && target >= 0 && target < pages.length) {
+    if (target !== null && target >= 0 && target < totalSlots) {
       pendingRestoreOffsetRef.current = null;
       setPageIndex(target);
-      const p = pages[target];
-      if (p) {
-        setCurrentCharOffset(p.charStart);
-      }
+      setCurrentCharOffset(charOffsetForSlot(target));
     }
-  }, [clearSlideTimer, pages]);
+  }, [clearSlideTimer, totalSlots, charOffsetForSlot]);
 
   // Cancel any active slide if geometry, layout, or book changes
   useEffect(() => {
@@ -419,35 +470,32 @@ const BookReader: React.FC = () => {
 
   const goToPage = useCallback(
     (nextIdx: number) => {
-      if (pages.length === 0) return;
+      if (totalSlots === 0) return;
       clearSlideTimer();
       slideTargetRef.current = null;
       setIsSliding(false);
       setSlideOffsetX(0);
-      let clamped = Math.min(Math.max(nextIdx, 0), pages.length - 1);
+      let clamped = Math.min(Math.max(nextIdx, 0), totalSlots - 1);
       if (pageMetrics.isSpread) {
         clamped = clamped - (clamped % 2);
       }
       pendingRestoreOffsetRef.current = null;
       setPageIndex(clamped);
-      const p = pages[clamped];
-      if (p) {
-        setCurrentCharOffset(p.charStart);
-      }
+      setCurrentCharOffset(charOffsetForSlot(clamped));
     },
-    [clearSlideTimer, pages, pageMetrics.isSpread]
+    [clearSlideTimer, totalSlots, pageMetrics.isSpread, charOffsetForSlot]
   );
 
   const slideToNeighbor = useCallback(
     (direction: 1 | -1) => {
-      if (pages.length === 0) return;
+      if (totalSlots === 0) return;
       // If a slide is already mid-flight, jump cleanly so rapid taps never stall
       if (slideTargetRef.current !== null) {
         goToPage(slideTargetRef.current + direction * stepSize);
         return;
       }
       const target = pageIndex + direction * stepSize;
-      if (target < 0 || target >= pages.length) return;
+      if (target < 0 || target >= totalSlots) return;
 
       const prefersReducedMotion =
         typeof window !== 'undefined' &&
@@ -465,7 +513,7 @@ const BookReader: React.FC = () => {
         commitSlide();
       }, 340);
     },
-    [clearSlideTimer, commitSlide, goToPage, pageIndex, pages.length, slotStride, stepSize]
+    [clearSlideTimer, commitSlide, goToPage, pageIndex, totalSlots, slotStride, stepSize]
   );
 
   const nextPage = useCallback(() => {
@@ -531,7 +579,7 @@ const BookReader: React.FC = () => {
     if (drag.locked !== 'horizontal') return;
 
     const canPrevNow = pageIndex > 0;
-    const canNextNow = pageIndex + stepSize < pages.length;
+    const canNextNow = pageIndex + stepSize < totalSlots;
     let adjusted = dx;
     if ((dx > 0 && !canPrevNow) || (dx < 0 && !canNextNow)) {
       adjusted = dx * 0.25;
@@ -550,7 +598,7 @@ const BookReader: React.FC = () => {
     const dt = Math.max(Date.now() - drag.startTime, 1);
     const velocity = drag.lastDx / dt;
     const canPrevNow = pageIndex > 0;
-    const canNextNow = pageIndex + stepSize < pages.length;
+    const canNextNow = pageIndex + stepSize < totalSlots;
 
     clearSlideTimer();
     if ((drag.lastDx < -spreadWidth * 0.2 || velocity < -0.4) && canNextNow) {
@@ -579,6 +627,8 @@ const BookReader: React.FC = () => {
     lines: TypesetPageLine[];
     columnCardWidth: number;
     horizontalPadding: number;
+    coverWidth: number;
+    coverBlockHeight: number;
   } | null>(null);
 
   useEffect(() => {
@@ -590,6 +640,8 @@ const BookReader: React.FC = () => {
     const columnCardWidth = Math.min(stageSize.width, 820);
     const horizontalPadding = computeHorizontalPadding(settings, columnCardWidth);
     const textWidth = Math.max(columnCardWidth - horizontalPadding * 2, 160);
+    const coverWidth = hasCover ? Math.min(Math.round(textWidth * 0.56), 240) : 0;
+    const coverBlockHeight = hasCover ? Math.round(coverWidth * 1.5) + 44 : 0;
 
     const frame = window.requestAnimationFrame(() => {
       if (cancelled) return;
@@ -599,6 +651,8 @@ const BookReader: React.FC = () => {
         ...result,
         columnCardWidth,
         horizontalPadding,
+        coverWidth,
+        coverBlockHeight,
       });
 
       // Restore scroll position to saved charOffset
@@ -608,7 +662,10 @@ const BookReader: React.FC = () => {
         const line = result.lines.find((l) => l.charEnd >= targetChar) ?? result.lines[0];
         window.requestAnimationFrame(() => {
           if (scrollContainerRef.current) {
-            scrollContainerRef.current.scrollTop = Math.max(0, line.y + 40 - 24);
+            scrollContainerRef.current.scrollTop = Math.max(
+              0,
+              line.y + coverBlockHeight + 40 - 24
+            );
           }
         });
       }
@@ -618,14 +675,15 @@ const BookReader: React.FC = () => {
       cancelled = true;
       window.cancelAnimationFrame(frame);
     };
-  }, [doc, settings, stageSize.width]);
+  }, [doc, settings, stageSize.width, hasCover]);
 
   const handleScroll = useCallback(() => {
     const el = scrollContainerRef.current;
     if (!el || !scrollLayout) return;
     const top = el.scrollTop;
     setScrollTop(top);
-    const idx = findFirstLineAtOrAfterY(scrollLayout.lines, Math.max(0, top - 40));
+    const textScrollTop = Math.max(0, top - 40 - scrollLayout.coverBlockHeight);
+    const idx = findFirstLineAtOrAfterY(scrollLayout.lines, textScrollTop);
     const line = scrollLayout.lines[Math.min(idx, scrollLayout.lines.length - 1)];
     if (line) {
       setCurrentCharOffset(line.charStart);
@@ -635,8 +693,9 @@ const BookReader: React.FC = () => {
   const visibleScrollLines = useMemo(() => {
     if (!scrollLayout) return [];
     const overscan = 900;
-    const startY = Math.max(0, scrollTop - overscan);
-    const endY = scrollTop + stageSize.height + overscan;
+    const textScrollTop = Math.max(0, scrollTop - 40 - scrollLayout.coverBlockHeight);
+    const startY = Math.max(0, textScrollTop - overscan);
+    const endY = textScrollTop + stageSize.height + overscan;
     const startIdx = findFirstLineAtOrAfterY(scrollLayout.lines, startY);
     const out: { line: TypesetPageLine; index: number }[] = [];
     for (let i = startIdx; i < scrollLayout.lines.length; i++) {
@@ -660,9 +719,9 @@ const BookReader: React.FC = () => {
 
       if (settings.layout === 'pages') {
         if (pages.length > 0) {
-          const found = findPageIndexForChar(pages, charOffset);
-          const aligned = pageMetrics.isSpread ? found - (found % 2) : found;
-          setPageIndex(Math.min(aligned, Math.max(pages.length - 1, 0)));
+          const foundSlot = findPageIndexForChar(pages, charOffset) + pageOffset;
+          const aligned = pageMetrics.isSpread ? foundSlot - (foundSlot % 2) : foundSlot;
+          setPageIndex(Math.min(aligned, Math.max(totalSlots - 1, 0)));
           if (!paginationDone && pages[pages.length - 1].charEnd < charOffset) {
             pendingRestoreOffsetRef.current = charOffset;
           }
@@ -674,13 +733,21 @@ const BookReader: React.FC = () => {
           scrollLayout.lines.find((l) => l.charEnd >= charOffset) ?? scrollLayout.lines[0];
         if (line) {
           scrollContainerRef.current.scrollTo({
-            top: Math.max(0, line.y + 40 - 48),
+            top: Math.max(0, line.y + scrollLayout.coverBlockHeight + 40 - 48),
             behavior: 'smooth',
           });
         }
       }
     },
-    [settings.layout, pages, pageMetrics.isSpread, paginationDone, scrollLayout]
+    [
+      settings.layout,
+      pages,
+      pageOffset,
+      totalSlots,
+      pageMetrics.isSpread,
+      paginationDone,
+      scrollLayout,
+    ]
   );
 
   const handleAnchorClick = useCallback(
@@ -716,17 +783,64 @@ const BookReader: React.FC = () => {
     return Math.min(100, Math.max(0, Math.round((currentCharOffset / doc.totalChars) * 100)));
   }, [doc, currentCharOffset]);
 
-  const leftPage = pages[pageIndex] ?? null;
-  const rightPage = pageMetrics.isSpread ? pages[pageIndex + 1] ?? null : null;
+  const leftIsCover = hasCover && pageIndex === 0;
+  const leftPage = textPageAtSlot(pageIndex);
+  const rightPage = pageMetrics.isSpread ? textPageAtSlot(pageIndex + 1) : null;
+  const hasVisibleSlot = pages.length > 0 && (leftIsCover || leftPage !== null);
   const canGoPrev = pageIndex > 0;
-  const canGoNext = pageIndex + stepSize < pages.length;
+  const canGoNext = pageIndex + stepSize < totalSlots;
+
+  const renderSingleSlotPage = (slotIdx: number, headerFallback: string) => {
+    if (hasCover && slotIdx === 0 && coverUrl) {
+      return (
+        <ReaderCoverPageView
+          coverUrl={coverUrl}
+          title={meta?.title ?? ''}
+          pageWidth={pageMetrics.pageCardWidth}
+          pageHeight={pageMetrics.pageCardHeight}
+          horizontalPadding={pageMetrics.horizontalPadding}
+          headerHeight={pageMetrics.headerHeight}
+          footerHeight={pageMetrics.footerHeight}
+          theme={theme}
+          onImageError={() => setCoverLoadFailed(true)}
+        />
+      );
+    }
+    const page = textPageAtSlot(slotIdx);
+    if (!page) {
+      return (
+        <div
+          style={{
+            width: `${pageMetrics.pageCardWidth}px`,
+            height: `${pageMetrics.pageCardHeight}px`,
+            backgroundColor: theme.pageBackground,
+          }}
+        />
+      );
+    }
+    return (
+      <ReaderPageView
+        page={page}
+        totalPages={paginationDone ? pages.length : null}
+        pageWidth={pageMetrics.pageCardWidth}
+        pageHeight={pageMetrics.pageCardHeight}
+        horizontalPadding={pageMetrics.horizontalPadding}
+        headerHeight={pageMetrics.headerHeight}
+        footerHeight={pageMetrics.footerHeight}
+        theme={theme}
+        highlightCharOffset={highlightCharOffset}
+        bookTitle={headerFallback}
+        onAnchorClick={handleAnchorClick}
+      />
+    );
+  };
 
   const renderSpreadSlot = (slotStartIndex: number) => {
-    const slotLeft = slotStartIndex >= 0 ? pages[slotStartIndex] ?? null : null;
-    const slotRight =
-      pageMetrics.isSpread && slotStartIndex >= 0 ? pages[slotStartIndex + 1] ?? null : null;
+    const slotHasLeft =
+      slotStartIndex >= 0 &&
+      ((hasCover && slotStartIndex === 0) || textPageAtSlot(slotStartIndex) !== null);
 
-    if (!slotLeft) {
+    if (!slotHasLeft) {
       return (
         <div
           style={{
@@ -751,19 +865,7 @@ const BookReader: React.FC = () => {
           backgroundColor: theme.pageBackground,
         }}
       >
-        <ReaderPageView
-          page={slotLeft}
-          totalPages={paginationDone ? pages.length : null}
-          pageWidth={pageMetrics.pageCardWidth}
-          pageHeight={pageMetrics.pageCardHeight}
-          horizontalPadding={pageMetrics.horizontalPadding}
-          headerHeight={pageMetrics.headerHeight}
-          footerHeight={pageMetrics.footerHeight}
-          theme={theme}
-          highlightCharOffset={highlightCharOffset}
-          bookTitle={meta?.title ?? ''}
-          onAnchorClick={handleAnchorClick}
-        />
+        {renderSingleSlotPage(slotStartIndex, meta?.title ?? '')}
 
         {pageMetrics.isSpread && (
           <>
@@ -781,29 +883,7 @@ const BookReader: React.FC = () => {
                 zIndex: 5,
               }}
             />
-            {slotRight ? (
-              <ReaderPageView
-                page={slotRight}
-                totalPages={paginationDone ? pages.length : null}
-                pageWidth={pageMetrics.pageCardWidth}
-                pageHeight={pageMetrics.pageCardHeight}
-                horizontalPadding={pageMetrics.horizontalPadding}
-                headerHeight={pageMetrics.headerHeight}
-                footerHeight={pageMetrics.footerHeight}
-                theme={theme}
-                highlightCharOffset={highlightCharOffset}
-                bookTitle={authorText || meta?.title || ''}
-                onAnchorClick={handleAnchorClick}
-              />
-            ) : (
-              <div
-                style={{
-                  width: `${pageMetrics.pageCardWidth}px`,
-                  height: `${pageMetrics.pageCardHeight}px`,
-                  backgroundColor: theme.pageBackground,
-                }}
-              />
-            )}
+            {renderSingleSlotPage(slotStartIndex + 1, authorText || meta?.title || '')}
           </>
         )}
       </div>
@@ -1023,7 +1103,7 @@ const BookReader: React.FC = () => {
         {/* PAGES MODE */}
         {!loadingSource && !fetchError && doc && settings.layout === 'pages' && (
           <>
-            {!leftPage ? (
+            {!hasVisibleSlot ? (
               <div style={{ textAlign: 'center', color: theme.mutedText, fontSize: '14px' }}>
                 Typesetting pages…
               </div>
@@ -1184,7 +1264,7 @@ const BookReader: React.FC = () => {
               <div
                 style={{
                   width: `${scrollLayout.columnCardWidth}px`,
-                  minHeight: `${scrollLayout.totalHeight + 120}px`,
+                  minHeight: `${scrollLayout.totalHeight + scrollLayout.coverBlockHeight + 120}px`,
                   backgroundColor: theme.pageBackground,
                   boxShadow:
                     stageSize.width > scrollLayout.columnCardWidth
@@ -1203,6 +1283,38 @@ const BookReader: React.FC = () => {
                   boxSizing: 'border-box',
                 }}
               >
+                {coverUrl && scrollLayout.coverWidth > 0 && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'center',
+                      marginBottom: '44px',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: `${scrollLayout.coverWidth}px`,
+                        height: `${Math.round(scrollLayout.coverWidth * 1.5)}px`,
+                        borderRadius: '6px',
+                        overflow: 'hidden',
+                        backgroundColor: theme.background,
+                        boxShadow: `0 12px 32px ${theme.shadow}, 0 3px 10px ${theme.shadow}`,
+                      }}
+                    >
+                      <img
+                        src={coverUrl}
+                        alt={meta?.title ?? ''}
+                        onError={() => setCoverLoadFailed(true)}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                          display: 'block',
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
                 <div
                   style={{
                     position: 'relative',
@@ -1254,25 +1366,32 @@ const BookReader: React.FC = () => {
           {settings.layout === 'pages' ? (
             <>
               <span style={{ whiteSpace: 'nowrap' }}>
-                {leftPage
+                {leftIsCover
                   ? rightPage
-                    ? `Pages ${leftPage.pageNumber}–${rightPage.pageNumber}`
-                    : `Page ${leftPage.pageNumber}`
+                    ? `Cover · Page ${rightPage.pageNumber}${
+                        paginationDone && pages.length > 0 ? ` of ${pages.length}` : ''
+                      }`
+                    : 'Cover'
+                  : leftPage
+                  ? `${
+                      rightPage
+                        ? `Pages ${leftPage.pageNumber}–${rightPage.pageNumber}`
+                        : `Page ${leftPage.pageNumber}`
+                    }${paginationDone && pages.length > 0 ? ` of ${pages.length}` : ''}`
                   : 'Page 1'}
-                {paginationDone && pages.length > 0 ? ` of ${pages.length}` : ''}
               </span>
               <input
                 type="range"
                 aria-label="Reading progress"
                 min={0}
-                max={Math.max(pages.length - 1, 0)}
-                value={Math.min(pageIndex, Math.max(pages.length - 1, 0))}
+                max={Math.max(totalSlots - 1, 0)}
+                value={Math.min(pageIndex, Math.max(totalSlots - 1, 0))}
                 onChange={(e) => goToPage(Number(e.target.value))}
-                disabled={pages.length <= 1}
+                disabled={totalSlots <= 1}
                 style={{
                   flex: 1,
                   accentColor: theme.accent,
-                  cursor: pages.length > 1 ? 'pointer' : 'default',
+                  cursor: totalSlots > 1 ? 'pointer' : 'default',
                 }}
               />
               <span style={{ whiteSpace: 'nowrap' }}>
