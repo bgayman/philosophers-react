@@ -5,6 +5,7 @@ import {
   faArrowLeft,
   faChevronLeft,
   faChevronRight,
+  faDownload,
   faListUl,
   faMagnifyingGlass,
   faRotateRight,
@@ -39,6 +40,12 @@ interface ReaderBookMeta {
   title: string;
   authors?: { name: string }[];
   coverImage?: string | null;
+  epubUrl?: string | null;
+}
+
+function toHttpsUrl(url?: string | null): string | null {
+  if (!url) return null;
+  return url.replace(/^http:\/\//i, 'https://');
 }
 
 interface ReaderRouteState {
@@ -218,7 +225,8 @@ const BookReader: React.FC = () => {
       if (
         routeState?.book &&
         String(routeState.book.id) === bookId &&
-        routeState.book.coverImage !== undefined
+        routeState.book.coverImage !== undefined &&
+        routeState.book.epubUrl !== undefined
       ) {
         return;
       }
@@ -233,7 +241,12 @@ const BookReader: React.FC = () => {
           authors?: { name: string }[];
           coverURL?: string | null;
           thumbnailURL?: string | null;
-          formats?: { image?: string | null; thumbnail?: string | null };
+          formats?: {
+            image?: string | null;
+            thumbnail?: string | null;
+            epubZip?: string | null;
+            'application/epub+zip'?: string | null;
+          };
         };
         if (!cancelled && json?.title) {
           const coverImage =
@@ -242,11 +255,15 @@ const BookReader: React.FC = () => {
             json.thumbnailURL ||
             json.formats?.thumbnail ||
             null;
+          const epubUrl = toHttpsUrl(
+            json.formats?.['application/epub+zip'] || json.formats?.epubZip || null
+          );
           setMeta({
             id: json.id,
             title: json.title,
             authors: json.authors,
             coverImage,
+            epubUrl,
           });
         }
       } catch {
@@ -977,6 +994,25 @@ const BookReader: React.FC = () => {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
+          {toHttpsUrl(meta?.epubUrl) && (
+            <a
+              href={toHttpsUrl(meta?.epubUrl)!}
+              download
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Download EPUB"
+              title="Download EPUB"
+              style={{
+                ...iconBtnStyle,
+                textDecoration: 'none',
+                fontSize: '12.5px',
+                fontWeight: 600,
+              }}
+            >
+              <FontAwesomeIcon icon={faDownload} />
+              {!pageMetrics.isPhone && <span>EPUB</span>}
+            </a>
+          )}
           {doc && (
             <>
               <button

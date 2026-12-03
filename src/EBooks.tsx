@@ -117,6 +117,7 @@ const EBooks = () => {
                     title: book.title,
                     authors: book.authors,
                     coverImage: book.formats.image || book.formats.thumbnail || null,
+                    epubUrl: book.formats.epubZip || null,
                 },
                 philosopherName: philosopher.name,
             },
