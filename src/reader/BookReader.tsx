@@ -28,10 +28,11 @@ import {
   buildReaderDocumentFromPlainText,
 } from './readerDocument';
 import {
-  READER_THEMES,
   ReaderSettings,
   computeHorizontalPadding,
+  getSystemPrefersDark,
   loadReaderSettings,
+  resolveReaderTheme,
   saveReaderSettings,
 } from './readerSettings';
 import { ReaderContentsDrawer } from './ReaderContentsDrawer';
@@ -199,7 +200,22 @@ const BookReader: React.FC = () => {
   } = useAccount();
 
   const [settings, setSettings] = useState<ReaderSettings>(() => loadReaderSettings());
-  const theme = READER_THEMES[settings.theme] ?? READER_THEMES.light;
+  const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() => getSystemPrefersDark());
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mql = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e: MediaQueryListEvent) => setSystemPrefersDark(e.matches);
+    setSystemPrefersDark(mql.matches);
+    if (typeof mql.addEventListener === 'function') {
+      mql.addEventListener('change', onChange);
+      return () => mql.removeEventListener('change', onChange);
+    }
+    mql.addListener(onChange);
+    return () => mql.removeListener(onChange);
+  }, []);
+
+  const theme = resolveReaderTheme(settings.theme, systemPrefersDark);
 
   const [meta, setMeta] = useState<ReaderBookMeta | null>(routeState?.book ?? null);
   const [coverLoadFailed, setCoverLoadFailed] = useState<boolean>(false);

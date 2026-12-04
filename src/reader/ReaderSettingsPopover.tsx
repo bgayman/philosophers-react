@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import {
+  ConcreteReaderThemeId,
   READER_FONT_OPTIONS,
   READER_SIZES,
   READER_THEMES,
@@ -23,7 +24,7 @@ interface ReaderSettingsPopoverProps {
   onClose: () => void;
 }
 
-const THEME_ORDER: ReaderThemeId[] = ['light', 'paper', 'sepia', 'dark'];
+const CONCRETE_THEMES: ConcreteReaderThemeId[] = ['light', 'paper', 'sepia', 'dark'];
 
 export const ReaderSettingsPopover: React.FC<ReaderSettingsPopoverProps> = ({
   settings,
@@ -160,21 +161,60 @@ export const ReaderSettingsPopover: React.FC<ReaderSettingsPopoverProps> = ({
       {/* Theme Swatches */}
       <div style={{ marginBottom: '16px' }}>
         <div style={sectionLabelStyle}>Theme</div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
-          {THEME_ORDER.map((id) => {
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '6px' }}>
+          <button
+            type="button"
+            onClick={() => onChange({ ...settings, theme: 'auto', themeChosen: true })}
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '4px',
+              padding: '8px 2px',
+              borderRadius: '10px',
+              border: settings.theme === 'auto' ? `2px solid ${theme.accent}` : `1px solid ${theme.border}`,
+              background: `linear-gradient(135deg, ${READER_THEMES.light.pageBackground} 50%, ${READER_THEMES.dark.pageBackground} 50%)`,
+              color: theme.text,
+              cursor: 'pointer',
+            }}
+          >
+            <span
+              style={{
+                fontFamily: 'ui-serif, Georgia, serif',
+                fontSize: '15px',
+                fontWeight: 600,
+                backgroundColor: theme.chromeBackground,
+                padding: '0 4px',
+                borderRadius: '4px',
+              }}
+            >
+              Aa
+            </span>
+            <span
+              style={{
+                fontSize: '10.5px',
+                backgroundColor: theme.chromeBackground,
+                padding: '0 4px',
+                borderRadius: '4px',
+              }}
+            >
+              Auto
+            </span>
+          </button>
+          {CONCRETE_THEMES.map((id) => {
             const t = READER_THEMES[id];
             const active = settings.theme === id;
             return (
               <button
                 key={id}
                 type="button"
-                onClick={() => update('theme', id)}
+                onClick={() => onChange({ ...settings, theme: id as ReaderThemeId, themeChosen: true })}
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
                   gap: '4px',
-                  padding: '8px 4px',
+                  padding: '8px 2px',
                   borderRadius: '10px',
                   border: active ? `2px solid ${theme.accent}` : `1px solid ${theme.border}`,
                   backgroundColor: t.pageBackground,
@@ -185,7 +225,7 @@ export const ReaderSettingsPopover: React.FC<ReaderSettingsPopoverProps> = ({
                 <span style={{ fontFamily: 'ui-serif, Georgia, serif', fontSize: '15px', fontWeight: 600 }}>
                   Aa
                 </span>
-                <span style={{ fontSize: '11px', opacity: 0.8 }}>{t.name}</span>
+                <span style={{ fontSize: '10.5px', opacity: 0.85 }}>{t.name}</span>
               </button>
             );
           })}

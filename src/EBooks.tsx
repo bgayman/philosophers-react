@@ -6,7 +6,6 @@ import {
     faArrowLeft,
     faArrowUpFromBracket,
     faBook,
-    faBookOpen,
     faChevronDown,
     faChevronRight,
     faLayerGroup,
@@ -197,18 +196,6 @@ const EBooks = () => {
                             margin: '4px 0 0 0',
                         }}>{subtitle}</p>
                     )}
-                    <div style={{
-                        marginTop: '6px',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        fontSize: '12.5px',
-                        fontWeight: 600,
-                        color: theme.accentStrong,
-                    }}>
-                        <FontAwesomeIcon icon={faBookOpen} size="sm" />
-                        <span>Read</span>
-                    </div>
                 </div>
                 <FontAwesomeIcon
                     icon={faChevronRight}

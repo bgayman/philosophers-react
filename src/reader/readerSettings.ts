@@ -2,7 +2,8 @@ export type ReaderFont = 'newYork' | 'charter' | 'iowan' | 'georgia' | 'system' 
 export type ReaderLineSpacing = 'tight' | 'normal' | 'loose';
 export type ReaderMargins = 'narrow' | 'normal' | 'wide';
 export type ReaderLayout = 'scroll' | 'pages';
-export type ReaderThemeId = 'paper' | 'light' | 'sepia' | 'dark';
+export type ConcreteReaderThemeId = 'paper' | 'light' | 'sepia' | 'dark';
+export type ReaderThemeId = 'auto' | ConcreteReaderThemeId;
 
 export interface ReaderSettings {
   font: ReaderFont;
@@ -14,10 +15,12 @@ export interface ReaderSettings {
   layout: ReaderLayout;
   showsPageNumbers: boolean;
   theme: ReaderThemeId;
+  /** True once the user explicitly selected a theme swatch (distinguishes legacy default 'light' from an explicit choice). */
+  themeChosen?: boolean;
 }
 
 export interface ReaderTheme {
-  id: ReaderThemeId;
+  id: ConcreteReaderThemeId;
   name: string;
   background: string;
   pageBackground: string;
@@ -38,7 +41,7 @@ export interface ReaderTheme {
  * - Paper & Sepia: iOS warm tan family (`#F7EAD4` / `#F5E9DA` / `#F8F1E2`) paired with slate ink & periwinkle links.
  * - Dark (iOS dark mode): deep slate-black canvas, `#F0F1F3` ink (`unselectedColor`), `#A4B2EE` links & highlights.
  */
-export const READER_THEMES: Record<ReaderThemeId, ReaderTheme> = {
+export const READER_THEMES: Record<ConcreteReaderThemeId, ReaderTheme> = {
   light: {
     id: 'light',
     name: 'Light',
@@ -168,12 +171,24 @@ export function computeHorizontalPadding(settings: ReaderSettings, width: number
 
 const STORAGE_KEY = 'philosophers_reader_settings_v2';
 
-export function defaultReaderSettings(): ReaderSettings {
-  const isWide = typeof window !== 'undefined' ? window.innerWidth >= 768 : true;
-  const prefersDark =
+export function getSystemPrefersDark(): boolean {
+  return (
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-color-scheme: dark)').matches;
+    window.matchMedia('(prefers-color-scheme: dark)').matches
+  );
+}
+
+export function resolveReaderTheme(themeId: ReaderThemeId, prefersDark?: boolean): ReaderTheme {
+  if (themeId === 'auto') {
+    const isDark = prefersDark ?? getSystemPrefersDark();
+    return isDark ? READER_THEMES.dark : READER_THEMES.light;
+  }
+  return READER_THEMES[themeId] ?? READER_THEMES.light;
+}
+
+export function defaultReaderSettings(): ReaderSettings {
+  const isWide = typeof window !== 'undefined' ? window.innerWidth >= 768 : true;
   return {
     font: 'newYork',
     sizeIndex: 2,
@@ -183,7 +198,25 @@ export function defaultReaderSettings(): ReaderSettings {
     hyphenation: true,
     layout: 'pages',
     showsPageNumbers: false,
-    theme: prefersDark ? 'dark' : 'light',
+    theme: 'auto',
+  };
+}
+
+function normalizeReaderSettings(parsed: Partial<ReaderSettings>, defaults: ReaderSettings): ReaderSettings {
+  // Legacy settings persisted `theme: 'light'` before Dark Mode / 'auto' existed;
+  // unless the user explicitly clicked the Light swatch, follow system appearance.
+  let theme: ReaderThemeId = parsed.theme ?? defaults.theme;
+  if (theme === 'light' && !parsed.themeChosen) {
+    theme = 'auto';
+  }
+  return {
+    ...defaults,
+    ...parsed,
+    theme,
+    sizeIndex:
+      typeof parsed.sizeIndex === 'number'
+        ? Math.min(Math.max(parsed.sizeIndex, 0), READER_SIZES.length - 1)
+        : defaults.sizeIndex,
   };
 }
 
@@ -194,14 +227,7 @@ export function loadReaderSettings(): ReaderSettings {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaults;
     const parsed = JSON.parse(raw) as Partial<ReaderSettings>;
-    return {
-      ...defaults,
-      ...parsed,
-      sizeIndex:
-        typeof parsed.sizeIndex === 'number'
-          ? Math.min(Math.max(parsed.sizeIndex, 0), READER_SIZES.length - 1)
-          : defaults.sizeIndex,
-    };
+    return normalizeReaderSettings(parsed, defaults);
   } catch {
     return defaults;
   }
@@ -210,7 +236,8 @@ export function loadReaderSettings(): ReaderSettings {
 export function saveReaderSettings(settings: ReaderSettings): void {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+    const normalized = normalizeReaderSettings(settings, defaultReaderSettings());
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
   } catch {
     // Ignore quota/privacy-mode storage errors
   }
