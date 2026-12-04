@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import colors from './color';
+import theme from './theme';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
 import Spacer from './Spacer';
@@ -13,7 +13,7 @@ interface ModalProps {
     onClose?: () => void;
 }
 
-const Modal: React.FC<ModalProps> = ({ children, isOpen = true, backgroundColor = colors.white, shadowOpacity = 0.1, onClose }) => {
+const Modal: React.FC<ModalProps> = ({ children, isOpen = true, backgroundColor = theme.bgCard, shadowOpacity = 0.1, onClose }) => {
     const dialogRef = useRef<HTMLDialogElement>(null);
     const navigate = useNavigate();
 
@@ -37,7 +37,7 @@ const Modal: React.FC<ModalProps> = ({ children, isOpen = true, backgroundColor 
             <style>
                 {`
                     dialog::backdrop {
-                        background-color: rgba(0, 0, 0, 0.5);
+                        background-color: var(--modal-backdrop);
                         animation: fadeIn 0.2s ease-out;
                     }
 

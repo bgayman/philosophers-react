@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Hashtag } from './Hashtag';
 import colors from './color';
+import theme from './theme';
 import { NavLink, useNavigate } from 'react-router-dom';
 
 // TrendingTopics Component to display a list of hashtags and their descriptions
@@ -8,15 +9,15 @@ const TrendingTopics: React.FC<{ hashtags: Hashtag[] }> = ({ hashtags }) => {
     return (
         <div style={{
             borderRadius: '8px',
-            borderColor: '#ddd',
+            borderColor: theme.borderSubtle,
             borderWidth: '0.5px',
             borderStyle: 'solid',
             padding: '10px',
             margin: '10px 5px',
         }}>
             <div style={{
-                color: colors.black,
-                opacity: 0.8,
+                color: theme.textPrimary,
+                opacity: 0.85,
                 fontWeight: 800,
                 fontSize: '1.5em',
                 padding: '5px 0px 15px 0px',
@@ -36,7 +37,7 @@ const TrendingTopics: React.FC<{ hashtags: Hashtag[] }> = ({ hashtags }) => {
                                 fontSize: '1.2em',
                             }}>#{hashtag.tag}
                             </div>
-                            <div style={{ margin: '0', fontSize: '0.7em', color: '#555' }}>{hashtag.description}</div>
+                            <div style={{ margin: '0', fontSize: '0.7em', color: theme.textSecondary }}>{hashtag.description}</div>
                         </div>
                     </NavLink>
                 ))

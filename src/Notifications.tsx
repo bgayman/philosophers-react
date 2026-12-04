@@ -2,7 +2,7 @@ import React from 'react';
 import { gql, useQuery } from '@apollo/client';
 import { parsePhilosopherDate, categorizeEvents, formatEventDate } from './dateUtils';
 import QuoteImage from './QuoteImage';
-import colors from './color';
+import theme from './theme';
 import { NavLink } from 'react-router-dom';
 import LoadingBounce from './LoadingBounce';
 import { AllPhilosophersNotificationsDocument, AllPhilosophersNotificationsQuery } from './gql/graphql';
@@ -65,7 +65,7 @@ const NotificationItem: React.FC<{
                 borderRadius: '8px',
                 transition: 'background-color 0.2s',
             }}
-                onMouseEnter={e => e.currentTarget.style.backgroundColor = `${colors.black}10`}
+                onMouseEnter={e => e.currentTarget.style.backgroundColor = theme.bgHover}
                 onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
             >
                 <QuoteImage
@@ -84,7 +84,7 @@ const NotificationItem: React.FC<{
                 />
                 <div style={{ flex: 1 }}>
                     <div style={{ fontWeight: 'bold' }}>{name}</div>
-                    <div style={{ fontSize: '0.9em', color: colors.black, opacity: 0.7 }}>
+                    <div style={{ fontSize: '0.9em', color: theme.textPrimary, opacity: 0.7 }}>
                         {type === 'birth' ? 'Birthday' : 'Death Anniversary'}
                         {showDate && ` on ${formatEventDate(date)}`}
                     </div>
@@ -178,13 +178,13 @@ const Notifications: React.FC = () => {
             <div style={{
                 position: 'sticky',
                 top: 0,
-                backgroundColor: `${colors.white}aa`,
+                backgroundColor: theme.bgFrosted,
                 backdropFilter: 'blur(20px)',
                 WebkitBackdropFilter: 'blur(20px)',
                 zIndex: 10,
                 height: '62px',
                 width: '100%',
-                borderBottomColor: colors.tan,
+                borderBottomColor: theme.borderBar,
                 borderBottomWidth: '4px',
                 borderBottomStyle: 'solid',
                 display: 'flex',
@@ -195,7 +195,7 @@ const Notifications: React.FC = () => {
                 <div style={{
                     fontWeight: 700,
                     fontSize: '1.4em',
-                    color: colors.black,
+                    color: theme.textPrimary,
                     paddingLeft: '20px',
                 }}>
                     {loading ? 'Loading...' : 'Notifications'}
@@ -224,7 +224,7 @@ const Notifications: React.FC = () => {
                 {current.length === 0 && upcoming.length === 0 && past.length === 0 && (
                     <div style={{
                         textAlign: 'center',
-                        color: colors.black,
+                        color: theme.textPrimary,
                         opacity: 0.7,
                         marginTop: '40px'
                     }}>

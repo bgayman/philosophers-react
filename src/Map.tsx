@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import LoadingBounce from './LoadingBounce';
 import { getColorForUUID } from './colorForUUID';
+import { usePrefersDarkMode } from './theme';
 
 interface Location {
     name: string;
@@ -39,13 +40,15 @@ const Map: React.FC<MapProps> = ({
     const mapInstanceRef = useRef<mapkit.Map | null>(null);
     const markersRef = useRef<mapkit.MarkerAnnotation[]>([]);
     const [isLoading, setIsLoading] = React.useState(true);
+    const isDark = usePrefersDarkMode();
 
     useEffect(() => {
         const initializeMap = async () => {
             if (!mapRef.current || mapInstanceRef.current) return;
 
             const map = new mapkit.Map(mapRef.current, {
-                center: new mapkit.Coordinate(initialRegion.latitude, initialRegion.longitude)
+                center: new mapkit.Coordinate(initialRegion.latitude, initialRegion.longitude),
+                colorScheme: isDark ? mapkit.Map.ColorSchemes.Dark : mapkit.Map.ColorSchemes.Light,
             });
             mapInstanceRef.current = map;
             setIsLoading(false);
@@ -60,6 +63,13 @@ const Map: React.FC<MapProps> = ({
             }
         };
     }, []);
+
+    useEffect(() => {
+        if (!mapInstanceRef.current) return;
+        mapInstanceRef.current.colorScheme = isDark
+            ? mapkit.Map.ColorSchemes.Dark
+            : mapkit.Map.ColorSchemes.Light;
+    }, [isDark]);
 
     useEffect(() => {
         if (!mapInstanceRef.current || isLoading) return;

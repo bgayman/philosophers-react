@@ -3,7 +3,7 @@ import { GetQuotesQuery } from './gql/graphql';
 import QuoteHeader from './QuoteHeader';
 import Divider from './Divider';
 import QuoteFooter from './QuoteFooter';
-import colors from './color';
+import theme from './theme';
 import { NavLink } from 'react-router-dom';
 import Spacer from './Spacer';
 import { useAccount } from './account/AccountContext';
@@ -64,7 +64,7 @@ const QuoteRow: React.FC<QuoteRowProps> = React.memo(({ quote, searchTerm, showL
           regex.test(part) ? (
             <span key={i} style={{
               fontWeight: 'bold',
-              color: `${colors.black}`
+              color: theme.textStrong
             }}>
               {part}
             </span>
@@ -106,7 +106,7 @@ const QuoteRow: React.FC<QuoteRowProps> = React.memo(({ quote, searchTerm, showL
             height: '100%',
             width: '4px',
             borderRadius: '2px',
-            backgroundColor: colors.black,
+            backgroundColor: theme.divider,
             zIndex: -1,
             opacity: showConnector ? 1.0 : 0.0,
           }} />
@@ -121,7 +121,7 @@ const QuoteRow: React.FC<QuoteRowProps> = React.memo(({ quote, searchTerm, showL
           }}>
             <NavLink to={`/quote/${quote.id ?? ""}`} style={{
               textDecoration: 'none',
-              color: 'black',
+              color: theme.textPrimary,
             }}>
               <div style={{
                 opacity: '0.8',

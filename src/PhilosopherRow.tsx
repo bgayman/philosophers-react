@@ -2,6 +2,7 @@ import { SearchPhilosopherQuery, SearchPhilosopherQueryVariables } from './gql/g
 import React from 'react';
 import QuoteHeader from './QuoteHeader';
 import colors from './color';
+import theme from './theme';
 
 const PhilosopherRow: React.FC<{ philosopher: SearchPhilosopherQuery['searchPhilosophers'][number] }> = React.memo(({ philosopher }) => (
     <div style={{
@@ -16,7 +17,7 @@ const PhilosopherRow: React.FC<{ philosopher: SearchPhilosopherQuery['searchPhil
             flexDirection: 'row',
             gap: '4px',
             fontSize: '0.8em',
-            color: '#666',
+            color: theme.textMuted,
         }}>
             <div>
                 {philosopher.life}
@@ -24,12 +25,12 @@ const PhilosopherRow: React.FC<{ philosopher: SearchPhilosopherQuery['searchPhil
         </div>
         <div style={{
             fontSize: '0.9em',
-            color: '#666',
+            color: theme.textMuted,
         }}>
             {philosopher.interests}
         </div>
         <div style={{
-            color: '#666',
+            color: theme.textMuted,
             fontSize: '0.9em',
             fontWeight: 600,
         }}>

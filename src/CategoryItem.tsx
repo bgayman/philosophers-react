@@ -1,6 +1,6 @@
 import React from 'react';
 import TintedImage from './TintedImage';
-import colors from './color';
+import theme from './theme';
 import { getColorPairsForUUID } from './colorForUUID';
 import { NavLink } from 'react-router-dom';
 
@@ -31,7 +31,7 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
     return (
         <NavLink to={`/category/${category.id ?? ''}`} style={{
             textDecoration: 'none',
-            color: 'black',
+            color: theme.textPrimary,
         }}>
             <div style={{
                 display: 'flex',
@@ -56,8 +56,8 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
                 <div style={{
                     fontWeight: 600,
                     fontSize: '1.2em',
-                    color: colors.black,
-                    opacity: 0.8,
+                    color: theme.textPrimary,
+                    opacity: 0.85,
                 }}>
                     {category.name}
                 </div>
@@ -65,7 +65,7 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
                     textAlign: 'center',
                     fontSize: '0.82em',
                     lineHeight: 1.35,
-                    color: colors.black,
+                    color: theme.textPrimary,
                     opacity: 0.62,
                     display: '-webkit-box',
                     WebkitLineClamp: 2,

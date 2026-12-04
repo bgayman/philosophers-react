@@ -3,6 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHome as faHomeSolid, faSearch as faSearchSolid, faBell as faBellSolid, faUser as faUserSolid, faMap as faMapSolid, faTimeline as faTimelineSolid } from '@fortawesome/free-solid-svg-icons';
 import { faBell as faBellRegular, faUser as faUserRegular, faMap as faMapRegular } from '@fortawesome/free-regular-svg-icons';
 import colors from './color'
+import theme from './theme';
 import { useNavigate, useLocation } from 'react-router-dom';
 import Spacer from './Spacer';
 import { useAccount } from './account/AccountContext';
@@ -33,7 +34,7 @@ const Sidebar: React.FC<SidebarProps> = ({ compact = false }) => {
             style={{
                 width: compact ? '60px' : '275px',
                 height: '100vh',
-                backgroundColor: '#f8f9fa',
+                backgroundColor: theme.bgSidebar,
                 padding: '20px 0px',
                 display: 'flex',
                 flexDirection: 'column',
@@ -43,7 +44,7 @@ const Sidebar: React.FC<SidebarProps> = ({ compact = false }) => {
                 marginBlockStart: 'auto',
                 alignItems: compact ? 'center' : 'start',
                 transition: 'width 0.3s ease',
-                borderRight: compact ? `${colors.black}aa 0.5px solid` : 'none'
+                borderRight: compact ? `0.5px solid ${theme.divider}` : 'none'
             }}
         >
             <NavLink
@@ -218,16 +219,16 @@ const Sidebar: React.FC<SidebarProps> = ({ compact = false }) => {
                             margin: '0 20px 10px 20px',
                             padding: '10px 14px',
                             textDecoration: 'none',
-                            color: '#333',
+                            color: theme.textNav,
                             display: 'flex',
                             flexDirection: 'column',
                             gap: '2px',
                         }}
                     >
-                        <span style={{ fontWeight: 700, fontSize: '0.95em', color: colors.black }}>
+                        <span style={{ fontWeight: 700, fontSize: '0.95em', color: theme.textPrimary }}>
                             {session.user.displayName}
                         </span>
-                        <span style={{ fontSize: '0.75em', color: '#6b7280' }}>
+                        <span style={{ fontSize: '0.75em', color: theme.textMuted }}>
                             Synced with Passkey
                         </span>
                     </NavLink>
@@ -278,7 +279,7 @@ const Sidebar: React.FC<SidebarProps> = ({ compact = false }) => {
 
 const navLinkStyle: React.CSSProperties = {
     textDecoration: 'none',
-    color: '#333',
+    color: theme.textNav,
     fontSize: '1.5em',
     display: 'flex',
     alignItems: 'center',
@@ -288,7 +289,7 @@ const navLinkStyle: React.CSSProperties = {
 const activeStyle: React.CSSProperties = {
     fontWeight: 900,
     fontSize: '1.8em',
-    color: colors.darkBlue,
+    color: theme.accentStrong,
 };
 
 export default Sidebar;

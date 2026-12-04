@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { gql, useQuery } from '@apollo/client';
 import { useNavigate } from 'react-router-dom';
 import { PhilosophersTimelineQuery } from './gql/graphql';
-import colors from './color';
+import theme from './theme';
 import LoadingBounce from './LoadingBounce';
 import QuoteImage from './QuoteImage';
 import { getColorForUUID } from './colorForUUID';
@@ -100,7 +100,7 @@ const TimelineCell: React.FC<TimelineCellProps> = ({ philosopher, top, left, fir
                 transition: 'background-color 0.2s ease',
                 height: lineHeight < CONSTANTS.cellHeight ? CONSTANTS.cellHeight : lineHeight,
             }}
-            onMouseEnter={e => e.currentTarget.style.backgroundColor = `${colors.black}10`}
+            onMouseEnter={e => e.currentTarget.style.backgroundColor = theme.bgHover}
             onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
         >
             <div style={{
@@ -117,7 +117,7 @@ const TimelineCell: React.FC<TimelineCellProps> = ({ philosopher, top, left, fir
                 top: 0,
                 left: '4px',
                 fontSize: '12px',
-                color: colors.black,
+                color: theme.textPrimary,
                 opacity: 0.7,
             }}>
                 {formatYear(philosopher.birthYear)}
@@ -133,7 +133,7 @@ const TimelineCell: React.FC<TimelineCellProps> = ({ philosopher, top, left, fir
             <div style={{
                 fontSize: '12px',
                 fontWeight: 500,
-                color: colors.black,
+                color: theme.textPrimary,
                 textAlign: 'left',
                 width: '100%',
                 overflow: 'hidden',
@@ -149,7 +149,7 @@ const TimelineCell: React.FC<TimelineCellProps> = ({ philosopher, top, left, fir
                 bottom: 0,
                 left: '4px',
                 fontSize: '12px',
-                color: colors.black,
+                color: theme.textPrimary,
                 opacity: 0.7,
             }}>
                 {formatYear(philosopher.deathYear)}
@@ -260,14 +260,14 @@ const Timeline: React.FC = () => {
                         width: 6,
                         height: 6,
                         borderRadius: '50%',
-                        backgroundColor: colors.black,
+                        backgroundColor: theme.textPrimary,
                     }} />
                     <div style={{
                         position: 'absolute',
                         top: top - 8,
                         left: CONSTANTS.labelXInset,
                         fontSize: '12px',
-                        color: colors.black,
+                        color: theme.textPrimary,
                     }}>
                         {displayYear}
                     </div>
@@ -314,7 +314,7 @@ const Timeline: React.FC = () => {
                     left: CONSTANTS.lineXInset - 1.5,
                     width: 3,
                     height: '100%',
-                    backgroundColor: colors.black,
+                    backgroundColor: theme.textPrimary,
                     borderRadius: '1.5px',
                 }} />
 

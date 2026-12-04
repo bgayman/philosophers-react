@@ -13,6 +13,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { useParams, useNavigate } from 'react-router-dom';
 import colors from './color';
+import theme from './theme';
 import IconButton from './IconButton';
 import { PhilosopherEBooksQuery } from './gql/graphql';
 import Spacer from './Spacer';
@@ -158,7 +159,7 @@ const EBooks = () => {
                     width: indented ? '48px' : '64px',
                     height: indented ? '64px' : '84px',
                     flexShrink: 0,
-                    backgroundColor: colors.tan,
+                    backgroundColor: theme.borderBar,
                     borderRadius: '6px',
                     display: 'flex',
                     alignItems: 'center',
@@ -185,14 +186,14 @@ const EBooks = () => {
                     <h3 style={{
                         fontSize: indented ? '15px' : '16px',
                         fontWeight: 600,
-                        color: '#111827',
+                        color: theme.textStrong,
                         margin: 0,
                         lineHeight: 1.3,
                     }}>{book.title}</h3>
                     {subtitle && (
                         <p style={{
                             fontSize: '13.5px',
-                            color: '#6b7280',
+                            color: theme.textMuted,
                             margin: '4px 0 0 0',
                         }}>{subtitle}</p>
                     )}
@@ -203,7 +204,7 @@ const EBooks = () => {
                         gap: '6px',
                         fontSize: '12.5px',
                         fontWeight: 600,
-                        color: colors.darkBlue,
+                        color: theme.accentStrong,
                     }}>
                         <FontAwesomeIcon icon={faBookOpen} size="sm" />
                         <span>Read</span>
@@ -212,7 +213,7 @@ const EBooks = () => {
                 <FontAwesomeIcon
                     icon={faChevronRight}
                     style={{
-                        color: '#9ca3af',
+                        color: theme.textFaint,
                         fontSize: '13px',
                         flexShrink: 0,
                         paddingRight: '4px',
@@ -225,19 +226,19 @@ const EBooks = () => {
     return (
         <div style={{
             minHeight: '100vh',
-            backgroundColor: colors.white
+            backgroundColor: theme.bg
         }}>
             {/* Navigation Bar */}
             <div style={{
                 position: 'sticky',
                 top: 0,
-                backgroundColor: `${colors.white}aa`,
+                backgroundColor: theme.bgFrosted,
                 backdropFilter: 'blur(20px)',
                 WebkitBackdropFilter: 'blur(20px)',
                 zIndex: 200,
                 height: '62px',
                 width: '100%',
-                borderBottomColor: colors.tan,
+                borderBottomColor: theme.borderBar,
                 borderBottomWidth: '4px',
                 borderBottomStyle: 'solid',
                 display: 'flex',
@@ -256,14 +257,14 @@ const EBooks = () => {
                     <div style={{
                         fontWeight: 700,
                         fontSize: '1.4em',
-                        color: colors.black,
+                        color: theme.textPrimary,
                     }}>
                         {philosopher.name}
                     </div>
                     <div style={{
                         fontWeight: 500,
                         fontSize: '0.8em',
-                        color: colors.black,
+                        color: theme.textPrimary,
                         opacity: 0.9,
                     }}>
                         {philosopher.ebooks.length === 1 ? '1 ebook' : `${philosopher.ebooks.length} ebooks`}
@@ -278,8 +279,8 @@ const EBooks = () => {
             {/* Header Section */}
             <div style={{
                 padding: '16px',
-                backgroundColor: `${colors.black}10`,
-                borderBottomColor: colors.tan,
+                backgroundColor: theme.bgSubtle,
+                borderBottomColor: theme.borderBar,
                 borderBottomWidth: '4px',
                 borderBottomStyle: 'solid',
                 display: 'grid',
@@ -303,7 +304,7 @@ const EBooks = () => {
                         <h2 style={{
                             fontSize: '20px',
                             fontWeight: 'bold',
-                            color: '#111827',
+                            color: theme.textStrong,
                             margin: 0,
                         }}>{philosopher.name}</h2>
                         <a
@@ -364,7 +365,7 @@ const EBooks = () => {
                             <h2 style={{
                                 fontSize: '18px',
                                 fontWeight: 700,
-                                color: colors.black,
+                                color: theme.textPrimary,
                                 margin: '0 0 10px 8px',
                                 letterSpacing: '-0.01em',
                             }}>
@@ -400,7 +401,7 @@ const EBooks = () => {
                                                 padding: '10px',
                                                 borderRadius: '10px',
                                                 border: 'none',
-                                                backgroundColor: isExpanded ? 'rgba(71, 93, 128, 0.05)' : 'transparent',
+                                                backgroundColor: isExpanded ? theme.bgSubtle : 'transparent',
                                                 textAlign: 'left',
                                                 width: '100%',
                                                 cursor: 'pointer',
@@ -421,15 +422,15 @@ const EBooks = () => {
                                                     width: '60px',
                                                     height: '80px',
                                                     borderRadius: '6px',
-                                                    backgroundColor: colors.tan,
-                                                    border: '1px solid rgba(75, 79, 90, 0.14)',
+                                                    backgroundColor: theme.borderBar,
+                                                    border: `1px solid ${theme.divider}`,
                                                 }} />
                                                 <div style={{
                                                     position: 'relative',
                                                     width: '62px',
                                                     height: '82px',
                                                     marginTop: '2px',
-                                                    backgroundColor: colors.tan,
+                                                    backgroundColor: theme.borderBar,
                                                     borderRadius: '6px',
                                                     display: 'flex',
                                                     alignItems: 'center',
@@ -457,20 +458,20 @@ const EBooks = () => {
                                                 <h3 style={{
                                                     fontSize: '16px',
                                                     fontWeight: 600,
-                                                    color: '#111827',
+                                                    color: theme.textStrong,
                                                     margin: 0,
                                                     lineHeight: 1.3,
                                                 }}>{item.title}</h3>
                                                 <p style={{
                                                     fontSize: '13.5px',
-                                                    color: '#6b7280',
+                                                    color: theme.textMuted,
                                                     margin: '4px 0 0 0',
                                                 }}>{seriesMeta}</p>
                                             </div>
                                             <FontAwesomeIcon
                                                 icon={isExpanded ? faChevronDown : faChevronRight}
                                                 style={{
-                                                    color: '#9ca3af',
+                                                    color: theme.textFaint,
                                                     fontSize: '13px',
                                                     flexShrink: 0,
                                                     paddingRight: '4px',
@@ -483,7 +484,7 @@ const EBooks = () => {
                                                 marginLeft: '20px',
                                                 marginTop: '4px',
                                                 paddingLeft: '12px',
-                                                borderLeft: `2px solid ${colors.tan}`,
+                                                borderLeft: `2px solid ${theme.borderBar}`,
                                                 display: 'flex',
                                                 flexDirection: 'column',
                                                 gap: '4px',
@@ -506,7 +507,7 @@ const EBooks = () => {
             to { transform: rotate(360deg); }
           }
           .ebook-row:hover {
-            background-color: rgba(71, 93, 128, 0.06) !important;
+            background-color: var(--bg-hover) !important;
           }
           .ebook-row:focus-visible {
             outline: 2px solid ${colors.blue};

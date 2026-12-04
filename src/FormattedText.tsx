@@ -1,5 +1,5 @@
 import React from 'react';
-import colors from './color';
+import theme from './theme';
 
 interface FormattedTextProps {
   text: string;
@@ -15,7 +15,7 @@ function renderHighlightedString(text: string, highlight?: string, keyPrefix = '
     i % 2 === 1 ? (
       <span
         key={`${keyPrefix}-h-${i}`}
-        style={{ fontWeight: 700, color: colors.darkBlue }}
+        style={{ fontWeight: 700, color: theme.accentStrong }}
       >
         {part}
       </span>

@@ -2,6 +2,7 @@ import React from 'react';
 import { gql, useQuery } from '@apollo/client';
 import QuoteHeader from './QuoteHeader';
 import colors from './color';
+import theme from './theme';
 import { RandomPhilosopherQuery } from './gql/graphql';
 import LoadingBounce from './LoadingBounce';
 
@@ -30,15 +31,15 @@ const YouMightLike: React.FC = () => {
   return (
     <div style={{
       borderRadius: '8px',
-      borderColor: '#ddd',
+      borderColor: theme.borderSubtle,
       borderWidth: '0.5px',
       borderStyle: 'solid',
       padding: '10px',
       margin: '10px 5px',
     }}>
       <div style={{
-        color: colors.black,
-        opacity: 0.8,
+        color: theme.textPrimary,
+        opacity: 0.85,
         fontWeight: 800,
         fontSize: '1.5em',
         padding: '5px 0px 15px 0px',

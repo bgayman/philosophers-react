@@ -1,6 +1,7 @@
 import React from 'react';
 import { Hashtag } from './Hashtag';
 import colors from './color';
+import theme from './theme';
 import { useNavigate } from 'react-router-dom';
 
 const SuggestedSearch: React.FC = () => {
@@ -33,8 +34,8 @@ const SuggestedSearch: React.FC = () => {
       <div style={{
         fontWeight: 700,
         fontSize: '1.2em',
-        color: colors.black,
-        opacity: 0.8,
+        color: theme.textPrimary,
+        opacity: 0.85,
       }}>
         Try searching for
       </div>
@@ -50,7 +51,7 @@ const SuggestedSearch: React.FC = () => {
           top: 0,
           bottom: 0,
           width: '40px',
-          background: `linear-gradient(to right, ${colors.white}, transparent)`,
+          background: `linear-gradient(to right, ${theme.bg}, transparent)`,
           zIndex: 1,
           pointerEvents: 'none',
           opacity: showLeftGradient ? 1 : 0,
@@ -64,7 +65,7 @@ const SuggestedSearch: React.FC = () => {
           top: 0,
           bottom: 0,
           width: '40px',
-          background: `linear-gradient(to left, ${colors.white}, transparent)`,
+          background: `linear-gradient(to left, ${theme.bg}, transparent)`,
           zIndex: 1,
           pointerEvents: 'none',
           opacity: showRightGradient ? 1 : 0,

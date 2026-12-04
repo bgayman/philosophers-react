@@ -18,6 +18,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { useAccount } from './AccountContext';
 import colors from '../color';
+import theme from '../theme';
 
 type ProfileTab = 'continue' | 'replies' | 'highlights' | 'favorites';
 
@@ -132,12 +133,12 @@ const MyProfile: React.FC = () => {
         style={{
           flex: 1,
           border: 'none',
-          borderBottom: active ? `3px solid ${colors.darkBlue}` : '3px solid transparent',
+          borderBottom: active ? `3px solid ${theme.accentStrong}` : '3px solid transparent',
           backgroundColor: 'transparent',
           padding: '12px 6px',
           fontSize: '13.5px',
           fontWeight: active ? 700 : 500,
-          color: active ? colors.darkBlue : '#6b7280',
+          color: active ? theme.accentStrong : theme.textMuted,
           cursor: 'pointer',
           display: 'inline-flex',
           alignItems: 'center',
@@ -154,8 +155,8 @@ const MyProfile: React.FC = () => {
               fontSize: '11px',
               padding: '1px 6px',
               borderRadius: '10px',
-              backgroundColor: active ? 'rgba(164, 178, 238, 0.3)' : 'rgba(90, 106, 128, 0.1)',
-              color: active ? colors.darkBlue : '#5A6A80',
+              backgroundColor: active ? theme.bgActive : theme.bgSubtle,
+              color: active ? theme.accentStrong : theme.textMuted,
             }}
           >
             {count}
@@ -166,18 +167,18 @@ const MyProfile: React.FC = () => {
   };
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: colors.white, paddingBottom: '72px' }}>
+    <div style={{ minHeight: '100vh', backgroundColor: theme.bg, paddingBottom: '72px' }}>
       {/* Top Sticky Bar */}
       <div
         style={{
           position: 'sticky',
           top: 0,
-          backgroundColor: `${colors.white}cc`,
+          backgroundColor: theme.bgFrosted,
           backdropFilter: 'blur(16px)',
           WebkitBackdropFilter: 'blur(16px)',
           zIndex: 100,
           height: '62px',
-          borderBottom: `4px solid ${colors.tan}`,
+          borderBottom: `4px solid ${theme.borderBar}`,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -185,10 +186,10 @@ const MyProfile: React.FC = () => {
         }}
       >
         <div>
-          <div style={{ fontWeight: 700, fontSize: '1.25em', color: colors.black }}>
+          <div style={{ fontWeight: 700, fontSize: '1.25em', color: theme.textPrimary }}>
             {isSignedIn && session ? session.user.displayName : 'Your Library'}
           </div>
-          <div style={{ fontSize: '12px', color: '#6b7280' }}>
+          <div style={{ fontSize: '12px', color: theme.textMuted }}>
             {isSignedIn
               ? isSyncing
                 ? 'Syncing across devices…'
@@ -205,9 +206,9 @@ const MyProfile: React.FC = () => {
                 onClick={() => void syncNow()}
                 title="Sync now"
                 style={{
-                  border: '1px solid rgba(90, 106, 128, 0.2)',
-                  backgroundColor: '#FFFFFF',
-                  color: '#5A6A80',
+                  border: `1px solid ${theme.borderCard}`,
+                  backgroundColor: theme.bgCard,
+                  color: theme.textPrimary,
                   borderRadius: '8px',
                   padding: '6px 10px',
                   fontSize: '12.5px',
@@ -227,8 +228,8 @@ const MyProfile: React.FC = () => {
                 title="Sign out"
                 style={{
                   border: 'none',
-                  backgroundColor: 'rgba(90, 106, 128, 0.1)',
-                  color: '#4B4F5A',
+                  backgroundColor: theme.bgSubtle,
+                  color: theme.textPrimary,
                   borderRadius: '8px',
                   padding: '6px 10px',
                   fontSize: '12.5px',
@@ -269,12 +270,12 @@ const MyProfile: React.FC = () => {
       </div>
 
       {/* Sync / Account Banner */}
-      <div style={{ padding: '14px 16px', borderBottom: `1px solid ${colors.tan}` }}>
+      <div style={{ padding: '14px 16px', borderBottom: `1px solid ${theme.borderBar}` }}>
         {!isSignedIn ? (
           <div
             style={{
-              backgroundColor: '#FFFFFF',
-              border: '1px solid rgba(90, 106, 128, 0.16)',
+              backgroundColor: theme.bgCard,
+              border: `1px solid ${theme.borderCard}`,
               borderRadius: '12px',
               padding: '14px 16px',
               display: 'flex',
@@ -285,11 +286,11 @@ const MyProfile: React.FC = () => {
             }}
           >
             <div style={{ flex: 1, minWidth: '200px' }}>
-              <div style={{ fontSize: '14px', fontWeight: 600, color: '#111827', display: 'flex', alignItems: 'center', gap: '7px' }}>
-                <FontAwesomeIcon icon={faCloud} style={{ color: colors.darkBlue }} />
+              <div style={{ fontSize: '14px', fontWeight: 600, color: theme.textStrong, display: 'flex', alignItems: 'center', gap: '7px' }}>
+                <FontAwesomeIcon icon={faCloud} style={{ color: theme.accentStrong }} />
                 <span>Sync across your devices</span>
               </div>
-              <div style={{ fontSize: '12.5px', color: '#6b7280', marginTop: '3px' }}>
+              <div style={{ fontSize: '12.5px', color: theme.textMuted, marginTop: '3px' }}>
                 Sign in with a Passkey to keep your reading place, replies, highlights, and favorites in sync privately.
               </div>
             </div>
@@ -313,8 +314,8 @@ const MyProfile: React.FC = () => {
         ) : (
           <div
             style={{
-              backgroundColor: '#FFFFFF',
-              border: '1px solid rgba(90, 106, 128, 0.14)',
+              backgroundColor: theme.bgCard,
+              border: `1px solid ${theme.borderCard}`,
               borderRadius: '12px',
               padding: '12px 14px',
             }}
@@ -331,7 +332,9 @@ const MyProfile: React.FC = () => {
                       flex: 1,
                       padding: '6px 10px',
                       borderRadius: '8px',
-                      border: '1px solid rgba(90, 106, 128, 0.3)',
+                      border: `1px solid ${theme.borderInput}`,
+                      backgroundColor: theme.bgInput,
+                      color: theme.textStrong,
                       fontSize: '14px',
                     }}
                   />
@@ -356,7 +359,7 @@ const MyProfile: React.FC = () => {
                     style={{
                       border: 'none',
                       background: 'transparent',
-                      color: '#6b7280',
+                      color: theme.textMuted,
                       fontSize: '13px',
                       cursor: 'pointer',
                     }}
@@ -366,7 +369,7 @@ const MyProfile: React.FC = () => {
                 </form>
               ) : (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '14.5px', fontWeight: 600, color: '#111827' }}>
+                  <span style={{ fontSize: '14.5px', fontWeight: 600, color: theme.textStrong }}>
                     {session?.user.displayName}
                   </span>
                   <button
@@ -379,7 +382,7 @@ const MyProfile: React.FC = () => {
                     style={{
                       border: 'none',
                       background: 'transparent',
-                      color: '#6b7280',
+                      color: theme.textMuted,
                       cursor: 'pointer',
                       padding: '4px',
                     }}
@@ -393,9 +396,9 @@ const MyProfile: React.FC = () => {
                 type="button"
                 onClick={() => setShowPasskeys((v) => !v)}
                 style={{
-                  border: '1px solid rgba(90, 106, 128, 0.2)',
+                  border: `1px solid ${theme.borderCard}`,
                   backgroundColor: 'transparent',
-                  color: '#5A6A80',
+                  color: theme.textPrimary,
                   borderRadius: '8px',
                   padding: '5px 10px',
                   fontSize: '12px',
@@ -412,7 +415,7 @@ const MyProfile: React.FC = () => {
             </div>
 
             {showPasskeys && session && (
-              <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px solid rgba(90, 106, 128, 0.12)' }}>
+              <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: `1px solid ${theme.divider}` }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   {session.passkeys.map((pk) => (
                     <div
@@ -422,13 +425,13 @@ const MyProfile: React.FC = () => {
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         fontSize: '13px',
-                        color: '#4B4F5A',
+                        color: theme.textPrimary,
                       }}
                     >
                       <div>
                         <div style={{ fontWeight: 600 }}>{pk.deviceName || 'Passkey'}</div>
                         {pk.createdAt && (
-                          <div style={{ fontSize: '11.5px', color: '#6b7280' }}>
+                          <div style={{ fontSize: '11.5px', color: theme.textMuted }}>
                             Added {new Date(pk.createdAt).toLocaleDateString()}
                           </div>
                         )}
@@ -440,7 +443,7 @@ const MyProfile: React.FC = () => {
                           style={{
                             border: 'none',
                             background: 'transparent',
-                            color: '#DC2626',
+                            color: colors.darkRed,
                             cursor: 'pointer',
                             padding: '4px 8px',
                             fontSize: '12px',
@@ -457,9 +460,9 @@ const MyProfile: React.FC = () => {
                   onClick={() => void handleAddPasskey()}
                   style={{
                     marginTop: '10px',
-                    border: '1px solid rgba(90, 106, 128, 0.22)',
-                    backgroundColor: 'rgba(164, 178, 238, 0.16)',
-                    color: colors.darkBlue,
+                    border: `1px solid ${theme.borderCard}`,
+                    backgroundColor: theme.bgActive,
+                    color: theme.accentStrong,
                     borderRadius: '8px',
                     padding: '6px 12px',
                     fontSize: '12.5px',
@@ -477,10 +480,10 @@ const MyProfile: React.FC = () => {
             )}
 
             {accountMsg && (
-              <div style={{ marginTop: '8px', fontSize: '12.5px', color: '#047857' }}>{accountMsg}</div>
+              <div style={{ marginTop: '8px', fontSize: '12.5px', color: theme.successText }}>{accountMsg}</div>
             )}
             {accountErr && (
-              <div style={{ marginTop: '8px', fontSize: '12.5px', color: '#DC2626' }}>{accountErr}</div>
+              <div style={{ marginTop: '8px', fontSize: '12.5px', color: theme.errorText }}>{accountErr}</div>
             )}
           </div>
         )}
@@ -490,8 +493,8 @@ const MyProfile: React.FC = () => {
       <div
         style={{
           display: 'flex',
-          borderBottom: `1px solid ${colors.tan}`,
-          backgroundColor: colors.white,
+          borderBottom: `1px solid ${theme.borderBar}`,
+          backgroundColor: theme.bg,
         }}
       >
         {tabButton('continue', 'Continue', readingItems.length + listeningItems.length, faBookOpen)}
@@ -506,14 +509,14 @@ const MyProfile: React.FC = () => {
         {activeTab === 'continue' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             {readingItems.length === 0 && listeningItems.length === 0 && (
-              <div style={{ textAlign: 'center', padding: '40px 16px', color: '#6b7280', fontSize: '14px' }}>
+              <div style={{ textAlign: 'center', padding: '40px 16px', color: theme.textMuted, fontSize: '14px' }}>
                 Start reading an ebook or listening to an audiobook and your place will show up here.
               </div>
             )}
 
             {readingItems.length > 0 && (
               <div>
-                <h3 style={{ fontSize: '15px', fontWeight: 700, color: colors.black, margin: '0 0 10px 4px' }}>
+                <h3 style={{ fontSize: '15px', fontWeight: 700, color: theme.textPrimary, margin: '0 0 10px 4px' }}>
                   Continue Reading
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -547,8 +550,8 @@ const MyProfile: React.FC = () => {
                           gap: '12px',
                           padding: '10px 12px',
                           borderRadius: '10px',
-                          border: '1px solid rgba(90, 106, 128, 0.14)',
-                          backgroundColor: '#FFFFFF',
+                          border: `1px solid ${theme.borderCard}`,
+                          backgroundColor: theme.bgCard,
                           textAlign: 'left',
                           width: '100%',
                           cursor: 'pointer',
@@ -559,13 +562,13 @@ const MyProfile: React.FC = () => {
                             width: '48px',
                             height: '68px',
                             borderRadius: '5px',
-                            backgroundColor: colors.tan,
+                            backgroundColor: theme.borderBar,
                             overflow: 'hidden',
                             flexShrink: 0,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            color: colors.darkBlue,
+                            color: theme.accentStrong,
                           }}
                         >
                           {item.coverUrl ? (
@@ -579,10 +582,10 @@ const MyProfile: React.FC = () => {
                           )}
                         </div>
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontWeight: 600, fontSize: '15px', color: '#111827' }}>
+                          <div style={{ fontWeight: 600, fontSize: '15px', color: theme.textStrong }}>
                             {item.title}
                           </div>
-                          <div style={{ fontSize: '12.5px', color: '#6b7280', marginTop: '2px' }}>
+                          <div style={{ fontSize: '12.5px', color: theme.textMuted, marginTop: '2px' }}>
                             {[item.philosopherName, formatTimeAgo(item.updatedAt)]
                               .filter(Boolean)
                               .join(' · ')}
@@ -600,7 +603,7 @@ const MyProfile: React.FC = () => {
                                 flex: 1,
                                 height: '5px',
                                 borderRadius: '3px',
-                                backgroundColor: 'rgba(90, 106, 128, 0.14)',
+                                backgroundColor: theme.divider,
                                 overflow: 'hidden',
                               }}
                             >
@@ -608,11 +611,11 @@ const MyProfile: React.FC = () => {
                                 style={{
                                   width: `${pct}%`,
                                   height: '100%',
-                                  backgroundColor: colors.darkBlue,
+                                  backgroundColor: theme.accentStrong,
                                 }}
                               />
                             </div>
-                            <span style={{ fontSize: '11.5px', color: '#5A6A80', fontWeight: 600 }}>
+                            <span style={{ fontSize: '11.5px', color: theme.textMuted, fontWeight: 600 }}>
                               {pct}%
                             </span>
                           </div>
@@ -626,7 +629,7 @@ const MyProfile: React.FC = () => {
 
             {listeningItems.length > 0 && (
               <div>
-                <h3 style={{ fontSize: '15px', fontWeight: 700, color: colors.black, margin: '0 0 10px 4px' }}>
+                <h3 style={{ fontSize: '15px', fontWeight: 700, color: theme.textPrimary, margin: '0 0 10px 4px' }}>
                   Continue Listening
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -649,8 +652,8 @@ const MyProfile: React.FC = () => {
                           gap: '12px',
                           padding: '10px 12px',
                           borderRadius: '10px',
-                          border: '1px solid rgba(90, 106, 128, 0.14)',
-                          backgroundColor: '#FFFFFF',
+                          border: `1px solid ${theme.borderCard}`,
+                          backgroundColor: theme.bgCard,
                           textAlign: 'left',
                           width: '100%',
                           cursor: 'pointer',
@@ -661,13 +664,13 @@ const MyProfile: React.FC = () => {
                             width: '56px',
                             height: '56px',
                             borderRadius: '6px',
-                            backgroundColor: colors.tan,
+                            backgroundColor: theme.borderBar,
                             overflow: 'hidden',
                             flexShrink: 0,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            color: colors.darkBlue,
+                            color: theme.accentStrong,
                           }}
                         >
                           <img
@@ -680,10 +683,10 @@ const MyProfile: React.FC = () => {
                           />
                         </div>
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontWeight: 600, fontSize: '15px', color: '#111827' }}>
+                          <div style={{ fontWeight: 600, fontSize: '15px', color: theme.textStrong }}>
                             {item.title}
                           </div>
-                          <div style={{ fontSize: '12.5px', color: '#6b7280', marginTop: '2px' }}>
+                          <div style={{ fontSize: '12.5px', color: theme.textMuted, marginTop: '2px' }}>
                             {[
                               item.philosopherName,
                               item.sectionTitle || `Part ${item.sectionIndex + 1}`,
@@ -705,7 +708,7 @@ const MyProfile: React.FC = () => {
                                 flex: 1,
                                 height: '5px',
                                 borderRadius: '3px',
-                                backgroundColor: 'rgba(90, 106, 128, 0.14)',
+                                backgroundColor: theme.divider,
                                 overflow: 'hidden',
                               }}
                             >
@@ -713,16 +716,16 @@ const MyProfile: React.FC = () => {
                                 style={{
                                   width: `${pct}%`,
                                   height: '100%',
-                                  backgroundColor: colors.darkBlue,
+                                  backgroundColor: theme.accentStrong,
                                 }}
                               />
                             </div>
-                            <span style={{ fontSize: '11.5px', color: '#5A6A80', fontWeight: 600 }}>
+                            <span style={{ fontSize: '11.5px', color: theme.textMuted, fontWeight: 600 }}>
                               {pct}%
                             </span>
                           </div>
                         </div>
-                        <FontAwesomeIcon icon={faHeadphones} style={{ color: '#9ca3af' }} />
+                        <FontAwesomeIcon icon={faHeadphones} style={{ color: theme.textFaint }} />
                       </button>
                     );
                   })}
@@ -736,7 +739,7 @@ const MyProfile: React.FC = () => {
         {activeTab === 'replies' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {activeReplies.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '40px 16px', color: '#6b7280', fontSize: '14px' }}>
+              <div style={{ textAlign: 'center', padding: '40px 16px', color: theme.textMuted, fontSize: '14px' }}>
                 Click any quote to add a private reply or study note. Only you can see your replies.
               </div>
             ) : (
@@ -746,8 +749,8 @@ const MyProfile: React.FC = () => {
                   <div
                     key={reply.id}
                     style={{
-                      backgroundColor: '#FFFFFF',
-                      border: '1px solid rgba(90, 106, 128, 0.14)',
+                      backgroundColor: theme.bgCard,
+                      border: `1px solid ${theme.borderCard}`,
                       borderRadius: '12px',
                       padding: '14px',
                     }}
@@ -764,16 +767,16 @@ const MyProfile: React.FC = () => {
                         width: '100%',
                       }}
                     >
-                      <div style={{ fontSize: '12px', fontWeight: 700, color: colors.darkBlue }}>
+                      <div style={{ fontSize: '12px', fontWeight: 700, color: theme.accentStrong }}>
                         Replying to {reply.philosopherName} · {formatTimeAgo(reply.createdAt)}
                       </div>
                       <div
                         style={{
                           fontSize: '13px',
-                          color: '#6b7280',
+                          color: theme.textMuted,
                           fontStyle: 'italic',
                           marginTop: '4px',
-                          borderLeft: `2px solid ${colors.tan}`,
+                          borderLeft: `2px solid ${theme.borderBar}`,
                           paddingLeft: '10px',
                         }}
                       >
@@ -792,7 +795,9 @@ const MyProfile: React.FC = () => {
                             boxSizing: 'border-box',
                             padding: '8px 10px',
                             borderRadius: '8px',
-                            border: '1px solid rgba(90, 106, 128, 0.3)',
+                            border: `1px solid ${theme.borderInput}`,
+                            backgroundColor: theme.bgInput,
+                            color: theme.textStrong,
                             fontSize: '14px',
                             fontFamily: 'inherit',
                           }}
@@ -804,7 +809,7 @@ const MyProfile: React.FC = () => {
                             style={{
                               border: 'none',
                               background: 'transparent',
-                              color: '#6b7280',
+                              color: theme.textMuted,
                               fontSize: '13px',
                               cursor: 'pointer',
                             }}
@@ -834,7 +839,7 @@ const MyProfile: React.FC = () => {
                       </div>
                     ) : (
                       <>
-                        <p style={{ margin: '10px 0 0 0', fontSize: '14.5px', color: '#111827', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
+                        <p style={{ margin: '10px 0 0 0', fontSize: '14.5px', color: theme.textStrong, lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
                           {reply.body}
                         </p>
                         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '10px' }}>
@@ -844,14 +849,14 @@ const MyProfile: React.FC = () => {
                               setEditingReplyId(reply.id);
                               setReplyDraft(reply.body);
                             }}
-                            style={{ border: 'none', background: 'transparent', color: '#6b7280', fontSize: '12px', cursor: 'pointer' }}
+                            style={{ border: 'none', background: 'transparent', color: theme.textMuted, fontSize: '12px', cursor: 'pointer' }}
                           >
                             <FontAwesomeIcon icon={faPen} /> Edit
                           </button>
                           <button
                             type="button"
                             onClick={() => deleteQuoteReply(reply.id)}
-                            style={{ border: 'none', background: 'transparent', color: '#DC2626', fontSize: '12px', cursor: 'pointer' }}
+                            style={{ border: 'none', background: 'transparent', color: colors.darkRed, fontSize: '12px', cursor: 'pointer' }}
                           >
                             <FontAwesomeIcon icon={faTrash} /> Delete
                           </button>
@@ -869,7 +874,7 @@ const MyProfile: React.FC = () => {
         {activeTab === 'highlights' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {activeHighlights.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '40px 16px', color: '#6b7280', fontSize: '14px' }}>
+              <div style={{ textAlign: 'center', padding: '40px 16px', color: theme.textMuted, fontSize: '14px' }}>
                 Select any passage while reading an ebook to highlight it or attach a private note.
               </div>
             ) : (
@@ -882,8 +887,8 @@ const MyProfile: React.FC = () => {
                   <div
                     key={hl.id}
                     style={{
-                      backgroundColor: '#FFFFFF',
-                      border: '1px solid rgba(90, 106, 128, 0.14)',
+                      backgroundColor: theme.bgCard,
+                      border: `1px solid ${theme.borderCard}`,
                       borderRadius: '12px',
                       padding: '14px',
                     }}
@@ -908,7 +913,7 @@ const MyProfile: React.FC = () => {
                         width: '100%',
                       }}
                     >
-                      <div style={{ fontSize: '12px', fontWeight: 700, color: colors.darkBlue }}>
+                      <div style={{ fontSize: '12px', fontWeight: 700, color: theme.accentStrong }}>
                         {[hl.bookTitle || `Book #${hl.bookId}`, hl.philosopherName, formatTimeAgo(hl.createdAt)]
                           .filter(Boolean)
                           .join(' · ')}
@@ -918,9 +923,9 @@ const MyProfile: React.FC = () => {
                           margin: '8px 0 0 0',
                           padding: '8px 12px',
                           borderRadius: '6px',
-                          backgroundColor: 'rgba(255, 204, 0, 0.18)',
+                          backgroundColor: 'rgba(255, 204, 0, 0.16)',
                           borderLeft: '3px solid rgba(217, 160, 0, 0.7)',
-                          color: '#1f2937',
+                          color: theme.textStrong,
                           fontSize: '14px',
                           lineHeight: 1.5,
                           fontFamily: 'ui-serif, Georgia, serif',
@@ -942,7 +947,9 @@ const MyProfile: React.FC = () => {
                             boxSizing: 'border-box',
                             padding: '8px 10px',
                             borderRadius: '8px',
-                            border: '1px solid rgba(90, 106, 128, 0.3)',
+                            border: `1px solid ${theme.borderInput}`,
+                            backgroundColor: theme.bgInput,
+                            color: theme.textStrong,
                             fontSize: '13.5px',
                             fontFamily: 'inherit',
                           }}
@@ -951,7 +958,7 @@ const MyProfile: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setEditingHighlightId(null)}
-                            style={{ border: 'none', background: 'transparent', color: '#6b7280', fontSize: '12.5px', cursor: 'pointer' }}
+                            style={{ border: 'none', background: 'transparent', color: theme.textMuted, fontSize: '12.5px', cursor: 'pointer' }}
                           >
                             Cancel
                           </button>
@@ -979,7 +986,7 @@ const MyProfile: React.FC = () => {
                     ) : (
                       <>
                         {hl.note && (
-                          <p style={{ margin: '8px 0 0 0', fontSize: '13.5px', color: '#4B4F5A', lineHeight: 1.45 }}>
+                          <p style={{ margin: '8px 0 0 0', fontSize: '13.5px', color: theme.textPrimary, lineHeight: 1.45 }}>
                             {hl.note}
                           </p>
                         )}
@@ -990,14 +997,14 @@ const MyProfile: React.FC = () => {
                               setEditingHighlightId(hl.id);
                               setHighlightNoteDraft(hl.note ?? '');
                             }}
-                            style={{ border: 'none', background: 'transparent', color: '#6b7280', fontSize: '12px', cursor: 'pointer' }}
+                            style={{ border: 'none', background: 'transparent', color: theme.textMuted, fontSize: '12px', cursor: 'pointer' }}
                           >
                             <FontAwesomeIcon icon={faPen} /> {hl.note ? 'Edit Note' : 'Add Note'}
                           </button>
                           <button
                             type="button"
                             onClick={() => deleteHighlight(hl.id)}
-                            style={{ border: 'none', background: 'transparent', color: '#DC2626', fontSize: '12px', cursor: 'pointer' }}
+                            style={{ border: 'none', background: 'transparent', color: colors.darkRed, fontSize: '12px', cursor: 'pointer' }}
                           >
                             <FontAwesomeIcon icon={faTrash} /> Remove
                           </button>
@@ -1015,14 +1022,14 @@ const MyProfile: React.FC = () => {
         {activeTab === 'favorites' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             {favoriteQuotes.length === 0 && favoritePhilosophers.length === 0 && (
-              <div style={{ textAlign: 'center', padding: '40px 16px', color: '#6b7280', fontSize: '14px' }}>
-                Tap the heart icon on any quote or philosopher profile to save your favorites here.
+              <div style={{ textAlign: 'center', padding: '40px 16px', color: theme.textMuted, fontSize: '14px' }}>
+                Favorite a philosopher on their profile or use the … menu on any quote to save it here.
               </div>
             )}
 
             {favoritePhilosophers.length > 0 && (
               <div>
-                <h3 style={{ fontSize: '15px', fontWeight: 700, color: colors.black, margin: '0 0 10px 4px' }}>
+                <h3 style={{ fontSize: '15px', fontWeight: 700, color: theme.textPrimary, margin: '0 0 10px 4px' }}>
                   Favorite Philosophers
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -1035,8 +1042,8 @@ const MyProfile: React.FC = () => {
                         gap: '12px',
                         padding: '10px 12px',
                         borderRadius: '10px',
-                        border: '1px solid rgba(90, 106, 128, 0.14)',
-                        backgroundColor: '#FFFFFF',
+                        border: `1px solid ${theme.borderCard}`,
+                        backgroundColor: theme.bgCard,
                       }}
                     >
                       <button
@@ -1057,11 +1064,11 @@ const MyProfile: React.FC = () => {
                         <img
                           src={`https://philosophersapi.com${phil.thumbnail}`}
                           alt={phil.name}
-                          style={{ width: '44px', height: '44px', borderRadius: '50%', objectFit: 'cover', backgroundColor: colors.tan }}
+                          style={{ width: '44px', height: '44px', borderRadius: '50%', objectFit: 'cover', backgroundColor: theme.borderBar }}
                         />
                         <div>
-                          <div style={{ fontWeight: 600, fontSize: '15px', color: '#111827' }}>{phil.name}</div>
-                          <div style={{ fontSize: '12.5px', color: '#6b7280' }}>{phil.life}</div>
+                          <div style={{ fontWeight: 600, fontSize: '15px', color: theme.textStrong }}>{phil.name}</div>
+                          <div style={{ fontSize: '12.5px', color: theme.textMuted }}>{phil.life}</div>
                         </div>
                       </button>
                       <button
@@ -1080,7 +1087,7 @@ const MyProfile: React.FC = () => {
 
             {favoriteQuotes.length > 0 && (
               <div>
-                <h3 style={{ fontSize: '15px', fontWeight: 700, color: colors.black, margin: '0 0 10px 4px' }}>
+                <h3 style={{ fontSize: '15px', fontWeight: 700, color: theme.textPrimary, margin: '0 0 10px 4px' }}>
                   Favorite Quotes
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -1088,8 +1095,8 @@ const MyProfile: React.FC = () => {
                     <div
                       key={q.id}
                       style={{
-                        backgroundColor: '#FFFFFF',
-                        border: '1px solid rgba(90, 106, 128, 0.14)',
+                        backgroundColor: theme.bgCard,
+                        border: `1px solid ${theme.borderCard}`,
                         borderRadius: '12px',
                         padding: '12px 14px',
                       }}
@@ -1106,10 +1113,10 @@ const MyProfile: React.FC = () => {
                           cursor: 'pointer',
                         }}
                       >
-                        <div style={{ fontSize: '14.5px', color: '#111827', lineHeight: 1.5 }}>
+                        <div style={{ fontSize: '14.5px', color: theme.textStrong, lineHeight: 1.5 }}>
                           “{q.quote}”
                         </div>
-                        <div style={{ fontSize: '12.5px', color: '#6b7280', marginTop: '6px' }}>
+                        <div style={{ fontSize: '12.5px', color: theme.textMuted, marginTop: '6px' }}>
                           — {q.philosopherName}
                           {q.work ? `, ${q.work}` : ''}
                           {q.year ? ` (${q.year})` : ''}

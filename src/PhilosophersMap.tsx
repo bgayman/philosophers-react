@@ -6,6 +6,7 @@ import Map from './Map';
 import LoadingBounce from './LoadingBounce';
 import IconButton from './IconButton';
 import colors from './color';
+import theme from './theme';
 import { useNavigate } from 'react-router-dom';
 import { AllPhilosophersBirthplacesQuery } from './gql/graphql';
 
@@ -102,20 +103,21 @@ const PhilosophersMap = () => {
             <div style={{
                 position: 'sticky',
                 top: 0,
-                backgroundColor: `${colors.white}aa`,
+                backgroundColor: theme.bgFrosted,
                 backdropFilter: 'blur(20px)',
                 WebkitBackdropFilter: 'blur(20px)',
                 zIndex: 10,
                 height: '62px',
                 width: '100%',
-                borderBottomColor: colors.tan,
+                borderBottomColor: theme.borderBar,
                 borderBottomWidth: '4px',
                 borderBottomStyle: 'solid',
                 display: 'flex',
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: '8px',
-                padding: '0 16px'
+                padding: '0 16px',
+                boxSizing: 'border-box',
             }}>
                 <IconButton onClick={handleBack} accessibilityLabel='Go back'>
                     <FontAwesomeIcon icon={faArrowLeft} size="lg" />
@@ -123,7 +125,7 @@ const PhilosophersMap = () => {
                 <div style={{
                     fontWeight: 700,
                     fontSize: '1.4em',
-                    color: colors.black,
+                    color: theme.textPrimary,
                 }}>
                     Map
                 </div>

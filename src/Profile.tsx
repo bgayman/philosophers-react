@@ -4,6 +4,7 @@ import { useParams, useNavigate, Routes, Route, NavLink } from 'react-router-dom
 import QuoteRow from './QuoteRow';
 import { PhilosopherByUsernameQuery, PhilosopherByUsernameQueryVariables, GetQuotesQuery } from './gql/graphql';
 import colors from './color';
+import theme from './theme';
 import { getColorForUUID } from './colorForUUID';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faMapPin, faArrowUpFromBracket, faFileLines, faBook, faHeadphones, faLightbulb, faHeart as faHeartSolid } from '@fortawesome/free-solid-svg-icons';
@@ -183,8 +184,8 @@ const Profile: React.FC = () => {
                 <div style={{
                     width: '100%',
                     height: '275px',
-                    backgroundColor: `${colors.black}10`,
-                    borderBottomColor: colors.tan,
+                    backgroundColor: theme.bgSubtle,
+                    borderBottomColor: theme.borderBar,
                     borderBottomWidth: '4px',
                     borderBottomStyle: 'solid',
                 }}>
@@ -214,7 +215,7 @@ const Profile: React.FC = () => {
                         <div style={{
                             fontWeight: 500,
                             fontSize: '1.2em',
-                            color: colors.black,
+                            color: theme.textPrimary,
                             opacity: 0.8,
                         }}>
                             <b>{User.current!.username}</b>
@@ -233,7 +234,7 @@ const Profile: React.FC = () => {
                     <div style={{
                         textAlign: 'center',
                         padding: '40px 20px',
-                        color: colors.black,
+                        color: theme.textPrimary,
                         opacity: 0.6,
                     }}>
                         No quotes yet
@@ -265,8 +266,8 @@ const Profile: React.FC = () => {
                 <div style={{
                     width: '100%',
                     height: '275px',
-                    backgroundColor: `${colors.black}10`,
-                    borderBottomColor: colors.tan,
+                    backgroundColor: theme.bgSubtle,
+                    borderBottomColor: theme.borderBar,
                     borderBottomWidth: '4px',
                     borderBottomStyle: 'solid',
                 }}>
@@ -280,7 +281,7 @@ const Profile: React.FC = () => {
                             height: '140px',
                             top: '-70px',
                             left: '12px',
-                            borderColor: colors.white,
+                            borderColor: theme.bg,
                             borderWidth: '4px',
                             borderStyle: 'solid',
                             cursor: 'pointer',
@@ -431,8 +432,8 @@ const Profile: React.FC = () => {
                         <div style={{
                             fontWeight: 500,
                             fontSize: '1.2em',
-                            color: colors.black,
-                            opacity: 0.8,
+                            color: theme.textPrimary,
+                            opacity: 0.85,
                         }}>
                             <b>{data.philosopherByUsername.username}</b> {data.philosopherByUsername.life}
                         </div>
@@ -455,7 +456,7 @@ const Profile: React.FC = () => {
 
                             </div></NavLink>}
                         {data.philosopherByUsername.works.length > 0 && <div style={{
-                            color: '#666',
+                            color: theme.textMuted,
                             fontSize: '1.0em',
                             fontWeight: 600,
                         }}>
@@ -536,13 +537,13 @@ const Profile: React.FC = () => {
             <div style={{
                 position: 'sticky',
                 top: 0,
-                backgroundColor: `${colors.white}aa`,
+                backgroundColor: theme.bgFrosted,
                 backdropFilter: 'blur(20px)',
                 WebkitBackdropFilter: 'blur(20px)',
                 zIndex: 10,
                 height: '62px',
                 width: '100%',
-                borderBottomColor: colors.tan,
+                borderBottomColor: theme.borderBar,
                 borderBottomWidth: '4px',
                 borderBottomStyle: 'solid',
                 display: 'flex',
@@ -561,14 +562,14 @@ const Profile: React.FC = () => {
                     <div style={{
                         fontWeight: 700,
                         fontSize: '1.4em',
-                        color: colors.black,
+                        color: theme.textPrimary,
                     }}>
                         {isCurrentUser ? User.current!.name : data?.philosopherByUsername.name ?? ''}
                     </div>
                     {!isCurrentUser && data && <div style={{
                         fontWeight: 500,
                         fontSize: '0.8em',
-                        color: colors.black,
+                        color: theme.textPrimary,
                         opacity: 0.9,
                     }}>
                         {`${data?.philosopherByUsername.quotes.length ?? 0} quotes`}

@@ -1,6 +1,7 @@
 // MenuItem.tsx
 import React, { useContext } from 'react';
 import { MenuContext } from './MenuButton';
+import theme from './theme';
 
 export interface MenuItemProps {
     onClick?: () => void;
@@ -39,7 +40,7 @@ export const MenuItem: React.FC<MenuItemProps> = ({
                     gap: '8px',
                     whiteSpace: 'nowrap',
                 }}
-                onMouseEnter={e => e.currentTarget.style.backgroundColor = '#eee'}
+                onMouseEnter={e => e.currentTarget.style.backgroundColor = theme.menuHover}
                 onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
             >
                 {children}
@@ -49,5 +50,5 @@ export const MenuItem: React.FC<MenuItemProps> = ({
 };
 
 export const MenuDivider: React.FC = () => (
-    <li style={{ borderTop: '1px solid #ddd', margin: '4px 0' }} />
+    <li style={{ borderTop: `1px solid ${theme.borderSubtle}`, margin: '4px 0' }} />
 );

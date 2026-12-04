@@ -1,5 +1,6 @@
 import React, { ReactNode } from 'react';
 import colors from './color';
+import theme from './theme';
 
 interface IconButtonProps {
     children: ReactNode;
@@ -19,7 +20,7 @@ const IconButton: React.FC<IconButtonProps> = ({
     size = 'md',
     hoverColor = colors.white,
     hoverBackgroundColor = colors.blue,
-    color = colors.black,
+    color = theme.textPrimary,
     backgroundColor = 'transparent',
     accessibilityLabel,
     disabled = false,

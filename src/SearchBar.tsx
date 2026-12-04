@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faLayerGroup, faSearch, faXmark } from '@fortawesome/free-solid-svg-icons';
 import colors from './color';
+import theme from './theme';
 import TintedImage from './TintedImage';
 import { getColorPairsForUUID } from './colorForUUID';
 
@@ -248,7 +249,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
           style={{
             position: 'absolute',
             left: '10px',
-            color: '#aaa',
+            color: theme.textFaint,
             padding: '10px',
             pointerEvents: 'none',
           }}
@@ -269,13 +270,14 @@ const SearchBar: React.FC<SearchBarProps> = ({
             padding: '10px 34px 10px 40px',
             fontSize: '1.15em',
             width: '100%',
-            border: `1px solid ${isFocused ? colors.blue : '#ccc'}`,
+            border: `1px solid ${isFocused ? colors.blue : theme.borderInput}`,
             borderRadius: '25px',
             margin: '0px 5px',
             transition: 'border-color 0.2s, box-shadow 0.2s',
             outline: 'none',
             boxShadow: isFocused ? `0 0 0 3px ${colors.blue}25` : 'none',
-            backgroundColor: '#FFFFFF',
+            backgroundColor: theme.bgInput,
+            color: theme.textStrong,
           }}
         />
         {inputValue.length > 0 && (
@@ -291,7 +293,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
               right: '14px',
               border: 'none',
               background: 'transparent',
-              color: '#9ca3af',
+              color: theme.textFaint,
               cursor: 'pointer',
               padding: '4px',
               display: 'flex',
@@ -311,10 +313,10 @@ const SearchBar: React.FC<SearchBarProps> = ({
             top: 'calc(100% + 6px)',
             left: '5px',
             right: '5px',
-            backgroundColor: '#FFFFFF',
-            border: '1px solid rgba(90, 106, 128, 0.18)',
+            backgroundColor: theme.bgCard,
+            border: `1px solid ${theme.borderCard}`,
             borderRadius: '14px',
-            boxShadow: '0 12px 30px rgba(74, 81, 103, 0.14)',
+            boxShadow: theme.shadowPopover,
             zIndex: 350,
             overflow: 'hidden',
             padding: '4px 0',
@@ -325,7 +327,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
             const rowStyle: React.CSSProperties = {
               width: '100%',
               border: 'none',
-              backgroundColor: active ? 'rgba(164, 178, 238, 0.22)' : 'transparent',
+              backgroundColor: active ? theme.bgActive : 'transparent',
               padding: '8px 12px',
               display: 'flex',
               alignItems: 'center',
@@ -365,7 +367,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
                       style={{
                         fontSize: '13.5px',
                         fontWeight: 600,
-                        color: '#111827',
+                        color: theme.textStrong,
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
@@ -373,7 +375,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
                     >
                       {item.title}
                     </div>
-                    <div style={{ fontSize: '11.5px', color: '#6b7280' }}>{item.subtitle}</div>
+                    <div style={{ fontSize: '11.5px', color: theme.textMuted }}>{item.subtitle}</div>
                   </div>
                 </button>
               );
@@ -399,8 +401,8 @@ const SearchBar: React.FC<SearchBarProps> = ({
                       width: '32px',
                       height: '32px',
                       borderRadius: '8px',
-                      backgroundColor: item.image ? colorPair[0] : 'rgba(164, 178, 238, 0.22)',
-                      color: colors.darkBlue,
+                      backgroundColor: item.image ? colorPair[0] : theme.bgActive,
+                      color: theme.accentStrong,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -424,7 +426,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
                       style={{
                         fontSize: '13.5px',
                         fontWeight: 600,
-                        color: '#111827',
+                        color: theme.textStrong,
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
@@ -435,7 +437,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
                     <div
                       style={{
                         fontSize: '11.5px',
-                        color: '#6b7280',
+                        color: theme.textMuted,
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
@@ -461,10 +463,10 @@ const SearchBar: React.FC<SearchBarProps> = ({
                 }}
                 style={{
                   ...rowStyle,
-                  borderTop: suggestions.length > 1 ? '1px solid rgba(90, 106, 128, 0.12)' : 'none',
+                  borderTop: suggestions.length > 1 ? `1px solid ${theme.divider}` : 'none',
                   paddingTop: '9px',
                   paddingBottom: '9px',
-                  color: colors.darkBlue,
+                  color: theme.accentStrong,
                   fontSize: '13px',
                   fontWeight: 600,
                 }}

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import colors from './color';
+import theme from './theme';
 import OwlImage from './OwlImage';
 
 interface PostInputProps {
@@ -35,7 +36,7 @@ const PostInput: React.FC<PostInputProps> = ({ onPost }) => {
       width: '100%',
       maxWidth: '500px',
       margin: 'auto',
-      backgroundColor: colors.white,
+      backgroundColor: 'transparent',
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'end',
@@ -64,7 +65,8 @@ const PostInput: React.FC<PostInputProps> = ({ onPost }) => {
             fontFamily: 'inherit',
             lineHeight: '1.5',
             overflow: 'hidden',
-            backgroundColor: colors.white,
+            backgroundColor: 'transparent',
+            color: theme.textStrong,
           }}
           onInput={(e) => {
             const target = e.target as HTMLTextAreaElement;

@@ -6,7 +6,7 @@ import SearchBar from './SearchBar';
 import { useNavigate, useLocation } from 'react-router-dom';
 import TrendingTopics from './TrendingTopics';
 import YouMightLike from './YouMightLike';
-import colors from './color';
+import theme from './theme';
 
 // Inspector Component to wrap Search and TrendingTopics
 const Inspector: React.FC = () => {
@@ -27,7 +27,7 @@ const Inspector: React.FC = () => {
             width: '275px',
             height: '100vh',
             boxSizing: 'border-box',
-            backgroundColor: '#f8f9fa',
+            backgroundColor: theme.bgSidebar,
             borderRadius: '10px',
             display: 'flex',
             flexDirection: 'column',
@@ -54,7 +54,7 @@ const Inspector: React.FC = () => {
                             top: 0,
                             zIndex: 20,
                             padding: '20px 0px 2px 0px',
-                            backgroundColor: `${colors.white}aa`,
+                            backgroundColor: theme.bgFrostedSidebar,
                             backdropFilter: 'blur(20px)',
                             WebkitBackdropFilter: 'blur(20px)',
                         }}
@@ -75,7 +75,7 @@ const Inspector: React.FC = () => {
                         zIndex: 10,
                         flexShrink: 0,
                         padding: '10px 16px 14px 16px',
-                        backgroundColor: `${colors.white}aa`,
+                        backgroundColor: theme.bgFrostedSidebar,
                         backdropFilter: 'blur(20px)',
                         WebkitBackdropFilter: 'blur(20px)',
                         display: 'flex',
@@ -97,10 +97,10 @@ const Inspector: React.FC = () => {
                             gap: '8px',
                             padding: '7px 14px',
                             borderRadius: '10px',
-                            backgroundColor: '#FFFFFF',
-                            border: '1px solid rgba(90, 106, 128, 0.24)',
-                            boxShadow: '0 1px 2px rgba(90, 106, 128, 0.08)',
-                            color: '#5A6A80',
+                            backgroundColor: theme.bgCard,
+                            border: `1px solid ${theme.borderCard}`,
+                            boxShadow: theme.shadowCard,
+                            color: theme.textPrimary,
                             textDecoration: 'none',
                             lineHeight: 1.1,
                             fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif',
@@ -136,7 +136,7 @@ const Inspector: React.FC = () => {
                             gap: '5px',
                             fontSize: '11.5px',
                             fontWeight: 500,
-                            color: '#6b7280',
+                            color: theme.textMuted,
                             textDecoration: 'none',
                             opacity: 0.85,
                         }}

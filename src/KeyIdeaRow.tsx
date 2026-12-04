@@ -2,6 +2,7 @@ import React from 'react';
 import { gql, useQuery } from '@apollo/client';
 import { NavLink } from 'react-router-dom';
 import colors from './color';
+import theme from './theme';
 import FormattedText from './FormattedText';
 
 export const KEY_IDEAS_CONNECTIONS_QUERY = gql`
@@ -129,7 +130,7 @@ const KeyIdeaRow: React.FC<KeyIdeaRowProps> = ({
         alignItems: 'center',
         gap: '12px',
         textDecoration: 'none',
-        color: colors.black,
+        color: theme.textPrimary,
         padding: '10px 8px',
         borderRadius: '8px',
         fontSize: '1em',
@@ -137,7 +138,7 @@ const KeyIdeaRow: React.FC<KeyIdeaRowProps> = ({
       }}
       onMouseEnter={e => {
         if (!isCurrent) {
-          e.currentTarget.style.backgroundColor = `${colors.black}10`;
+          e.currentTarget.style.backgroundColor = theme.bgHover;
         }
       }}
       onMouseLeave={e => {

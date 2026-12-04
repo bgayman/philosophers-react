@@ -6,7 +6,7 @@ import { QuoteQuery, QuoteQueryVariables } from './gql/graphql';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faArrowUpFromBracket } from '@fortawesome/free-solid-svg-icons';
 import IconButton from './IconButton';
-import colors from './color';
+import theme from './theme';
 import Spacer from './Spacer';
 import LoadingBounce from './LoadingBounce';
 
@@ -132,13 +132,13 @@ const Quote: React.FC = () => {
             <div style={{
                 position: 'sticky',
                 top: 0,
-                backgroundColor: `${colors.white}aa`,
+                backgroundColor: theme.bgFrosted,
                 backdropFilter: 'blur(20px)',
                 WebkitBackdropFilter: 'blur(20px)',
                 zIndex: 10,
                 height: '62px',
                 width: '100%',
-                borderBottomColor: colors.tan,
+                borderBottomColor: theme.borderBar,
                 borderBottomWidth: '4px',
                 borderBottomStyle: 'solid',
                 display: 'flex',
@@ -152,7 +152,7 @@ const Quote: React.FC = () => {
                 <div style={{
                     fontWeight: 700,
                     fontSize: '1.4em',
-                    color: colors.black,
+                    color: theme.textPrimary,
                 }}>
                     {loading ? 'Loading...' : 'Related Quotes'}
                 </div>

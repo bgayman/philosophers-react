@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import colors from './color';
+import theme from './theme';
 
 interface SegmentedControlProps {
     segments: string[];
@@ -24,7 +25,7 @@ const SegmentedControl: React.FC<SegmentedControlProps> = ({
         <div style={{
             display: 'flex',
             justifyContent: 'space-around',
-            borderBottom: `1px solid ${colors.lightTan}`,
+            borderBottom: `1px solid ${theme.borderBar}`,
             marginTop: '20px',
             position: 'relative'
         }}>
@@ -40,10 +41,10 @@ const SegmentedControl: React.FC<SegmentedControlProps> = ({
                         position: 'relative',
                         fontWeight: selectedSegment === segment ? '600' : '400',
                         color: selectedSegment === segment 
-                            ? colors.black 
+                            ? theme.textPrimary 
                             : hoveredSegment === segment 
-                                ? colors.darkBlue 
-                                : '#aaa',
+                                ? theme.accentStrong 
+                                : theme.textFaint,
                         transition: 'all 0.3s ease',
                         borderBottom: selectedSegment === segment 
                             ? `2px solid ${colors.blue}` 

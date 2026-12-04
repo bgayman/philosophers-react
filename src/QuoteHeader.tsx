@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import QuoteImage from './QuoteImage';
-import colors from './color';
+import theme from './theme';
 import { User } from './User'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEllipsisH, faCopy, faTrashCan, faHeartCrack } from '@fortawesome/free-solid-svg-icons';
@@ -103,7 +103,7 @@ const QuoteHeader: React.FC<QuoteHeaderProps> = ({
     }}>
       <NavLink to={profilePath} style={{
         textDecoration: 'none',
-        color: 'black',
+        color: theme.textPrimary,
       }}>
         <div style={{ 
           display: 'flex', 

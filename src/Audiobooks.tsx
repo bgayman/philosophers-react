@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faArrowUpFromBracket } from '@fortawesome/free-solid-svg-icons';
 import { useParams, useNavigate, NavLink } from 'react-router-dom';
 import colors from './color';
+import theme from './theme';
 import IconButton from './IconButton';
 import QuoteImage from './QuoteImage';
 import BooksCollection from './BooksCollection';
@@ -88,19 +89,19 @@ const Audiobooks = () => {
     return (
         <div style={{
             minHeight: '100vh',
-            backgroundColor: colors.white,
+            backgroundColor: theme.bg,
         }}>
             {/* Navigation Bar */}
             <div style={{
                 position: 'sticky',
                 top: 0,
-                backgroundColor: `${colors.white}aa`,
+                backgroundColor: theme.bgFrosted,
                 backdropFilter: 'blur(20px)',
                 WebkitBackdropFilter: 'blur(20px)',
                 zIndex: 200,
                 height: '62px',
                 width: '100%',
-                borderBottomColor: colors.tan,
+                borderBottomColor: theme.borderBar,
                 borderBottomWidth: '4px',
                 borderBottomStyle: 'solid',
                 display: 'flex',
@@ -119,14 +120,14 @@ const Audiobooks = () => {
                     <div style={{
                         fontWeight: 700,
                         fontSize: '1.4em',
-                        color: colors.black,
+                        color: theme.textPrimary,
                     }}>
                         {philosopher.name}
                     </div>
                     <div style={{
                         fontWeight: 500,
                         fontSize: '0.8em',
-                        color: colors.black,
+                        color: theme.textPrimary,
                         opacity: 0.9,
                     }}>
                         {philosopher.libriVoxBooks.length === 1
@@ -143,8 +144,8 @@ const Audiobooks = () => {
             {/* Header */}
             <div style={{
                 padding: '16px',
-                backgroundColor: `${colors.black}10`,
-                borderBottomColor: colors.tan,
+                backgroundColor: theme.bgSubtle,
+                borderBottomColor: theme.borderBar,
                 borderBottomWidth: '4px',
                 borderBottomStyle: 'solid',
                 display: 'grid',
@@ -162,7 +163,7 @@ const Audiobooks = () => {
                         <h2 style={{
                             fontSize: '20px',
                             fontWeight: 'bold',
-                            color: '#111827',
+                            color: theme.textStrong,
                             margin: 0,
                         }}>{philosopher.name}</h2>
                         <a
@@ -223,7 +224,7 @@ const Audiobooks = () => {
                             <h2 style={{
                                 fontSize: '18px',
                                 fontWeight: 700,
-                                color: colors.black,
+                                color: theme.textPrimary,
                                 margin: '0 0 10px 8px',
                                 letterSpacing: '-0.01em',
                             }}>
@@ -258,7 +259,7 @@ const Audiobooks = () => {
                                                 width: '72px',
                                                 height: '72px',
                                                 flexShrink: 0,
-                                                backgroundColor: colors.tan,
+                                                backgroundColor: theme.borderBar,
                                                 borderRadius: '6px',
                                                 display: 'flex',
                                                 alignItems: 'center',
@@ -285,7 +286,7 @@ const Audiobooks = () => {
                                                 <h3 style={{
                                                     fontSize: '16px',
                                                     fontWeight: 600,
-                                                    color: colors.black,
+                                                    color: theme.textPrimary,
                                                     textDecoration: 'none',
                                                     margin: 0,
                                                     lineHeight: 1.3,
@@ -293,7 +294,7 @@ const Audiobooks = () => {
                                                 {subtitle && (
                                                     <p style={{
                                                         fontSize: '13.5px',
-                                                        color: '#6b7280',
+                                                        color: theme.textMuted,
                                                         textDecoration: 'none',
                                                         margin: '4px 0 0 0',
                                                     }}>{subtitle}</p>

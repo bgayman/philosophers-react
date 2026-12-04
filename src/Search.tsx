@@ -5,7 +5,7 @@ import SegmentedControl from './SegmentedControl';
 import QuoteList from './QuoteList';
 import PhilosopherList from './PhilosopherList';
 import { useParams } from 'react-router-dom';
-import colors from './color';
+import theme from './theme';
 import CategoryList from './CategoryList';
 import SuggestedSearch from './SuggestedSearch';
 import SuggestedCategories from './SuggestedCategories';
@@ -45,7 +45,7 @@ const Search: React.FC = () => {
             <div style={{
                 position: 'sticky',
                 top: 0,
-                backgroundColor: `${colors.white}44`,
+                backgroundColor: theme.bgFrosted,
                 backdropFilter: 'blur(20px)',
                 WebkitBackdropFilter: 'blur(20px)',
                 zIndex: 10,

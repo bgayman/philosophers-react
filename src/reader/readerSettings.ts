@@ -170,6 +170,10 @@ const STORAGE_KEY = 'philosophers_reader_settings_v2';
 
 export function defaultReaderSettings(): ReaderSettings {
   const isWide = typeof window !== 'undefined' ? window.innerWidth >= 768 : true;
+  const prefersDark =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches;
   return {
     font: 'newYork',
     sizeIndex: 2,
@@ -179,7 +183,7 @@ export function defaultReaderSettings(): ReaderSettings {
     hyphenation: true,
     layout: 'pages',
     showsPageNumbers: false,
-    theme: 'light',
+    theme: prefersDark ? 'dark' : 'light',
   };
 }
 

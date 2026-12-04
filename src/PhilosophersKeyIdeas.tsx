@@ -3,7 +3,7 @@ import { gql, useQuery } from '@apollo/client';
 import { useParams, NavLink, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faArrowUpFromBracket } from '@fortawesome/free-solid-svg-icons';
-import colors from './color';
+import theme from './theme';
 import IconButton from './IconButton';
 import QuoteImage from './QuoteImage';
 import LoadingBounce from './LoadingBounce';
@@ -102,19 +102,19 @@ const PhilosophersKeyIdeas: React.FC = () => {
   return (
     <div style={{
       minHeight: '100vh',
-      backgroundColor: colors.white
+      backgroundColor: theme.bg
     }}>
       {/* Navigation Bar */}
       <div style={{
         position: 'sticky',
         top: 0,
-        backgroundColor: `${colors.white}aa`,
+        backgroundColor: theme.bgFrosted,
         backdropFilter: 'blur(20px)',
         WebkitBackdropFilter: 'blur(20px)',
         zIndex: 100,
         height: '62px',
         width: '100%',
-        borderBottomColor: colors.tan,
+        borderBottomColor: theme.borderBar,
         borderBottomWidth: '4px',
         borderBottomStyle: 'solid',
         display: 'flex',
@@ -133,14 +133,14 @@ const PhilosophersKeyIdeas: React.FC = () => {
           <div style={{
             fontWeight: 700,
             fontSize: '1.4em',
-            color: colors.black,
+            color: theme.textPrimary,
           }}>
             {philosopher.name}
           </div>
           <div style={{
             fontWeight: 500,
             fontSize: '0.8em',
-            color: colors.black,
+            color: theme.textPrimary,
             opacity: 0.9,
           }}>
             {philosopher.keyIdeas.length} key ideas
@@ -160,7 +160,7 @@ const PhilosophersKeyIdeas: React.FC = () => {
           to={`/profile/${username}`}
           style={{
             textDecoration: 'none',
-            color: colors.black,
+            color: theme.textPrimary,
             display: 'block',
             padding: `0 ${KEY_IDEA_TEXT_INSET}px`
           }}
@@ -186,7 +186,7 @@ const PhilosophersKeyIdeas: React.FC = () => {
               </div>
               <div style={{
                 fontSize: '1.0em',
-                color: colors.black,
+                color: theme.textPrimary,
                 opacity: 0.7
               }}>
                 {philosopher.life}

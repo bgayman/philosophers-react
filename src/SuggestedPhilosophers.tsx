@@ -1,6 +1,6 @@
 import React from 'react';
 import { gql, useQuery } from '@apollo/client';
-import colors from './color';
+import theme from './theme';
 import QuoteHeader from './QuoteHeader';
 import { RandomPhilosopherQuery } from './gql/graphql';
 import LoadingBounce from './LoadingBounce';
@@ -45,8 +45,8 @@ const SuggestedPhilosophers: React.FC = () => {
       <div style={{
         fontWeight: 700,
         fontSize: '1.2em',
-        color: colors.black,
-        opacity: 0.8,
+        color: theme.textPrimary,
+        opacity: 0.85,
         marginBottom: '12px'
       }}>
         Suggested Philosophers
@@ -66,8 +66,8 @@ const SuggestedPhilosophers: React.FC = () => {
       <div style={{
         fontWeight: 700,
         fontSize: '1.2em',
-        color: colors.black,
-        opacity: 0.8,
+        color: theme.textPrimary,
+        opacity: 0.85,
       }}>
         Suggested Philosophers
       </div>
@@ -83,7 +83,7 @@ const SuggestedPhilosophers: React.FC = () => {
           top: 0,
           bottom: '12px', // Match bottom padding of scroll container
           width: '40px',
-          background: `linear-gradient(to right, ${colors.white}, transparent)`,
+          background: `linear-gradient(to right, ${theme.bg}, transparent)`,
           zIndex: 1,
           pointerEvents: 'none',
           opacity: showLeftGradient ? 1 : 0,
@@ -97,7 +97,7 @@ const SuggestedPhilosophers: React.FC = () => {
           top: 0,
           bottom: '12px', // Match bottom padding of scroll container
           width: '40px',
-          background: `linear-gradient(to left, ${colors.white}, transparent)`,
+          background: `linear-gradient(to left, ${theme.bg}, transparent)`,
           zIndex: 1,
           pointerEvents: 'none',
           opacity: showRightGradient ? 1 : 0,
@@ -138,8 +138,7 @@ const SuggestedPhilosophers: React.FC = () => {
               {/* Add divider after each philosopher except the last one */}
               {index < data.randomPhilosophers.length - 1 && (
                 <div style={{
-                  backgroundColor: colors.black,
-                  opacity: 0.1,
+                  backgroundColor: theme.divider,
                   flexShrink: 0,
                   width: '0.5px',
                   height: '35px',

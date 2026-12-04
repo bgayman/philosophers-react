@@ -2,6 +2,7 @@ import React from 'react';
 import { gql, useQuery } from '@apollo/client';
 import { useParams, useNavigate } from 'react-router-dom';
 import colors from './color';
+import theme from './theme';
 import IconButton from './IconButton';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faArrowUpFromBracket, faFileLines } from '@fortawesome/free-solid-svg-icons';
@@ -85,13 +86,13 @@ const Category: React.FC = () => {
             <div style={{
                 position: 'sticky',
                 top: 0,
-                backgroundColor: `${colors.white}aa`,
+                backgroundColor: theme.bgFrosted,
                 backdropFilter: 'blur(20px)',
                 WebkitBackdropFilter: 'blur(20px)',
                 zIndex: 10,
                 height: '62px',
                 width: '100%',
-                borderBottomColor: colors.tan,
+                borderBottomColor: theme.borderBar,
                 borderBottomWidth: '4px',
                 borderBottomStyle: 'solid',
                 display: 'flex',
@@ -105,7 +106,7 @@ const Category: React.FC = () => {
                 <div style={{
                     fontWeight: 700,
                     fontSize: '1.4em',
-                    color: colors.black,
+                    color: theme.textPrimary,
                 }}>
                     {loading ? 'Loading...' : data?.category?.name}
                 </div>
@@ -146,10 +147,10 @@ const Category: React.FC = () => {
                     }}>
                         <div style={{
                             padding: '20px',
-                            borderBottomColor: colors.tan,
+                            borderBottomColor: theme.borderBar,
                             borderBottomWidth: '4px',
                             borderBottomStyle: 'solid',
-                            backgroundColor: `${colors.black}10`,
+                            backgroundColor: theme.bgSubtle,
                             minHeight: '130px',
                             display: 'flex',
                             flexDirection: 'column',
@@ -207,8 +208,8 @@ const Category: React.FC = () => {
 
                             <div style={{
                                 fontSize: '1.1em',
-                                color: colors.black,
-                                opacity: 0.8,
+                                color: theme.textPrimary,
+                                opacity: 0.85,
                                 padding: '0px 0px 15px',
                             }}>
                                 {data.category.description}
@@ -253,14 +254,14 @@ const Category: React.FC = () => {
                                         <div style={{
                                             fontWeight: 800,
                                             fontSize: '1.2em',
-                                            color: colors.black,
+                                            color: theme.textPrimary,
                                         }}>
                                             {philosopher.name}
                                         </div>
                                         <div style={{
                                             fontSize: '0.9em',
                                             opacity: 0.7,
-                                            color: colors.black,
+                                            color: theme.textPrimary,
                                         }}>
                                             {philosopher.username}
                                         </div>

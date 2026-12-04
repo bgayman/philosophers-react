@@ -3,6 +3,7 @@ import React, { useRef, useState, useEffect, createContext, useContext } from 'r
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import colors from './color';
+import theme from './theme';
 import { MenuItemProps } from './MenuItem';
 
 interface MenuContextType {
@@ -96,7 +97,7 @@ export const MenuButton: React.FC<MenuButtonProps> = ({
                 }}
                 aria-label={label}
                 onClick={handleMenuClick}
-                onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(0,0,0,0.05)'}
+                onMouseEnter={e => e.currentTarget.style.backgroundColor = theme.bgHover}
                 onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
             >
                 <FontAwesomeIcon icon={icon} />
@@ -108,10 +109,10 @@ export const MenuButton: React.FC<MenuButtonProps> = ({
                     position: 'fixed',
                     margin: '0',
                     padding: '4px 0',
-                    border: '1px solid #ccc',
+                    border: `1px solid ${theme.borderCard}`,
                     borderRadius: '8px',
-                    backgroundColor: colors.white,
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+                    backgroundColor: theme.bgCard,
+                    boxShadow: theme.shadowMenu,
                     zIndex: 200,
                 }}
             >
@@ -120,7 +121,7 @@ export const MenuButton: React.FC<MenuButtonProps> = ({
                         margin: 0,
                         padding: 0,
                         listStyle: 'none',
-                        color: colors.black,
+                        color: theme.textPrimary,
                     }}>
                         {children}
                     </menu>

@@ -1,14 +1,13 @@
 import React from 'react';
-import colors from './color';
+import theme from './theme';
 
 const Divider: React.FC = () => {
   return (
     <div
       style={{
         height: '1px',
-        backgroundColor: colors.black,
+        backgroundColor: theme.divider,
         width: '100%',
-        opacity: '0.2',
       }}
     />
   );

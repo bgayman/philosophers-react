@@ -3,7 +3,7 @@ import { gql, useLazyQuery } from '@apollo/client';
 import { NavLink } from 'react-router-dom';
 import { SearchKeyIdeasQuery, SearchKeyIdeasQueryVariables } from './gql/graphql';
 import QuoteImage from './QuoteImage';
-import colors from './color';
+import theme from './theme';
 import LoadingBounce from './LoadingBounce';
 import Divider from './Divider';
 import KeyIdeaRow, {
@@ -119,7 +119,7 @@ const KeyIdeaList: React.FC<KeyIdeaListProps> = ({ searchTerm }) => {
                         to={`/profile/${philosopher.username}`}
                         style={{
                             textDecoration: 'none',
-                            color: colors.black,
+                            color: theme.textPrimary,
                             padding: `0 ${KEY_IDEA_TEXT_INSET}px`
                         }}
                     >

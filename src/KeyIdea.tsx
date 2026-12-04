@@ -2,6 +2,7 @@ import React from 'react';
 import { useQuery, gql } from '@apollo/client';
 import { useParams, NavLink, useNavigate } from 'react-router-dom';
 import colors from './color';
+import theme from './theme';
 import QuoteImage from './QuoteImage';
 import LoadingBounce from './LoadingBounce';
 import Divider from './Divider';
@@ -296,11 +297,12 @@ const KeyIdea = () => {
                         <div style={{
                             fontSize: '18px',
                             fontWeight: 800,
-                            opacity: 0.7,
+                            opacity: 0.75,
+                            color: theme.textPrimary,
                         }}>{philosopher.name}</div>
                         <div style={{
                             fontSize: '14px',
-                            color: colors.black,
+                            color: theme.textPrimary,
                             opacity: 0.7
                         }}>{philosopher.life}</div>
                     </div>
@@ -361,13 +363,13 @@ const KeyIdea = () => {
             <div style={{
                 position: 'sticky',
                 top: 0,
-                backgroundColor: `${colors.white}aa`,
+                backgroundColor: theme.bgFrosted,
                 backdropFilter: 'blur(20px)',
                 WebkitBackdropFilter: 'blur(20px)',
                 zIndex: 100,
                 height: '60px',
                 width: '100%',
-                borderBottomColor: colors.tan,
+                borderBottomColor: theme.borderBar,
                 borderBottomWidth: '4px',
                 borderBottomStyle: 'solid',
                 display: 'flex',
@@ -382,7 +384,7 @@ const KeyIdea = () => {
                 <div style={{
                     fontWeight: 700,
                     fontSize: '1.4em',
-                    color: colors.black,
+                    color: theme.textPrimary,
                 }}>
                     {loading ? 'Loading...' : 'Key Idea'}
                 </div>

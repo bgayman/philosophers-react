@@ -12,6 +12,7 @@ import {
   faUser as faUserRegular 
 } from '@fortawesome/free-regular-svg-icons';
 import colors from './color';
+import theme from './theme';
 
 const MobileTabBar = () => {
   const location = useLocation();
@@ -22,8 +23,10 @@ const MobileTabBar = () => {
       bottom: 0,
       left: 0,
       right: 0,
-      backgroundColor: colors.white,
-      borderTop: '1px solid #eee',
+      backgroundColor: theme.bgFrosted,
+      backdropFilter: 'blur(20px)',
+      WebkitBackdropFilter: 'blur(20px)',
+      borderTop: `1px solid ${theme.borderSubtle}`,
       padding: '8px 0',
       zIndex: 1000,
       height: '45px',
@@ -37,7 +40,7 @@ const MobileTabBar = () => {
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          color: isActive ? colors.blue : colors.black,
+          color: isActive ? colors.blue : theme.textPrimary,
           textDecoration: 'none',
           fontSize: '1.2em',
         })}>
@@ -52,7 +55,7 @@ const MobileTabBar = () => {
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          color: isActive ? colors.blue : colors.black,
+          color: isActive ? colors.blue : theme.textPrimary,
           textDecoration: 'none',
           fontSize: '1.2em',
         })}>
@@ -67,7 +70,7 @@ const MobileTabBar = () => {
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          color: isActive ? colors.blue : colors.black,
+          color: isActive ? colors.blue : theme.textPrimary,
           textDecoration: 'none',
           fontSize: '1.2em',
         })}>
@@ -84,7 +87,7 @@ const MobileTabBar = () => {
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          color: isActive ? colors.blue : colors.black,
+          color: isActive ? colors.blue : theme.textPrimary,
           textDecoration: 'none',
           fontSize: '1.2em',
         })}>

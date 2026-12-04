@@ -1,6 +1,7 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBook } from "@fortawesome/free-solid-svg-icons";
 import colors from "./color";
+import theme from "./theme";
 
 export interface Book {
     id: string;
@@ -24,7 +25,7 @@ const BooksCollection: React.FC<BooksCollectionProps> = ({ books }) => {
             width: '200px',
             height: '200px',
             margin: '0 auto',
-            backgroundColor: colors.white,
+            backgroundColor: theme.bgCard,
             borderRadius: '40px',
             overflow: 'hidden',
         }}>
@@ -46,7 +47,7 @@ const BooksCollection: React.FC<BooksCollectionProps> = ({ books }) => {
                             aspectRatio: '1',
                             borderRadius: '8px',
                             overflow: 'hidden',
-                            backgroundColor: '#f3f4f6',
+                            backgroundColor: theme.bgPill,
                         }}
                     >
                         {book.image ? (
@@ -66,7 +67,7 @@ const BooksCollection: React.FC<BooksCollectionProps> = ({ books }) => {
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                backgroundColor: colors.tan,
+                                backgroundColor: theme.borderBar,
                                 fontSize: '24px',
                                 color: colors.blue,
                             }}>

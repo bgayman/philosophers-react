@@ -11,6 +11,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { useParams, useNavigate } from 'react-router-dom';
 import colors from './color';
+import theme from './theme';
 import IconButton from './IconButton';
 import QuoteImage from './QuoteImage';
 import Spacer from './Spacer';
@@ -232,7 +233,7 @@ const Audiobook = () => {
     return (
         <div style={{
             minHeight: '100vh',
-            backgroundColor: colors.white,
+            backgroundColor: theme.bg,
             paddingBottom: '160px' // Space for playback controls
         }}>
             {/* Hidden audio element with place-saving listeners */}
@@ -297,8 +298,8 @@ const Audiobook = () => {
                 zIndex: 10,
                 height: '62px',
                 width: '100%',
-                borderBottom: `4px solid ${colors.tan}`,
-                backgroundColor: `${colors.white}aa`,
+                borderBottom: `4px solid ${theme.borderBar}`,
+                backgroundColor: theme.bgFrosted,
                 backdropFilter: 'blur(20px)',
                 WebkitBackdropFilter: 'blur(20px)'
             }}>
@@ -319,7 +320,7 @@ const Audiobook = () => {
                         <div style={{
                             fontSize: '1.4em',
                             fontWeight: 700,
-                            color: colors.black,
+                            color: theme.textPrimary,
                             whiteSpace: 'nowrap',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis'
@@ -329,7 +330,7 @@ const Audiobook = () => {
                         {data && <div style={{
                             fontWeight: 500,
                             fontSize: '0.8em',
-                            color: colors.black,
+                            color: theme.textPrimary,
                             opacity: 0.9,
                         }}>
                             {audiobook.sections?.length === 1 ? `${audiobook.sections?.length ?? 0} section` : `${audiobook.sections?.length ?? 0} sections`}
@@ -344,8 +345,8 @@ const Audiobook = () => {
             {/* Header Section */}
             <div style={{
                 padding: '16px',
-                backgroundColor: `${colors.black}10`,
-                borderBottom: `4px solid ${colors.tan}`,
+                backgroundColor: theme.bgSubtle,
+                borderBottom: `4px solid ${theme.borderBar}`,
                 position: 'relative'
             }}>
                 <div style={{
@@ -361,7 +362,7 @@ const Audiobook = () => {
                             position: 'relative',
                             borderRadius: '12px',
                             overflow: 'hidden',
-                            backgroundColor: colors.tan,
+                            backgroundColor: theme.borderBar,
                             cursor: 'pointer',
                         }}
                     >
@@ -410,7 +411,7 @@ const Audiobook = () => {
                         <div style={{
                             fontSize: '1.5em',
                             fontWeight: 700,
-                            color: colors.black
+                            color: theme.textPrimary
                         }}>
                             {philosopher.name}
                         </div>
@@ -431,7 +432,7 @@ const Audiobook = () => {
                         {audiobook.authors && audiobook.authors.length > 0 && (
                             <div style={{
                                 fontSize: '0.9em',
-                                color: colors.black,
+                                color: theme.textPrimary,
                                 opacity: 0.7
                             }}>
                                 {audiobook.authors.map(author =>
@@ -440,7 +441,7 @@ const Audiobook = () => {
                             </div>
                         )}
                         {audiobook.urlZipFile && (
-                            <IconButton onClick={handleDownload} color={`${colors.black}88`}>
+                            <IconButton onClick={handleDownload} color={theme.textMuted}>
                                 <FontAwesomeIcon icon={faDownload} />
                             </IconButton>
                         )}
@@ -464,22 +465,22 @@ const Audiobook = () => {
                             gap: '12px',
                             padding: '12px 14px',
                             borderRadius: '10px',
-                            border: '1px solid rgba(90, 106, 128, 0.2)',
-                            backgroundColor: '#FFFFFF',
+                            border: `1px solid ${theme.borderCard}`,
+                            backgroundColor: theme.bgCard,
                             cursor: 'pointer',
                             textAlign: 'left',
                         }}
                     >
                         <div>
-                            <div style={{ fontSize: '13.5px', fontWeight: 700, color: colors.darkBlue }}>
+                            <div style={{ fontSize: '13.5px', fontWeight: 700, color: theme.accentStrong }}>
                                 Resume Listening
                             </div>
-                            <div style={{ fontSize: '12.5px', color: '#6b7280', marginTop: '2px' }}>
+                            <div style={{ fontSize: '12.5px', color: theme.textMuted, marginTop: '2px' }}>
                                 {savedProgress.sectionTitle || `Part ${savedProgress.sectionIndex + 1}`} ·{' '}
                                 {formatPlaybackTime(Math.floor(savedProgress.secondsIn))}
                             </div>
                         </div>
-                        <FontAwesomeIcon icon={faPlay} style={{ color: colors.darkBlue }} />
+                        <FontAwesomeIcon icon={faPlay} style={{ color: theme.accentStrong }} />
                     </button>
                 </div>
             )}
@@ -499,7 +500,7 @@ const Audiobook = () => {
                                 alignItems: 'center',
                                 gap: '16px',
                                 padding: '16px',
-                                backgroundColor: colors.white,
+                                backgroundColor: theme.bg,
                                 borderRadius: '8px'
                             }}
                         >
@@ -516,14 +517,14 @@ const Audiobook = () => {
                                     margin: 0,
                                     fontSize: '1.1em',
                                     fontWeight: 600,
-                                    color: colors.black
+                                    color: theme.textPrimary
                                 }}>
                                     {section.title}
                                 </h3>
                                 {section.readers && section.readers.length > 0 && (
                                     <div style={{
                                         fontSize: '0.9em',
-                                        color: colors.black,
+                                        color: theme.textPrimary,
                                         opacity: 0.7
                                     }}>
                                         {section.readers.map(reader => reader.displayName).join(', ')}
@@ -531,7 +532,7 @@ const Audiobook = () => {
                                 )}
                                 <div style={{
                                     fontSize: '0.9em',
-                                    color: colors.black,
+                                    color: theme.textPrimary,
                                     opacity: 0.5
                                 }}>
                                     {formatPlaybackTime(parseInt(section.playtime ?? ''))}

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlay, faPause, faForward, faBackward, faGauge } from '@fortawesome/free-solid-svg-icons';
 import colors from './color';
+import theme from './theme';
 import Spacer from './Spacer';
 
 interface AudioPlaybackControlsProps {
@@ -110,14 +111,16 @@ const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
       transform: 'translateX(-50%)',
       width: '100%',
       maxWidth: '600px',
-      backgroundColor: `${colors.white}55`,
+      backgroundColor: theme.bgFrostedPlayer,
       backdropFilter: 'blur(20px)',
-      borderTop: `4px solid ${colors.tan}`,
+      WebkitBackdropFilter: 'blur(20px)',
+      borderTop: `4px solid ${theme.borderBar}`,
       padding: '16px',
       display: 'flex',
       flexDirection: 'column',
       gap: '8px',
-      zIndex: 100
+      zIndex: 100,
+      boxSizing: 'border-box',
     }}>
       {/* Progress bar */}
       <div 
@@ -126,7 +129,7 @@ const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
         style={{
           width: '100%',
           height: '4px',
-          backgroundColor: `${colors.black}20`,
+          backgroundColor: theme.divider,
           borderRadius: '2px',
           cursor: 'pointer',
           position: 'relative'
@@ -150,7 +153,7 @@ const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
         display: 'flex',
         justifyContent: 'space-between',
         fontSize: '12px',
-        color: `${colors.black}80`,
+        color: theme.textMuted,
       }}>
         <span>{formatTime(currentTime)}</span>
         <span>{formatTime(duration)}</span>
@@ -170,7 +173,8 @@ const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
           style={{
             background: 'none',
             border: 'none',
-            color: `${colors.black}80`,
+            color: theme.textPrimary,
+            opacity: 0.8,
             cursor: 'pointer',
             padding: '8px',
             display: 'flex',
@@ -189,7 +193,8 @@ const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
           style={{
             background: 'none',
             border: 'none',
-            color: `${colors.black}80`,
+            color: theme.textPrimary,
+            opacity: 0.8,
             cursor: 'pointer',
             padding: '8px',
             display: 'flex',
@@ -224,7 +229,8 @@ const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
           style={{
             background: 'none',
             border: 'none',
-            color: `${colors.black}80`,
+            color: theme.textPrimary,
+            opacity: 0.8,
             cursor: 'pointer',
             padding: '8px',
             display: 'flex',

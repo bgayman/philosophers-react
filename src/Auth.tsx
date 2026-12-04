@@ -5,6 +5,7 @@ import { faKey, faShieldHalved, faUserPlus } from '@fortawesome/free-solid-svg-i
 import { useAccount } from './account/AccountContext';
 import { isPasskeySupported } from './account/passkeyApi';
 import colors from './color';
+import theme from './theme';
 
 const Auth: React.FC = () => {
   const navigate = useNavigate();
@@ -46,8 +47,8 @@ const Auth: React.FC = () => {
   if (isSignedIn && session) {
     return (
       <div style={{ padding: '48px 24px', maxWidth: '460px', margin: '0 auto', textAlign: 'center' }}>
-        <h2 style={{ color: '#111827', marginBottom: '8px' }}>Signed in as {session.user.displayName}</h2>
-        <p style={{ color: '#6b7280', fontSize: '14px', marginBottom: '24px' }}>
+        <h2 style={{ color: theme.textStrong, marginBottom: '8px' }}>Signed in as {session.user.displayName}</h2>
+        <p style={{ color: theme.textMuted, fontSize: '14px', marginBottom: '24px' }}>
           Your reading progress, highlights, private replies, and favorites sync automatically.
         </p>
         <button
@@ -78,8 +79,8 @@ const Auth: React.FC = () => {
             width: '52px',
             height: '52px',
             borderRadius: '14px',
-            backgroundColor: 'rgba(164, 178, 238, 0.25)',
-            color: colors.darkBlue,
+            backgroundColor: theme.bgActive,
+            color: theme.accentStrong,
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -89,10 +90,10 @@ const Auth: React.FC = () => {
         >
           <FontAwesomeIcon icon={faKey} />
         </div>
-        <h2 style={{ margin: '0 0 8px 0', color: '#111827', fontSize: '24px', fontWeight: 700 }}>
+        <h2 style={{ margin: '0 0 8px 0', color: theme.textStrong, fontSize: '24px', fontWeight: 700 }}>
           Private Passkey Sync
         </h2>
-        <p style={{ margin: 0, color: '#6b7280', fontSize: '14.5px', lineHeight: 1.5 }}>
+        <p style={{ margin: 0, color: theme.textMuted, fontSize: '14.5px', lineHeight: 1.5 }}>
           Sign in with Face ID, Touch ID, or a passkey to sync your reading &amp; listening place,
           highlights, private quote replies, and favorites across devices.
         </p>
@@ -103,8 +104,8 @@ const Auth: React.FC = () => {
           style={{
             padding: '12px 14px',
             borderRadius: '10px',
-            backgroundColor: '#FEF2F2',
-            color: '#991B1B',
+            backgroundColor: theme.errorBg,
+            color: theme.errorText,
             fontSize: '13.5px',
             marginBottom: '16px',
           }}
@@ -118,8 +119,8 @@ const Auth: React.FC = () => {
           style={{
             padding: '12px 14px',
             borderRadius: '10px',
-            backgroundColor: '#FEF2F2',
-            color: '#991B1B',
+            backgroundColor: theme.errorBg,
+            color: theme.errorText,
             fontSize: '13.5px',
             marginBottom: '16px',
           }}
@@ -130,11 +131,11 @@ const Auth: React.FC = () => {
 
       <div
         style={{
-          backgroundColor: '#FFFFFF',
-          border: '1px solid rgba(90, 106, 128, 0.16)',
+          backgroundColor: theme.bgCard,
+          border: `1px solid ${theme.borderCard}`,
           borderRadius: '14px',
           padding: '20px',
-          boxShadow: '0 4px 16px rgba(74, 81, 103, 0.06)',
+          boxShadow: theme.shadowCard,
           display: 'flex',
           flexDirection: 'column',
           gap: '14px',
@@ -170,13 +171,13 @@ const Auth: React.FC = () => {
             display: 'flex',
             alignItems: 'center',
             gap: '10px',
-            color: '#9ca3af',
+            color: theme.textFaint,
             fontSize: '12px',
           }}
         >
-          <span style={{ flex: 1, height: '1px', backgroundColor: 'rgba(90, 106, 128, 0.14)' }} />
+          <span style={{ flex: 1, height: '1px', backgroundColor: theme.divider }} />
           <span>or</span>
-          <span style={{ flex: 1, height: '1px', backgroundColor: 'rgba(90, 106, 128, 0.14)' }} />
+          <span style={{ flex: 1, height: '1px', backgroundColor: theme.divider }} />
         </div>
 
         {!showCreate ? (
@@ -187,9 +188,9 @@ const Auth: React.FC = () => {
             style={{
               width: '100%',
               padding: '11px 16px',
-              backgroundColor: 'rgba(164, 178, 238, 0.22)',
-              color: colors.darkBlue,
-              border: '1px solid rgba(90, 106, 128, 0.18)',
+              backgroundColor: theme.bgActive,
+              color: theme.accentStrong,
+              border: `1px solid ${theme.borderCard}`,
               borderRadius: '10px',
               fontSize: '14.5px',
               fontWeight: 600,
@@ -205,7 +206,7 @@ const Auth: React.FC = () => {
           </button>
         ) : (
           <form onSubmit={handleRegister} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            <label style={{ fontSize: '12.5px', fontWeight: 600, color: '#4B4F5A' }}>
+            <label style={{ fontSize: '12.5px', fontWeight: 600, color: theme.textPrimary }}>
               Display name (optional — only you see this)
             </label>
             <input
@@ -218,7 +219,9 @@ const Auth: React.FC = () => {
                 padding: '10px 12px',
                 fontSize: '14.5px',
                 borderRadius: '9px',
-                border: '1px solid rgba(90, 106, 128, 0.28)',
+                border: `1px solid ${theme.borderInput}`,
+                backgroundColor: theme.bgInput,
+                color: theme.textStrong,
                 outline: 'none',
               }}
             />
@@ -250,13 +253,13 @@ const Auth: React.FC = () => {
           display: 'flex',
           alignItems: 'flex-start',
           gap: '10px',
-          color: '#6b7280',
+          color: theme.textMuted,
           fontSize: '12.5px',
           lineHeight: 1.45,
           padding: '0 6px',
         }}
       >
-        <FontAwesomeIcon icon={faShieldHalved} style={{ marginTop: '2px', color: colors.darkBlue }} />
+        <FontAwesomeIcon icon={faShieldHalved} style={{ marginTop: '2px', color: theme.accentStrong }} />
         <span>
           No passwords, no email required, and nothing you save is ever shared publicly. Any progress,
           highlights, replies, or favorites saved on this device will merge automatically.
