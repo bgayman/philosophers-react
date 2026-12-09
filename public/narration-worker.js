@@ -17,7 +17,7 @@ let activeJobId = null;
 function resolveModelId(language) {
   const norm = (language || '').trim().toLowerCase();
   if (!norm || norm === 'english' || norm === 'en' || norm.startsWith('en-')) {
-    return { modelId: 'onnx-community/whisper-tiny.en', whisperLanguage: null };
+    return { modelId: 'onnx-community/whisper-tiny.en_timestamped', whisperLanguage: null };
   }
   const map = {
     german: 'german',
@@ -40,7 +40,7 @@ function resolveModelId(language) {
     ru: 'russian',
   };
   return {
-    modelId: 'onnx-community/whisper-tiny',
+    modelId: 'onnx-community/whisper-tiny_timestamped',
     whisperLanguage: map[norm] || null,
   };
 }

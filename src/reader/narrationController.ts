@@ -1,6 +1,7 @@
 import { ActiveAudiobookMeta } from '../audiobook/gutenbergText';
 import {
   TranscriberUnavailableError,
+  fetchPrecomputedTranscript,
   transcribeAudiobookSection,
 } from './audiobookTranscriber';
 import {
@@ -128,7 +129,12 @@ export class NarrationController {
     if (state?.failureReason) return;
 
     this.transcribe(section, time);
-    if (this.inSectionRange(section + 1)) {
+    // Only pre-warm the next section once the current section has already aligned or completed,
+    // avoiding parallel multi-megabyte MP3 downloads and PCM decodes on the browser fallback path.
+    if (
+      this.inSectionRange(section + 1) &&
+      (this.isFollowing(section) || state?.phase === 'completed')
+    ) {
       this.transcribe(section + 1, 0);
     }
   }
@@ -313,6 +319,42 @@ export class NarrationController {
         }
 
         if (!this.isActiveJob(section, jobId)) return;
+
+        // 2. Check for a pre-computed word-timestamp transcript hosted on Tigris (<50 ms, zero model download).
+        if (!entry || !entry.isComplete) {
+          const precomputed = await fetchPrecomputedTranscript(
+            this.audiobook.id,
+            section,
+            abortController.signal
+          );
+          if (!this.isActiveJob(section, jobId)) return;
+          if (precomputed && precomputed.words.length > 0) {
+            const precomputedEntry: TranscriptEntry = {
+              words: precomputed.words,
+              coveredStart: 0,
+              coveredEnd: precomputed.duration,
+              isComplete: true,
+            };
+            this.sectionStates.set(section, {
+              phase: 'completed',
+              jobId: 0,
+              abortController: null,
+              entry: precomputedEntry,
+              alignment: null,
+              failureReason: null,
+            });
+            this.realign(section);
+            this.refreshStatus();
+            await saveTranscriptEntry(this.audiobook.id, section, precomputedEntry);
+            if (
+              section === this.currentSection &&
+              this.inSectionRange(section + 1)
+            ) {
+              this.transcribe(section + 1, 0);
+            }
+            return;
+          }
+        }
 
         const sectionLanguage =
           this.audiobook.sections[section]?.language || this.audiobook.language || 'English';

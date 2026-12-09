@@ -1,6 +1,7 @@
 import { TimedWord } from './narrationAligner';
 
 const API_BASE = 'https://philosophersapi.com';
+const TRANSCRIPTS_BASE = 'https://philosophers-transcripts.t3.tigrisblob.io';
 const SAMPLE_RATE = 16000;
 const SLICE_SECONDS = 25;
 const SLICE_OVERLAP_SECONDS = 2;
@@ -211,6 +212,68 @@ function enqueueWorkerSlice(
 
 export function audiobookSectionAudioUrl(audiobookId: string, sectionIndex: number): string {
   return `${API_BASE}/api/audiobooks/${encodeURIComponent(audiobookId)}/sections/${sectionIndex}/audio`;
+}
+
+export function precomputedTranscriptUrl(audiobookId: string, sectionIndex: number): string {
+  return `${TRANSCRIPTS_BASE}/${encodeURIComponent(audiobookId)}/${sectionIndex}.json`;
+}
+
+interface CompactTranscriptPayload {
+  d?: number;
+  w?: Array<[string, number, number]>;
+  duration?: number;
+  words?: TimedWord[];
+}
+
+/**
+ * Checks for a pre-computed word-timestamp transcript hosted on Tigris (`philosophers-transcripts`).
+ * Returns `null` cleanly on 404 or network failure so the caller can fall back to in-browser Whisper.
+ */
+export async function fetchPrecomputedTranscript(
+  audiobookId: string,
+  sectionIndex: number,
+  signal: AbortSignal
+): Promise<{ words: TimedWord[]; duration: number } | null> {
+  try {
+    const res = await fetch(precomputedTranscriptUrl(audiobookId, sectionIndex), { signal });
+    if (!res.ok) return null;
+    const data = (await res.json()) as CompactTranscriptPayload;
+    let words: TimedWord[] = [];
+    if (Array.isArray(data?.w)) {
+      words = data.w
+        .filter(
+          (item): item is [string, number, number] =>
+            Array.isArray(item) &&
+            item.length >= 3 &&
+            typeof item[0] === 'string' &&
+            typeof item[1] === 'number' &&
+            typeof item[2] === 'number'
+        )
+        .map(([text, start, end]) => ({ text, start, end }));
+    } else if (Array.isArray(data?.words)) {
+      words = data.words.filter(
+        (w) =>
+          w &&
+          typeof w.text === 'string' &&
+          typeof w.start === 'number' &&
+          typeof w.end === 'number'
+      );
+    }
+    if (words.length === 0) return null;
+    const lastEnd = words[words.length - 1].end;
+    const duration =
+      typeof data.d === 'number' && Number.isFinite(data.d)
+        ? data.d
+        : typeof data.duration === 'number' && Number.isFinite(data.duration)
+        ? data.duration
+        : lastEnd;
+    return { words, duration: Math.max(duration, lastEnd) };
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw err;
+    }
+    return null;
+  }
 }
 
 /**

@@ -1107,6 +1107,11 @@ const BookReader: React.FC = () => {
   }, [doc, narrationConfig?.audiobook.id]);
 
   // Live 10 Hz tick following the playing audiobook (mirrors iOS CADisplayLink)
+  const playerCurrentTimeRef = useRef<number>(player.currentTime);
+  useEffect(() => {
+    playerCurrentTimeRef.current = player.currentTime;
+  }, [player.currentTime]);
+
   useEffect(() => {
     if (!narrationConfig || !doc) return;
     const tick = () => {
@@ -1115,7 +1120,9 @@ const BookReader: React.FC = () => {
       if (player.audiobook?.id !== controller.audiobook.id) return;
       const audioEl = player.audioRef.current;
       const time =
-        audioEl && Number.isFinite(audioEl.currentTime) ? audioEl.currentTime : player.currentTime;
+        audioEl && Number.isFinite(audioEl.currentTime)
+          ? audioEl.currentTime
+          : playerCurrentTimeRef.current;
       const sec = player.sectionIndex;
       controller.update(sec, time);
 
@@ -1158,7 +1165,6 @@ const BookReader: React.FC = () => {
     doc,
     player.audiobook?.id,
     player.sectionIndex,
-    player.currentTime,
     player.audioRef,
     settings.layout,
     pageIndex,
