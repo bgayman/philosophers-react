@@ -1,5 +1,6 @@
 import React from 'react';
 import { HighlightItem } from '../account/passkeyApi';
+import { CharRange } from './narrationAligner';
 import { StyledLineSegment, TypesetPage, TypesetPageLine } from './pageLayoutEngine';
 import { ReaderInline } from './readerDocument';
 import { ReaderTheme } from './readerSettings';
@@ -8,6 +9,7 @@ interface TypesetLineRowProps {
   line: TypesetPageLine;
   theme: ReaderTheme;
   isHighlighted?: boolean;
+  spokenRange?: CharRange | null;
   savedHighlights?: HighlightItem[];
   onAnchorClick?: (anchor: string) => void;
   onHighlightClick?: (highlight: HighlightItem, rect: DOMRect) => void;
@@ -18,17 +20,26 @@ const HIGHLIGHT_FILL = 'rgba(255, 204, 0, 0.28)';
 interface HighlightedPiece {
   text: string;
   highlight: HighlightItem | null;
+  isSpoken: boolean;
 }
 
 function splitTextByHighlights(
   text: string,
   segCharStart: number,
-  overlapping: HighlightItem[]
+  overlapping: HighlightItem[],
+  spokenRange: CharRange | null
 ): HighlightedPiece[] {
-  if (overlapping.length === 0 || text.length === 0) {
-    return [{ text, highlight: null }];
-  }
   const segCharEnd = segCharStart + text.length;
+  const hasSpoken =
+    spokenRange !== null &&
+    spokenRange.length > 0 &&
+    spokenRange.location < segCharEnd &&
+    spokenRange.location + spokenRange.length > segCharStart;
+
+  if ((overlapping.length === 0 && !hasSpoken) || text.length === 0) {
+    return [{ text, highlight: null, isSpoken: false }];
+  }
+
   const cuts = new Set<number>([segCharStart, segCharEnd]);
   for (const h of overlapping) {
     const hs = Math.max(segCharStart, h.location);
@@ -38,6 +49,15 @@ function splitTextByHighlights(
       cuts.add(he);
     }
   }
+  if (hasSpoken && spokenRange) {
+    const ss = Math.max(segCharStart, spokenRange.location);
+    const se = Math.min(segCharEnd, spokenRange.location + spokenRange.length);
+    if (se > ss) {
+      cuts.add(ss);
+      cuts.add(se);
+    }
+  }
+
   const sorted = Array.from(cuts).sort((a, b) => a - b);
   const out: HighlightedPiece[] = [];
   for (let i = 0; i < sorted.length - 1; i++) {
@@ -46,9 +66,15 @@ function splitTextByHighlights(
     if (b <= a) continue;
     const hit =
       overlapping.find((h) => h.location <= a && h.location + h.length >= b) ?? null;
+    const isSpoken =
+      hasSpoken &&
+      spokenRange !== null &&
+      spokenRange.location <= a &&
+      spokenRange.location + spokenRange.length >= b;
     out.push({
       text: text.slice(a - segCharStart, b - segCharStart),
       highlight: hit,
+      isSpoken,
     });
   }
   return out;
@@ -59,6 +85,7 @@ const renderSegment = (
   idx: number,
   segCharStart: number,
   overlapping: HighlightItem[],
+  spokenRange: CharRange | null,
   lineMuted: boolean,
   theme: ReaderTheme,
   onAnchorClick?: (anchor: string) => void,
@@ -104,8 +131,8 @@ const renderSegment = (
     );
   }
 
-  const pieces = splitTextByHighlights(seg.text, segCharStart, overlapping);
-  if (pieces.length === 1 && !pieces[0].highlight) {
+  const pieces = splitTextByHighlights(seg.text, segCharStart, overlapping, spokenRange);
+  if (pieces.length === 1 && !pieces[0].highlight && !pieces[0].isSpoken) {
     return (
       <span key={idx} style={baseStyle}>
         {seg.text}
@@ -116,9 +143,18 @@ const renderSegment = (
   return (
     <React.Fragment key={idx}>
       {pieces.map((piece, pIdx) => {
+        const spokenStyle: React.CSSProperties | undefined = piece.isSpoken
+          ? {
+              borderBottom: `2.5px solid ${theme.accent}`,
+              backgroundColor: piece.highlight ? HIGHLIGHT_FILL : `${theme.accent}24`,
+              borderRadius: '3px',
+              padding: '1px 0',
+            }
+          : undefined;
+
         if (!piece.highlight) {
           return (
-            <span key={pIdx} style={baseStyle}>
+            <span key={pIdx} style={spokenStyle ? { ...baseStyle, ...spokenStyle } : baseStyle}>
               {piece.text}
             </span>
           );
@@ -141,7 +177,11 @@ const renderSegment = (
               backgroundColor: HIGHLIGHT_FILL,
               borderRadius: '3px',
               padding: '1px 0',
-              borderBottom: hl.note ? '1.5px dotted rgba(180, 130, 0, 0.85)' : undefined,
+              borderBottom: piece.isSpoken
+                ? `2.5px solid ${theme.accent}`
+                : hl.note
+                ? '1.5px dotted rgba(180, 130, 0, 0.85)'
+                : undefined,
               cursor: 'pointer',
             }}
           >
@@ -154,13 +194,19 @@ const renderSegment = (
 };
 
 export const TypesetLineRow: React.FC<TypesetLineRowProps> = React.memo(
-  ({ line, theme, isHighlighted, savedHighlights, onAnchorClick, onHighlightClick }) => {
+  ({ line, theme, isHighlighted, spokenRange, savedHighlights, onAnchorClick, onHighlightClick }) => {
     const overlapping =
       savedHighlights && savedHighlights.length > 0
         ? savedHighlights.filter(
             (h) => h.location < line.charEnd && h.location + h.length > line.charStart
           )
         : [];
+    const lineSpoken =
+      spokenRange &&
+      spokenRange.location < line.charEnd &&
+      spokenRange.location + spokenRange.length > line.charStart
+        ? spokenRange
+        : null;
 
     const style: React.CSSProperties = {
       position: 'absolute',
@@ -196,6 +242,7 @@ export const TypesetLineRow: React.FC<TypesetLineRowProps> = React.memo(
             idx,
             start,
             overlapping,
+            lineSpoken,
             line.isMuted,
             theme,
             onAnchorClick,
@@ -217,6 +264,7 @@ interface ReaderPageViewProps {
   footerHeight: number;
   theme: ReaderTheme;
   highlightCharOffset: number | null;
+  spokenRange?: CharRange | null;
   savedHighlights?: HighlightItem[];
   bookTitle: string;
   onAnchorClick?: (anchor: string) => void;
@@ -234,6 +282,7 @@ export const ReaderPageView: React.FC<ReaderPageViewProps> = React.memo(
     footerHeight,
     theme,
     highlightCharOffset,
+    spokenRange,
     savedHighlights,
     bookTitle,
     onAnchorClick,
@@ -303,12 +352,19 @@ export const ReaderPageView: React.FC<ReaderPageViewProps> = React.memo(
               highlightCharOffset !== null &&
               highlightCharOffset >= line.charStart &&
               highlightCharOffset <= line.charEnd;
+            const lineSpoken =
+              spokenRange &&
+              spokenRange.location < line.charEnd &&
+              spokenRange.location + spokenRange.length > line.charStart
+                ? spokenRange
+                : null;
             return (
               <TypesetLineRow
                 key={`${page.pageNumber}-${i}`}
                 line={line}
                 theme={theme}
                 isHighlighted={isHighlighted}
+                spokenRange={lineSpoken}
                 savedHighlights={savedHighlights}
                 onAnchorClick={onAnchorClick}
                 onHighlightClick={onHighlightClick}

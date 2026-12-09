@@ -3,19 +3,31 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faArrowLeft,
+  faBackward,
   faChevronLeft,
   faChevronRight,
   faCopy,
   faDownload,
+  faForward,
+  faGauge,
+  faHeadphones,
   faHighlighter,
   faListUl,
   faMagnifyingGlass,
   faNoteSticky,
+  faPause,
+  faPlay,
   faRotateRight,
   faTrash,
+  faVolumeHigh,
+  faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import { useAccount } from '../account/AccountContext';
 import { HighlightItem } from '../account/passkeyApi';
+import { useAudiobookPlayer } from '../audiobook/AudiobookPlayerContext';
+import { ActiveAudiobookMeta } from '../audiobook/gutenbergText';
+import { CharRange } from './narrationAligner';
+import { NarrationController, NarrationStatus } from './narrationController';
 import {
   TypesetPage,
   TypesetPageLine,
@@ -55,10 +67,17 @@ function toHttpsUrl(url?: string | null): string | null {
   return url.replace(/^http:\/\//i, 'https://');
 }
 
+interface NarrationRouteConfig {
+  audiobook: ActiveAudiobookMeta;
+  sectionStart: number;
+  sectionEnd: number;
+}
+
 interface ReaderRouteState {
   book?: ReaderBookMeta;
   philosopherName?: string;
   jumpToCharOffset?: number;
+  narration?: NarrationRouteConfig;
 }
 
 interface PendingSelection {
@@ -198,6 +217,65 @@ const BookReader: React.FC = () => {
     deleteHighlight,
     recordReaderSettingsChange,
   } = useAccount();
+  const player = useAudiobookPlayer();
+
+  const [narrationDismissed, setNarrationDismissed] = useState(false);
+  useEffect(() => {
+    setNarrationDismissed(false);
+  }, [bookId, routeState?.narration?.audiobook.id]);
+
+  // Resolve attached audiobook narration: either passed via "View Text" route state
+  // or matched automatically from the currently loaded persistent audiobook player.
+  const narrationConfig = useMemo<NarrationRouteConfig | null>(() => {
+    if (narrationDismissed) return null;
+    if (routeState?.narration) return routeState.narration;
+    const active = player.audiobook;
+    if (!active || Number.isNaN(numericBookId) || active.gutenbergTexts.length === 0) return null;
+    const sorted = [...active.gutenbergTexts].sort((a, b) => a.firstSection - b.firstSection);
+    const idx = sorted.findIndex((t) => t.gutenbergID === numericBookId);
+    if (idx < 0) return null;
+    const start = Math.max(0, sorted[idx].firstSection - 1);
+    const end =
+      idx + 1 < sorted.length
+        ? Math.max(start, sorted[idx + 1].firstSection - 1)
+        : active.sections.length;
+    return { audiobook: active, sectionStart: start, sectionEnd: end };
+  }, [narrationDismissed, routeState?.narration, player.audiobook, numericBookId]);
+
+  const narrationControllerRef = useRef<NarrationController | null>(null);
+  const [narrationStatus, setNarrationStatus] = useState<NarrationStatus>('preparing');
+  const [narrationModelProgress, setNarrationModelProgress] = useState<number | null>(null);
+  const [narrationFailureReason, setNarrationFailureReason] = useState<string | null>(null);
+  const [spokenRange, setSpokenRange] = useState<CharRange | null>(null);
+  const spokenRangeRef = useRef<CharRange | null>(null);
+  const [isFollowingNarration, setIsFollowingNarration] = useState<boolean>(true);
+  const isFollowingNarrationRef = useRef<boolean>(true);
+  useEffect(() => {
+    isFollowingNarrationRef.current = isFollowingNarration;
+  }, [isFollowingNarration]);
+  const [isResyncing, setIsResyncing] = useState<boolean>(false);
+  const [narrationToast, setNarrationToast] = useState<string | null>(null);
+  const narrationToastTimerRef = useRef<number | null>(null);
+  const programmaticScrollUntilRef = useRef<number>(0);
+
+  const showNarrationToast = useCallback((message: string) => {
+    setNarrationToast(message);
+    if (narrationToastTimerRef.current !== null) {
+      window.clearTimeout(narrationToastTimerRef.current);
+    }
+    narrationToastTimerRef.current = window.setTimeout(() => {
+      setNarrationToast(null);
+      narrationToastTimerRef.current = null;
+    }, 3200);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (narrationToastTimerRef.current !== null) {
+        window.clearTimeout(narrationToastTimerRef.current);
+      }
+    };
+  }, []);
 
   const [settings, setSettings] = useState<ReaderSettings>(() => loadReaderSettings());
   const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() => getSystemPrefersDark());
@@ -612,7 +690,7 @@ const BookReader: React.FC = () => {
   useEffect(() => () => clearSlideTimer(), [clearSlideTimer]);
 
   const goToPage = useCallback(
-    (nextIdx: number) => {
+    (nextIdx: number, fromUser = true) => {
       if (totalSlots === 0) return;
       clearSlideTimer();
       slideTargetRef.current = null;
@@ -625,8 +703,18 @@ const BookReader: React.FC = () => {
       pendingRestoreOffsetRef.current = null;
       setPageIndex(clamped);
       setCurrentCharOffset(charOffsetForSlot(clamped));
+      if (fromUser && isFollowingNarrationRef.current && spokenRangeRef.current) {
+        const left = textPageAtSlot(clamped);
+        const right = pageMetrics.isSpread ? textPageAtSlot(clamped + 1) : null;
+        const loc = spokenRangeRef.current.location;
+        const onLeft = left !== null && loc >= left.charStart && loc <= left.charEnd;
+        const onRight = right !== null && loc >= right.charStart && loc <= right.charEnd;
+        if (!onLeft && !onRight) {
+          setIsFollowingNarration(false);
+        }
+      }
     },
-    [clearSlideTimer, totalSlots, pageMetrics.isSpread, charOffsetForSlot]
+    [clearSlideTimer, totalSlots, pageMetrics.isSpread, charOffsetForSlot, textPageAtSlot]
   );
 
   const slideToNeighbor = useCallback(
@@ -639,6 +727,9 @@ const BookReader: React.FC = () => {
       }
       const target = pageIndex + direction * stepSize;
       if (target < 0 || target >= totalSlots) return;
+      if (isFollowingNarrationRef.current) {
+        setIsFollowingNarration(false);
+      }
 
       const prefersReducedMotion =
         typeof window !== 'undefined' &&
@@ -745,10 +836,12 @@ const BookReader: React.FC = () => {
 
     clearSlideTimer();
     if ((drag.lastDx < -spreadWidth * 0.2 || velocity < -0.4) && canNextNow) {
+      if (isFollowingNarrationRef.current) setIsFollowingNarration(false);
       slideTargetRef.current = pageIndex + stepSize;
       setIsSliding(true);
       setSlideOffsetX(-slotStride);
     } else if ((drag.lastDx > spreadWidth * 0.2 || velocity > 0.4) && canPrevNow) {
+      if (isFollowingNarrationRef.current) setIsFollowingNarration(false);
       slideTargetRef.current = pageIndex - stepSize;
       setIsSliding(true);
       setSlideOffsetX(slotStride);
@@ -831,6 +924,25 @@ const BookReader: React.FC = () => {
     if (line) {
       setCurrentCharOffset(line.charStart);
     }
+    if (
+      isFollowingNarrationRef.current &&
+      Date.now() > programmaticScrollUntilRef.current &&
+      spokenRangeRef.current
+    ) {
+      const spokenLine = scrollLayout.lines.find(
+        (l) =>
+          spokenRangeRef.current!.location < l.charEnd &&
+          spokenRangeRef.current!.location + spokenRangeRef.current!.length > l.charStart
+      );
+      if (spokenLine) {
+        const lineTop = spokenLine.y + scrollLayout.coverBlockHeight + 40;
+        const visibleTop = top;
+        const visibleBottom = top + el.clientHeight;
+        if (lineTop < visibleTop - 20 || lineTop > visibleBottom + 20) {
+          setIsFollowingNarration(false);
+        }
+      }
+    }
   }, [scrollLayout]);
 
   const visibleScrollLines = useMemo(() => {
@@ -892,6 +1004,212 @@ const BookReader: React.FC = () => {
       scrollLayout,
     ]
   );
+
+  // ---------- NARRATION FOLLOW-ALONG ----------
+  const revealSpokenChar = useCallback(
+    (charOffset: number, smooth = true) => {
+      if (settings.layout === 'pages') {
+        if (pages.length === 0) return;
+        const left = textPageAtSlot(pageIndex);
+        const right = pageMetrics.isSpread ? textPageAtSlot(pageIndex + 1) : null;
+        const visible =
+          (left !== null && charOffset >= left.charStart && charOffset <= left.charEnd) ||
+          (right !== null && charOffset >= right.charStart && charOffset <= right.charEnd);
+        if (visible) return;
+        const lastCovered = pages[pages.length - 1].charEnd;
+        if (!paginationDone && lastCovered < charOffset) return;
+        const foundSlot = findPageIndexForChar(pages, charOffset) + pageOffset;
+        goToPage(foundSlot, false);
+      } else if (scrollLayout && scrollContainerRef.current) {
+        const container = scrollContainerRef.current;
+        const line =
+          scrollLayout.lines.find((l) => l.charEnd >= charOffset) ?? scrollLayout.lines[0];
+        if (!line) return;
+        const lineTop = line.y + scrollLayout.coverBlockHeight + 40;
+        const viewTop = container.scrollTop;
+        const viewHeight = container.clientHeight;
+        if (lineTop >= viewTop + 24 && lineTop + line.height <= viewTop + viewHeight - 24) {
+          return;
+        }
+        programmaticScrollUntilRef.current = Date.now() + 700;
+        container.scrollTo({
+          top: Math.max(0, lineTop - viewHeight * 0.25),
+          behavior: smooth ? 'smooth' : 'auto',
+        });
+      }
+    },
+    [
+      settings.layout,
+      pages,
+      pageIndex,
+      pageMetrics.isSpread,
+      paginationDone,
+      pageOffset,
+      textPageAtSlot,
+      goToPage,
+      scrollLayout,
+    ]
+  );
+
+  // Create/teardown NarrationController whenever the attached audiobook or section range changes
+  useEffect(() => {
+    if (!narrationConfig) {
+      narrationControllerRef.current?.destroy();
+      narrationControllerRef.current = null;
+      spokenRangeRef.current = null;
+      setSpokenRange(null);
+      setNarrationStatus('preparing');
+      setNarrationModelProgress(null);
+      setNarrationFailureReason(null);
+      return;
+    }
+
+    const controller = new NarrationController(
+      narrationConfig.audiobook,
+      narrationConfig.sectionStart,
+      narrationConfig.sectionEnd
+    );
+    controller.onChange = () => {
+      setNarrationStatus(controller.status);
+      setNarrationModelProgress(controller.modelProgress);
+      setNarrationFailureReason(controller.failureReason);
+    };
+    narrationControllerRef.current = controller;
+    setNarrationStatus(controller.status);
+    setNarrationModelProgress(controller.modelProgress);
+    setNarrationFailureReason(controller.failureReason);
+    setIsFollowingNarration(true);
+
+    return () => {
+      controller.destroy();
+      if (narrationControllerRef.current === controller) {
+        narrationControllerRef.current = null;
+      }
+    };
+    // Keyed intentionally on audiobook ID + section bounds so stable values don't restart transcription.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    narrationConfig?.audiobook.id,
+    narrationConfig?.sectionStart,
+    narrationConfig?.sectionEnd,
+  ]);
+
+  // Index ReaderDocument into NarrationController when loaded or when page-number visibility changes
+  useEffect(() => {
+    const controller = narrationControllerRef.current;
+    if (!controller || !doc) return;
+    controller.setDocument(doc);
+    if (player.audiobook?.id === controller.audiobook.id) {
+      const time = player.audioRef.current?.currentTime ?? player.currentTime;
+      controller.update(player.sectionIndex, time);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doc, narrationConfig?.audiobook.id]);
+
+  // Live 10 Hz tick following the playing audiobook (mirrors iOS CADisplayLink)
+  useEffect(() => {
+    if (!narrationConfig || !doc) return;
+    const tick = () => {
+      const controller = narrationControllerRef.current;
+      if (!controller) return;
+      if (player.audiobook?.id !== controller.audiobook.id) return;
+      const audioEl = player.audioRef.current;
+      const time =
+        audioEl && Number.isFinite(audioEl.currentTime) ? audioEl.currentTime : player.currentTime;
+      const sec = player.sectionIndex;
+      controller.update(sec, time);
+
+      const range = controller.characterRange(sec, time);
+      const prev = spokenRangeRef.current;
+      const changed =
+        (range === null) !== (prev === null) ||
+        (range !== null &&
+          prev !== null &&
+          (range.location !== prev.location || range.length !== prev.length));
+
+      if (changed) {
+        spokenRangeRef.current = range;
+        setSpokenRange(range);
+      }
+
+      if (range) {
+        // Re-engage auto-follow automatically if the narration reaches the visible page
+        if (!isFollowingNarrationRef.current && settings.layout === 'pages') {
+          const left = textPageAtSlot(pageIndex);
+          const right = pageMetrics.isSpread ? textPageAtSlot(pageIndex + 1) : null;
+          const onVisible =
+            (left !== null && range.location >= left.charStart && range.location <= left.charEnd) ||
+            (right !== null && range.location >= right.charStart && range.location <= right.charEnd);
+          if (onVisible) {
+            setIsFollowingNarration(true);
+          }
+        }
+        if (isFollowingNarrationRef.current) {
+          revealSpokenChar(range.location, true);
+        }
+      }
+    };
+
+    tick();
+    const interval = window.setInterval(tick, 100);
+    return () => window.clearInterval(interval);
+  }, [
+    narrationConfig,
+    doc,
+    player.audiobook?.id,
+    player.sectionIndex,
+    player.currentTime,
+    player.audioRef,
+    settings.layout,
+    pageIndex,
+    pageMetrics.isSpread,
+    textPageAtSlot,
+    revealSpokenChar,
+  ]);
+
+  const resumeFollowingNarration = useCallback(() => {
+    setIsFollowingNarration(true);
+    if (spokenRangeRef.current) {
+      revealSpokenChar(spokenRangeRef.current.location, true);
+    }
+  }, [revealSpokenChar]);
+
+  const handleResyncNarration = useCallback(async () => {
+    const controller = narrationControllerRef.current;
+    if (!controller || isResyncing) return;
+    setIsResyncing(true);
+    const time = player.audioRef.current?.currentTime ?? player.currentTime;
+    const ok = await controller.resync(time);
+    setIsResyncing(false);
+    setNarrationStatus(controller.status);
+    setNarrationFailureReason(controller.failureReason);
+    if (ok) {
+      resumeFollowingNarration();
+    } else {
+      showNarrationToast(
+        controller.failureReason ?? "The narration couldn't be found in the text."
+      );
+    }
+  }, [isResyncing, player.audioRef, player.currentTime, resumeFollowingNarration, showNarrationToast]);
+
+  const handlePlayFromSelection = useCallback(() => {
+    if (!pendingSelection || !narrationConfig) return;
+    const controller = narrationControllerRef.current;
+    const pos = controller?.positionOfCharacter(pendingSelection.location) ?? null;
+    window.getSelection()?.removeAllRanges();
+    setPendingSelection(null);
+    if (!pos) {
+      showNarrationToast("This passage hasn't been matched to the recording yet.");
+      return;
+    }
+    const startSec = Math.max(0, pos.time - 0.25);
+    if (player.audiobook?.id === narrationConfig.audiobook.id) {
+      player.selectSection(pos.section, startSec, true);
+    } else {
+      player.playAudiobookSection(narrationConfig.audiobook, pos.section, startSec, true);
+    }
+    setIsFollowingNarration(true);
+  }, [pendingSelection, narrationConfig, player, showNarrationToast]);
 
   const handleAnchorClick = useCallback(
     (anchor: string) => {
@@ -1047,6 +1365,7 @@ const BookReader: React.FC = () => {
         footerHeight={pageMetrics.footerHeight}
         theme={theme}
         highlightCharOffset={highlightCharOffset}
+        spokenRange={spokenRange}
         savedHighlights={bookHighlights}
         bookTitle={headerFallback}
         onAnchorClick={handleAnchorClick}
@@ -1571,12 +1890,19 @@ const BookReader: React.FC = () => {
                       highlightCharOffset !== null &&
                       highlightCharOffset >= line.charStart &&
                       highlightCharOffset <= line.charEnd;
+                    const lineSpoken =
+                      spokenRange &&
+                      spokenRange.location < line.charEnd &&
+                      spokenRange.location + spokenRange.length > line.charStart
+                        ? spokenRange
+                        : null;
                     return (
                       <TypesetLineRow
                         key={index}
                         line={line}
                         theme={theme}
                         isHighlighted={isHighlighted}
+                        spokenRange={lineSpoken}
                         savedHighlights={bookHighlights}
                         onAnchorClick={handleAnchorClick}
                         onHighlightClick={handleHighlightClick}
@@ -1589,6 +1915,361 @@ const BookReader: React.FC = () => {
           </div>
         )}
       </main>
+
+      {/* Audiobook Narration Mini-Bar (Follow Along) */}
+      {narrationConfig && (
+        <div
+          style={{
+            flexShrink: 0,
+            display: 'flex',
+            alignItems: 'center',
+            gap: pageMetrics.isPhone ? '6px' : '10px',
+            padding: pageMetrics.isPhone ? '6px 10px' : '6px 16px',
+            backgroundColor: theme.chromeBackground,
+            borderTop: `1px solid ${theme.border}`,
+            backdropFilter: 'blur(12px)',
+            WebkitBackdropFilter: 'blur(12px)',
+            fontSize: '12.5px',
+            color: theme.text,
+            userSelect: 'none',
+            flexWrap: 'nowrap',
+            overflow: 'hidden',
+          }}
+        >
+          {/* Play / Pause */}
+          <button
+            type="button"
+            onClick={() => {
+              if (player.audiobook?.id === narrationConfig.audiobook.id) {
+                player.togglePlayPause();
+              } else {
+                const startSec = narrationConfig.sectionStart;
+                player.playAudiobookSection(narrationConfig.audiobook, startSec, 0, true);
+              }
+            }}
+            aria-label={
+              player.audiobook?.id === narrationConfig.audiobook.id && player.isPlaying
+                ? 'Pause narration'
+                : 'Play narration'
+            }
+            style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: '16px',
+              border: 'none',
+              backgroundColor: theme.accent,
+              color: '#FFFFFF',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              flexShrink: 0,
+            }}
+          >
+            <FontAwesomeIcon
+              icon={
+                player.audiobook?.id === narrationConfig.audiobook.id && player.isPlaying
+                  ? faPause
+                  : faPlay
+              }
+              size="sm"
+            />
+          </button>
+
+          {/* Skip -15 / +15 */}
+          <button
+            type="button"
+            onClick={() => player.skip(-15)}
+            title="Back 15 seconds"
+            aria-label="Back 15 seconds"
+            style={{
+              border: 'none',
+              background: 'transparent',
+              color: theme.text,
+              opacity: 0.85,
+              cursor: 'pointer',
+              padding: '4px 6px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '3px',
+              fontSize: '11.5px',
+              flexShrink: 0,
+            }}
+          >
+            <FontAwesomeIcon icon={faBackward} size="xs" />
+            <span>15</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => player.skip(15)}
+            title="Forward 15 seconds"
+            aria-label="Forward 15 seconds"
+            style={{
+              border: 'none',
+              background: 'transparent',
+              color: theme.text,
+              opacity: 0.85,
+              cursor: 'pointer',
+              padding: '4px 6px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '3px',
+              fontSize: '11.5px',
+              flexShrink: 0,
+            }}
+          >
+            <FontAwesomeIcon icon={faForward} size="xs" />
+            <span>15</span>
+          </button>
+
+          {/* Speed */}
+          {!pageMetrics.isPhone && (
+            <button
+              type="button"
+              onClick={player.cyclePlaybackRate}
+              title="Change playback speed"
+              aria-label="Change playback speed"
+              style={{
+                border: `1px solid ${theme.border}`,
+                background: 'transparent',
+                color: theme.text,
+                borderRadius: '6px',
+                padding: '3px 7px',
+                fontSize: '11.5px',
+                fontWeight: 600,
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                flexShrink: 0,
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              <FontAwesomeIcon icon={faGauge} size="xs" />
+              <span>{player.playbackRate}x</span>
+            </button>
+          )}
+
+          {/* Section Picker */}
+          <select
+            aria-label="Audiobook section"
+            value={
+              player.audiobook?.id === narrationConfig.audiobook.id
+                ? player.sectionIndex
+                : narrationConfig.sectionStart
+            }
+            onChange={(e) => {
+              const nextIdx = Number(e.target.value);
+              if (player.audiobook?.id === narrationConfig.audiobook.id) {
+                player.selectSection(nextIdx, 0, player.isPlaying);
+              } else {
+                player.playAudiobookSection(narrationConfig.audiobook, nextIdx, 0, true);
+              }
+              setIsFollowingNarration(true);
+            }}
+            style={{
+              flex: 1,
+              minWidth: 0,
+              maxWidth: '280px',
+              padding: '4px 8px',
+              borderRadius: '7px',
+              border: `1px solid ${theme.border}`,
+              backgroundColor: theme.pageBackground,
+              color: theme.text,
+              fontSize: '12px',
+              textOverflow: 'ellipsis',
+              overflow: 'hidden',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {narrationConfig.audiobook.sections.map((sec, idx) => (
+              <option key={sec.id} value={idx}>
+                {sec.title || `Section ${sec.sectionNumber}`}
+              </option>
+            ))}
+          </select>
+
+          <div style={{ flex: 1, minWidth: 0 }} />
+
+          {/* Live Sync / Follow Status */}
+          {narrationStatus === 'loading-model' ||
+          narrationStatus === 'matching' ||
+          narrationStatus === 'preparing' ||
+          isResyncing ? (
+            <div
+              title={
+                narrationStatus === 'loading-model'
+                  ? 'Downloading on-device Whisper speech model (cached for future sessions)'
+                  : 'Matching spoken words to book text'
+              }
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                fontSize: '12px',
+                color: theme.mutedText,
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+              }}
+            >
+              <span
+                style={{
+                  width: '12px',
+                  height: '12px',
+                  borderRadius: '50%',
+                  border: `2px solid ${theme.border}`,
+                  borderTopColor: theme.accent,
+                  display: 'inline-block',
+                  animation: 'reader-spin 0.8s linear infinite',
+                }}
+              />
+              <span>
+                {narrationStatus === 'loading-model' && narrationModelProgress !== null
+                  ? `Model ${narrationModelProgress}%`
+                  : 'Syncing…'}
+              </span>
+            </div>
+          ) : narrationStatus === 'following' ? (
+            isFollowingNarration ? (
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  color: theme.accent,
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
+                }}
+              >
+                <span
+                  style={{
+                    width: '7px',
+                    height: '7px',
+                    borderRadius: '50%',
+                    backgroundColor: theme.accent,
+                    display: 'inline-block',
+                  }}
+                />
+                {!pageMetrics.isPhone && <span>Following</span>}
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={resumeFollowingNarration}
+                style={{
+                  border: 'none',
+                  borderRadius: '999px',
+                  padding: '4px 10px',
+                  backgroundColor: theme.accent,
+                  color: '#FFFFFF',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
+                }}
+              >
+                Follow
+              </button>
+            )
+          ) : (
+            <button
+              type="button"
+              onClick={handleResyncNarration}
+              title={narrationFailureReason ?? 'Try matching narration again'}
+              style={{
+                border: `1px solid ${theme.border}`,
+                borderRadius: '999px',
+                padding: '4px 10px',
+                backgroundColor: 'transparent',
+                color: theme.mutedText,
+                fontSize: '12px',
+                fontWeight: 600,
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+              }}
+            >
+              <FontAwesomeIcon icon={faRotateRight} size="xs" />
+              <span>Sync</span>
+            </button>
+          )}
+
+          {/* Open Audiobook Player Page */}
+          <button
+            type="button"
+            onClick={() =>
+              navigate(
+                `/profile/${narrationConfig.audiobook.philosopherUsername}/audiobooks/${narrationConfig.audiobook.id}`
+              )
+            }
+            title="Open Audiobook page"
+            aria-label="Open Audiobook page"
+            style={{
+              ...iconBtnStyle,
+              height: '30px',
+              minWidth: '30px',
+              padding: '0 6px',
+              color: theme.mutedText,
+            }}
+          >
+            <FontAwesomeIcon icon={faHeadphones} size="sm" />
+          </button>
+
+          {/* Stop Audio */}
+          <button
+            type="button"
+            onClick={() => {
+              player.stop();
+              setNarrationDismissed(true);
+              spokenRangeRef.current = null;
+              setSpokenRange(null);
+            }}
+            title="Stop audiobook"
+            aria-label="Stop audiobook"
+            style={{
+              ...iconBtnStyle,
+              height: '30px',
+              minWidth: '30px',
+              padding: '0 6px',
+              color: theme.mutedText,
+            }}
+          >
+            <FontAwesomeIcon icon={faXmark} size="sm" />
+          </button>
+        </div>
+      )}
+
+      {/* Subtle Narration Toast */}
+      {narrationToast && (
+        <div
+          role="status"
+          style={{
+            position: 'fixed',
+            bottom: narrationConfig ? '106px' : '58px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 650,
+            padding: '8px 14px',
+            borderRadius: '999px',
+            backgroundColor: theme.pageBackground,
+            color: theme.text,
+            border: `1px solid ${theme.border}`,
+            boxShadow: `0 8px 24px ${theme.shadow}`,
+            fontSize: '12.5px',
+            fontWeight: 500,
+            maxWidth: '90vw',
+            textAlign: 'center',
+          }}
+        >
+          {narrationToast}
+        </div>
+      )}
 
       {/* Bottom Scrubber & Progress Footer */}
       {!loadingSource && !fetchError && doc && (
@@ -1692,6 +2373,29 @@ const BookReader: React.FC = () => {
         >
           {!selectionAddingNote ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+              {narrationConfig && (
+                <button
+                  type="button"
+                  onClick={handlePlayFromSelection}
+                  style={{
+                    border: 'none',
+                    backgroundColor: `${theme.accent}22`,
+                    color: theme.accent,
+                    borderRadius: '8px',
+                    padding: '6px 10px',
+                    fontSize: '12.5px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  <FontAwesomeIcon icon={faVolumeHigh} size="sm" />
+                  <span>Play from Here</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => commitSelectionHighlight(null)}

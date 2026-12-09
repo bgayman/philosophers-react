@@ -28,6 +28,7 @@ import PhilosophersMap from './PhilosophersMap';
 import Timeline from './Timeline';
 import Auth from './Auth';
 import { AccountProvider } from './account/AccountContext';
+import { AudiobookPlayerProvider } from './audiobook/AudiobookPlayerContext';
 import MyProfile from './account/MyProfile';
 
 
@@ -35,10 +36,12 @@ function App() {
   return (
     <ApolloProvider client={client}>
       <AccountProvider>
-        <Router>
-          <ScrollToTop />
-          <AppContent /> {/* Move all the route logic to a new component */}
-        </Router>
+        <AudiobookPlayerProvider>
+          <Router>
+            <ScrollToTop />
+            <AppContent /> {/* Move all the route logic to a new component */}
+          </Router>
+        </AudiobookPlayerProvider>
       </AccountProvider>
     </ApolloProvider>
   );

@@ -1,20 +1,27 @@
-import { useState, useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlay, faPause, faForward, faBackward, faGauge } from '@fortawesome/free-solid-svg-icons';
+import { faPlay, faPause, faForward, faBackward, faGauge, faBookOpen } from '@fortawesome/free-solid-svg-icons';
 import colors from './color';
 import theme from './theme';
 import Spacer from './Spacer';
 
 interface AudioPlaybackControlsProps {
-  audioRef: React.RefObject<HTMLAudioElement>;
+  currentTime: number;
+  duration: number;
+  playbackRate: number;
   isPlaying: boolean;
   onPlayPause: () => void;
+  onSeek: (seconds: number) => void;
+  onSkip: (deltaSeconds: number) => void;
+  onCyclePlaybackRate: () => void;
+  onViewText?: () => void;
 }
 
 const formatTime = (seconds: number): string => {
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  const remainingSeconds = Math.floor(seconds % 60);
+  const safe = Number.isFinite(seconds) && seconds > 0 ? seconds : 0;
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  const remainingSeconds = Math.floor(safe % 60);
   
   const parts = [];
   if (hours > 0) parts.push(`${hours}h`);
@@ -24,83 +31,25 @@ const formatTime = (seconds: number): string => {
   return parts.join(' ');
 };
 
-const PLAYBACK_RATES = [1, 1.25, 1.5, 1.75, 2, 2.5, 3];
-
 const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
-  audioRef,
+  currentTime,
+  duration,
+  playbackRate,
   isPlaying,
-  onPlayPause
+  onPlayPause,
+  onSeek,
+  onSkip,
+  onCyclePlaybackRate,
+  onViewText,
 }) => {
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [playbackRate, setPlaybackRate] = useState(1);
-  const playbackRateRef = useRef(1);
   const progressRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-
-    const updateTime = () => setCurrentTime(Number.isFinite(audio.currentTime) ? audio.currentTime : 0);
-    const updateDuration = () => setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
-    const handleEmptied = () => {
-      setCurrentTime(0);
-      setDuration(0);
-    };
-    const syncRate = () => {
-      audio.defaultPlaybackRate = playbackRateRef.current;
-      if (audio.playbackRate !== playbackRateRef.current) {
-        audio.playbackRate = playbackRateRef.current;
-      }
-    };
-
-    audio.addEventListener('timeupdate', updateTime);
-    audio.addEventListener('loadedmetadata', updateDuration);
-    audio.addEventListener('loadedmetadata', syncRate);
-    audio.addEventListener('durationchange', updateDuration);
-    audio.addEventListener('play', syncRate);
-    audio.addEventListener('emptied', handleEmptied);
-
-    return () => {
-      audio.removeEventListener('timeupdate', updateTime);
-      audio.removeEventListener('loadedmetadata', updateDuration);
-      audio.removeEventListener('loadedmetadata', syncRate);
-      audio.removeEventListener('durationchange', updateDuration);
-      audio.removeEventListener('play', syncRate);
-      audio.removeEventListener('emptied', handleEmptied);
-    };
-  }, [audioRef]);
-
-  const handleSkipForward = () => {
-    const audio = audioRef.current;
-    if (!audio || !audio.src) return;
-    const maxTime = Number.isFinite(audio.duration) ? audio.duration : audio.currentTime + 15;
-    audio.currentTime = Math.min(maxTime, audio.currentTime + 15);
-  };
-
-  const handleSkipBackward = () => {
-    const audio = audioRef.current;
-    if (!audio || !audio.src) return;
-    audio.currentTime = Math.max(0, audio.currentTime - 15);
-  };
-
   const handleProgressClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!progressRef.current || !audioRef.current || !Number.isFinite(duration) || duration <= 0) return;
+    if (!progressRef.current || !Number.isFinite(duration) || duration <= 0) return;
     
     const rect = progressRef.current.getBoundingClientRect();
     const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    audioRef.current.currentTime = percent * duration;
-  };
-
-  const handlePlaybackRateChange = () => {
-    const currentIndex = PLAYBACK_RATES.indexOf(playbackRate);
-    const nextRate = PLAYBACK_RATES[(currentIndex + 1) % PLAYBACK_RATES.length];
-    playbackRateRef.current = nextRate;
-    setPlaybackRate(nextRate);
-    if (audioRef.current) {
-      audioRef.current.defaultPlaybackRate = nextRate;
-      audioRef.current.playbackRate = nextRate;
-    }
+    onSeek(percent * duration);
   };
 
   return (
@@ -164,12 +113,14 @@ const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: '24px',
+        gap: '16px',
         marginTop: '8px',
         flexDirection: 'row',
       }}>
         <button 
-          onClick={handlePlaybackRateChange}
+          type="button"
+          onClick={onCyclePlaybackRate}
+          aria-label="Change playback speed"
           style={{
             background: 'none',
             border: 'none',
@@ -180,7 +131,7 @@ const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
             display: 'flex',
             alignItems: 'center',
             gap: '4px',
-            width: '68px',
+            minWidth: '72px',
             whiteSpace: 'nowrap',
           }}
         >
@@ -189,7 +140,9 @@ const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
         </button>
         <Spacer />
         <button 
-          onClick={handleSkipBackward}
+          type="button"
+          onClick={() => onSkip(-15)}
+          aria-label="Back 15 seconds"
           style={{
             background: 'none',
             border: 'none',
@@ -207,7 +160,9 @@ const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
         </button>
         
         <button 
+          type="button"
           onClick={onPlayPause}
+          aria-label={isPlaying ? 'Pause' : 'Play'}
           style={{
             width: '48px',
             height: '48px',
@@ -218,14 +173,17 @@ const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
             backgroundColor: colors.blue,
             color: colors.white,
             border: 'none',
-            cursor: 'pointer'
+            cursor: 'pointer',
+            flexShrink: 0,
           }}
         >
           <FontAwesomeIcon icon={isPlaying ? faPause : faPlay} size="lg" />
         </button>
         
         <button 
-          onClick={handleSkipForward}
+          type="button"
+          onClick={() => onSkip(15)}
+          aria-label="Forward 15 seconds"
           style={{
             background: 'none',
             border: 'none',
@@ -242,7 +200,35 @@ const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
           <span style={{ fontSize: '12px' }}>15</span>
         </button>
         <Spacer />
-        <div style={{ width: '68px' }} />
+        {onViewText ? (
+          <button
+            type="button"
+            onClick={onViewText}
+            title="View Text & Follow Along"
+            aria-label="View Text"
+            style={{
+              background: 'none',
+              border: `1px solid ${theme.borderCard}`,
+              color: theme.accentStrong,
+              borderRadius: '8px',
+              cursor: 'pointer',
+              padding: '6px 10px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontSize: '13px',
+              fontWeight: 600,
+              minWidth: '72px',
+              justifyContent: 'center',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <FontAwesomeIcon icon={faBookOpen} size="sm" />
+            <span>Text</span>
+          </button>
+        ) : (
+          <div style={{ minWidth: '72px' }} />
+        )}
       </div>
     </div>
   );
