@@ -13,6 +13,9 @@ export const SEARCH_QUOTES = gql`
       quote
       year
       work
+      citation
+      gutenbergBookID
+      bookPassage
       philosopher {
         id
         name

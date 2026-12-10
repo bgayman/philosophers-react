@@ -22,6 +22,9 @@ const GET_QUOTES = gql`
       quote
       work
       year
+      citation
+      gutenbergBookID
+      bookPassage
       philosopher {
         id
         name

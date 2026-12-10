@@ -207,6 +207,9 @@ type GutenbergBook {
 
 # Object with information about the formats of a Gutenberg book
 type GutenbergFormats {
+  # The URL of a small image of the book
+  thumbnail: String
+
   # The URL of the EPUB zip file
   epubZip: String
 
@@ -401,6 +404,15 @@ type PhilosopherLocation {
 
 # A response containing information about a quote and its associated philosopher and related quotes
 type PhilosopherQuoteResponse {
+  # Where the quote is found in the work: section or standard numbering, and translator
+  citation: String
+
+  # Project Gutenberg ID of an ebook that contains the quote
+  gutenbergBookID: Int
+
+  # The quote as that ebook prints it, for finding the passage in the reader
+  bookPassage: String
+
   # The unique identifier for the quote
   id: String
 
@@ -657,6 +669,15 @@ type Query {
 
 # Object with information about a quote
 type Quote {
+  # Where the quote is found in the work: section or standard numbering, and translator
+  citation: String
+
+  # Project Gutenberg ID of an ebook that contains the quote
+  gutenbergBookID: Int
+
+  # The quote as that ebook prints it, for finding the passage in the reader
+  bookPassage: String
+
   # The UUID of the quote
   id: String
 
@@ -678,6 +699,15 @@ type Quote {
 
 # A response containing information about a quote and its associated philosopher
 type QuoteWithPhilosopher {
+  # Where the quote is found in the work: section or standard numbering, and translator
+  citation: String
+
+  # Project Gutenberg ID of an ebook that contains the quote
+  gutenbergBookID: Int
+
+  # The quote as that ebook prints it, for finding the passage in the reader
+  bookPassage: String
+
   # The unique identifier for the quote
   id: String
 

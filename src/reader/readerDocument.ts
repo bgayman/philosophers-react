@@ -662,3 +662,60 @@ export function buildReaderDocumentFromPlainText(
 
   return finalizeBlocks(state.blocks, showPageNumbers);
 }
+
+/**
+ * The character offset where `passage` (a quote as the book prints it) starts, or null.
+ *
+ * The whole passage is tried first. A passage can run across blocks or be broken by a page number
+ * or note marker, so failing that its opening words are tried, then later runs of words; a short run
+ * only counts when it occurs once in the book.
+ */
+export function findPassageCharOffset(doc: ReaderDocument, passage: string): number | null {
+  const fold = (text: string) =>
+    text
+      .toLowerCase()
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201c\u201d]/g, '"')
+      .replace(/\s+/g, ' ');
+  const needle = fold(passage).trim();
+  if (needle.length < 8) return null;
+  const blocks = doc.blocks.map((block) => ({ start: block.charStart, raw: block.text, text: fold(block.text) }));
+  // Folding collapses runs of whitespace, so map a folded index back onto the block's own text.
+  const offsetIn = (block: { start: number; raw: string }, foldedIndex: number) => {
+    let seen = 0;
+    let previousWasSpace = false;
+    for (let i = 0; i < block.raw.length; i++) {
+      const isSpace = /\s/.test(block.raw[i]);
+      if (isSpace && previousWasSpace) continue;
+      if (seen === foldedIndex) return block.start + i;
+      seen++;
+      previousWasSpace = isSpace;
+    }
+    return block.start + block.raw.length;
+  };
+  const find = (text: string): { offset: number; count: number } => {
+    let offset = -1;
+    let count = 0;
+    for (const block of blocks) {
+      let from = block.text.indexOf(text);
+      while (from !== -1) {
+        if (count === 0) offset = offsetIn(block, from);
+        count++;
+        from = block.text.indexOf(text, from + text.length);
+      }
+    }
+    return { offset, count };
+  };
+
+  const whole = find(needle);
+  if (whole.count > 0) return whole.offset;
+  const words = needle.split(' ');
+  for (const size of [10, 6, 4]) {
+    if (words.length <= size) continue;
+    for (let start = 0; start + size <= words.length && start <= 24; start++) {
+      const hit = find(words.slice(start, start + size).join(' '));
+      if (hit.count === 1 || (hit.count > 0 && size >= 10)) return hit.offset;
+    }
+  }
+  return null;
+}

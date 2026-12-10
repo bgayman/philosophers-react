@@ -70,6 +70,9 @@ export const PROFILE_DETAILS = gql`
         quote
         year
         work
+        citation
+        gutenbergBookID
+        bookPassage
       }
       school 
       speLink

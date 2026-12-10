@@ -34,6 +34,7 @@ import {
 import {
   ReaderDocument,
   buildReaderDocumentFromHTML,
+  findPassageCharOffset,
   buildReaderDocumentFromPlainText,
 } from './readerDocument';
 import {
@@ -74,6 +75,8 @@ interface ReaderRouteState {
   book?: ReaderBookMeta;
   philosopherName?: string;
   jumpToCharOffset?: number;
+  /** A passage to open at and mark, as the book prints it; also accepted as `?find=` in the URL. */
+  findPassage?: string;
   narration?: NarrationRouteConfig;
 }
 
@@ -1170,6 +1173,22 @@ const BookReader: React.FC = () => {
       scrollLayout,
     ]
   );
+
+  // Opening at a passage ("Read in context" on a quote): find it once the book's text is built.
+  const findPassage = useMemo(
+    () => routeState?.findPassage ?? new URLSearchParams(location.search).get('find'),
+    [routeState?.findPassage, location.search]
+  );
+  const foundPassageKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!doc || !findPassage) return;
+    const key = `${bookId}|${findPassage}`;
+    if (foundPassageKeyRef.current === key) return;
+    foundPassageKeyRef.current = key;
+    const offset = findPassageCharOffset(doc, findPassage);
+    if (offset !== null) jumpToCharOffset(offset, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doc, findPassage, bookId]);
 
   // ---------- NARRATION FOLLOW-ALONG ----------
   const revealSpokenChar = useCallback(

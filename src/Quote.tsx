@@ -17,6 +17,9 @@ const QUOTE_QUERY = gql`
       quote
       work
       year
+      citation
+      gutenbergBookID
+      bookPassage
       philosopher {
         id
         name
@@ -34,6 +37,9 @@ const QUOTE_QUERY = gql`
         quote
         work
         year
+        citation
+        gutenbergBookID
+        bookPassage
         philosopher {
           id
           name
