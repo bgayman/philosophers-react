@@ -3,31 +3,28 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faArrowLeft,
-  faBackward,
   faChevronLeft,
   faChevronRight,
   faCopy,
   faDownload,
-  faForward,
-  faGauge,
-  faHeadphones,
   faHighlighter,
   faListUl,
   faMagnifyingGlass,
   faNoteSticky,
-  faPause,
-  faPlay,
   faRotateRight,
   faTrash,
   faVolumeHigh,
-  faXmark,
 } from '@fortawesome/free-solid-svg-icons';
+import colors from '../color';
 import { useAccount } from '../account/AccountContext';
 import { HighlightItem } from '../account/passkeyApi';
 import { useAudiobookPlayer } from '../audiobook/AudiobookPlayerContext';
 import { ActiveAudiobookMeta } from '../audiobook/gutenbergText';
 import { CharRange } from './narrationAligner';
 import { NarrationController, NarrationStatus } from './narrationController';
+import ReaderNarrationBar, { READER_NARRATION_BAR_HEIGHT } from './ReaderNarrationBar';
+import { rasterizePage } from './pageRasterizer';
+import { SpineEdge, usePageCurl } from './usePageCurl';
 import {
   TypesetPage,
   TypesetPageLine,
@@ -241,6 +238,8 @@ const BookReader: React.FC = () => {
         : active.sections.length;
     return { audiobook: active, sectionStart: start, sectionEnd: end };
   }, [narrationDismissed, routeState?.narration, player.audiobook, numericBookId]);
+  /** True once the shared player is actually loaded with this reader's audiobook. */
+  const narrationIsActive = !!narrationConfig && player.audiobook?.id === narrationConfig.audiobook.id;
 
   const narrationControllerRef = useRef<NarrationController | null>(null);
   const [narrationStatus, setNarrationStatus] = useState<NarrationStatus>('preparing');
@@ -717,6 +716,113 @@ const BookReader: React.FC = () => {
     [clearSlideTimer, totalSlots, pageMetrics.isSpread, charOffsetForSlot, textPageAtSlot]
   );
 
+  const authorText = useMemo(() => {
+    if (meta?.authors && meta.authors.length > 0) {
+      return meta.authors
+        .map((a) => {
+          const parts = a.name.split(',').map((part) => part.trim());
+          return parts.length === 2 && parts[0] && parts[1] ? `${parts[1]} ${parts[0]}` : a.name;
+        })
+        .join(', ');
+    }
+    return routeState?.philosopherName ?? '';
+  }, [meta?.authors, routeState?.philosopherName]);
+
+  // ---------- PAGE CURL (WebGL) ----------
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  const curlCanvasRef = useRef<HTMLCanvasElement>(null);
+
+  // The cover, loaded so that WebGL may read it. A cover served without cross-origin access can't be
+  // used as a texture, so turns that involve it fall back to the slide.
+  const [curlCoverImage, setCurlCoverImage] = useState<HTMLImageElement | null>(null);
+  useEffect(() => {
+    setCurlCoverImage(null);
+    if (!coverUrl || settings.pageTurn !== 'curl') return;
+    let cancelled = false;
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+    image.onload = () => {
+      if (!cancelled) setCurlCoverImage(image);
+    };
+    image.src = coverUrl;
+    return () => {
+      cancelled = true;
+    };
+  }, [coverUrl, settings.pageTurn]);
+
+  const renderCurlSlot = useCallback(
+    (canvas: HTMLCanvasElement, slot: number, spineEdge: SpineEdge): boolean => {
+      const base = {
+        metrics: {
+          pageWidth: pageMetrics.pageCardWidth,
+          pageHeight: pageMetrics.pageCardHeight,
+          horizontalPadding: pageMetrics.horizontalPadding,
+          headerHeight: pageMetrics.headerHeight,
+          footerHeight: pageMetrics.footerHeight,
+        },
+        theme,
+        spineEdge,
+        scale: Math.min(window.devicePixelRatio || 1, 2),
+      };
+      if (hasCover && slot === 0) {
+        if (!curlCoverImage) return false;
+        rasterizePage(canvas, { ...base, content: { type: 'cover', image: curlCoverImage } });
+        return true;
+      }
+      const page = slot >= 0 ? textPageAtSlot(slot) : null;
+      if (!page) {
+        rasterizePage(canvas, { ...base, content: { type: 'blank' } });
+        return true;
+      }
+      // Matches the DOM: the title runs over left-hand pages, the author over right-hand ones.
+      const isRightOfSpread = pageMetrics.isSpread && slot % 2 === 1;
+      rasterizePage(canvas, {
+        ...base,
+        content: {
+          type: 'page',
+          page,
+          runningHeader: isRightOfSpread ? authorText || meta?.title || '' : meta?.title ?? '',
+          totalPages: paginationDone ? pages.length : null,
+        },
+        highlightCharOffset,
+        spokenRange,
+        savedHighlights: bookHighlights,
+      });
+      return true;
+    },
+    [
+      pageMetrics,
+      theme,
+      hasCover,
+      curlCoverImage,
+      textPageAtSlot,
+      authorText,
+      meta?.title,
+      paginationDone,
+      pages.length,
+      highlightCharOffset,
+      spokenRange,
+      bookHighlights,
+    ]
+  );
+
+  const pageCurl = usePageCurl({
+    enabled: settings.layout === 'pages' && settings.pageTurn === 'curl' && !prefersReducedMotion,
+    canvasRef: curlCanvasRef,
+    isSpread: pageMetrics.isSpread,
+    pageWidth: pageMetrics.pageCardWidth,
+    pageHeight: pageMetrics.pageCardHeight,
+    paperColor: theme.pageBackground,
+    isDarkTheme: theme.id === 'dark',
+    pageIndex,
+    stepSize,
+    totalSlots,
+    renderSlot: renderCurlSlot,
+    onCommit: goToPage,
+  });
+
   const slideToNeighbor = useCallback(
     (direction: 1 | -1) => {
       if (totalSlots === 0) return;
@@ -731,13 +837,11 @@ const BookReader: React.FC = () => {
         setIsFollowingNarration(false);
       }
 
-      const prefersReducedMotion =
-        typeof window !== 'undefined' &&
-        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       if (prefersReducedMotion) {
         goToPage(target);
         return;
       }
+      if (pageCurl.turn(direction)) return;
 
       clearSlideTimer();
       slideTargetRef.current = target;
@@ -747,7 +851,17 @@ const BookReader: React.FC = () => {
         commitSlide();
       }, 340);
     },
-    [clearSlideTimer, commitSlide, goToPage, pageIndex, totalSlots, slotStride, stepSize]
+    [
+      clearSlideTimer,
+      commitSlide,
+      goToPage,
+      pageIndex,
+      totalSlots,
+      slotStride,
+      stepSize,
+      prefersReducedMotion,
+      pageCurl,
+    ]
   );
 
   const nextPage = useCallback(() => {
@@ -784,6 +898,8 @@ const BookReader: React.FC = () => {
     startTime: number;
     locked: 'none' | 'horizontal' | 'vertical';
     lastDx: number;
+    /** True when the page curl, rather than the slide, is following this finger. */
+    curling: boolean;
   } | null>(null);
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -797,6 +913,7 @@ const BookReader: React.FC = () => {
       startTime: Date.now(),
       locked: 'none',
       lastDx: 0,
+      curling: false,
     };
   };
 
@@ -809,8 +926,18 @@ const BookReader: React.FC = () => {
     if (drag.locked === 'none') {
       if (Math.hypot(dx, dy) < 8) return;
       drag.locked = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'horizontal' : 'vertical';
+      if (drag.locked === 'horizontal') {
+        const direction = dx < 0 ? 1 : -1;
+        const canTurn = direction === 1 ? pageIndex + stepSize < totalSlots : pageIndex > 0;
+        drag.curling =
+          canTurn && pageCurl.dragStart(direction, e.touches[0].clientX, e.touches[0].clientY);
+      }
     }
     if (drag.locked !== 'horizontal') return;
+    if (drag.curling) {
+      pageCurl.dragMove(e.touches[0].clientX);
+      return;
+    }
 
     const canPrevNow = pageIndex > 0;
     const canNextNow = pageIndex + stepSize < totalSlots;
@@ -828,6 +955,11 @@ const BookReader: React.FC = () => {
     touchDragRef.current = null;
     if (!drag || drag.locked !== 'horizontal') return;
     suppressClickUntilRef.current = Date.now() + 280;
+    if (drag.curling) {
+      if (isFollowingNarrationRef.current) setIsFollowingNarration(false);
+      pageCurl.dragEnd();
+      return;
+    }
 
     const dt = Math.max(Date.now() - drag.startTime, 1);
     const velocity = drag.lastDx / dt;
@@ -853,6 +985,40 @@ const BookReader: React.FC = () => {
     slideTimeoutRef.current = window.setTimeout(() => {
       commitSlide();
     }, 340);
+  };
+
+  // Dragging a page by its outer margin with the mouse curls it; the rest of the page stays selectable.
+  const handleCurlEdgeMouseDown = (direction: 1 | -1) => (e: React.MouseEvent) => {
+    if (e.button !== 0) return;
+    const startX = e.clientX;
+    const startY = e.clientY;
+    let curling = false;
+    const onMove = (ev: MouseEvent) => {
+      if (!curling) {
+        if (Math.abs(ev.clientX - startX) < 4) return;
+        curling = pageCurl.dragStart(direction, startX, startY);
+        if (!curling) {
+          cleanup();
+          return;
+        }
+      }
+      ev.preventDefault();
+      pageCurl.dragMove(ev.clientX);
+    };
+    const onUp = () => {
+      cleanup();
+      if (curling) {
+        if (isFollowingNarrationRef.current) setIsFollowingNarration(false);
+        pageCurl.dragEnd();
+      }
+    };
+    const cleanup = () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    e.preventDefault();
   };
 
   // ---------- SCROLL MODE STATE & VIRTUALIZED RENDERING ----------
@@ -1238,12 +1404,6 @@ const BookReader: React.FC = () => {
     }
   };
 
-  const authorText = useMemo(() => {
-    if (meta?.authors && meta.authors.length > 0) {
-      return meta.authors.map((a) => a.name).join(', ');
-    }
-    return routeState?.philosopherName ?? '';
-  }, [meta?.authors, routeState?.philosopherName]);
 
   // Persist reading progress locally & to synced account library (debounced)
   useEffect(() => {
@@ -1437,19 +1597,17 @@ const BookReader: React.FC = () => {
 
   const iconBtnStyle: React.CSSProperties = {
     border: 'none',
-    background: 'transparent',
-    color: theme.text,
-    height: '34px',
-    minWidth: '34px',
-    padding: '0 9px',
-    borderRadius: '8px',
+    height: '38px',
+    minWidth: '38px',
+    padding: '0 10px',
+    borderRadius: '19px',
     cursor: 'pointer',
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
     gap: '6px',
-    fontSize: '14px',
-    transition: 'background-color 0.14s ease',
+    fontSize: '15px',
+    transition: 'background-color 0.15s ease, color 0.15s ease',
   };
 
   return (
@@ -1463,17 +1621,26 @@ const BookReader: React.FC = () => {
         color: theme.text,
         transition: 'background-color 0.2s ease, color 0.2s ease',
         overflow: 'hidden',
+        ...({
+          '--reader-ink': theme.text,
+          '--reader-muted': theme.mutedText,
+          '--reader-border': theme.border,
+          '--reader-surface': theme.pageBackground,
+          '--reader-shadow': theme.shadow,
+          '--reader-fill': colors.blue,
+          '--reader-on-fill': colors.white,
+        } as React.CSSProperties),
       }}
     >
       {/* Top Reader Chrome */}
       <header
         style={{
-          height: '48px',
+          height: '56px',
           flexShrink: 0,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: '0 12px',
+          padding: '0 14px',
           backgroundColor: theme.chromeBackground,
           borderBottom: `1px solid ${theme.border}`,
           backdropFilter: 'blur(12px)',
@@ -1487,6 +1654,7 @@ const BookReader: React.FC = () => {
             type="button"
             onClick={handleBack}
             aria-label="Back to books"
+            className="reader-icon-btn"
             style={iconBtnStyle}
           >
             <FontAwesomeIcon icon={faArrowLeft} />
@@ -1494,8 +1662,9 @@ const BookReader: React.FC = () => {
           <div style={{ minWidth: 0, overflow: 'hidden' }}>
             <div
               style={{
-                fontSize: '14px',
-                fontWeight: 600,
+                fontSize: pageMetrics.isPhone ? '15px' : '18px',
+                fontWeight: 700,
+                letterSpacing: '-0.01em',
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
@@ -1507,12 +1676,12 @@ const BookReader: React.FC = () => {
             {authorText && (
               <div
                 style={{
-                  fontSize: '11.5px',
+                  fontSize: '12.5px',
                   color: theme.mutedText,
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
-                  lineHeight: 1.2,
+                  lineHeight: 1.3,
                 }}
               >
                 {authorText}
@@ -1530,11 +1699,16 @@ const BookReader: React.FC = () => {
               rel="noopener noreferrer"
               aria-label="Download EPUB"
               title="Download EPUB"
+              className="reader-icon-btn"
               style={{
                 ...iconBtnStyle,
                 textDecoration: 'none',
-                fontSize: '12.5px',
+                fontSize: '13px',
                 fontWeight: 600,
+                height: '34px',
+                padding: pageMetrics.isPhone ? '0 10px' : '0 13px',
+                marginRight: '4px',
+                border: pageMetrics.isPhone ? 'none' : `1px solid ${theme.border}`,
               }}
             >
               <FontAwesomeIcon icon={faDownload} />
@@ -1548,6 +1722,7 @@ const BookReader: React.FC = () => {
                 onClick={() => setDrawerTab('contents')}
                 aria-label="Table of contents"
                 title="Table of contents"
+                className="reader-icon-btn"
                 style={iconBtnStyle}
               >
                 <FontAwesomeIcon icon={faListUl} />
@@ -1557,6 +1732,7 @@ const BookReader: React.FC = () => {
                 onClick={() => setDrawerTab('search')}
                 aria-label="Search in book"
                 title="Search in book"
+                className="reader-icon-btn"
                 style={iconBtnStyle}
               >
                 <FontAwesomeIcon icon={faMagnifyingGlass} />
@@ -1570,12 +1746,13 @@ const BookReader: React.FC = () => {
             aria-label="Typography settings"
             aria-expanded={settingsOpen}
             title="Typography & theme"
+            className="reader-icon-btn"
             style={{
               ...iconBtnStyle,
               fontFamily: 'ui-serif, Georgia, serif',
               fontSize: '16px',
               fontWeight: 600,
-              backgroundColor: settingsOpen ? theme.highlight : 'transparent',
+              ...(settingsOpen ? { backgroundColor: theme.highlight } : null),
             }}
           >
             Aa
@@ -1708,26 +1885,16 @@ const BookReader: React.FC = () => {
                     onClick={prevPage}
                     disabled={!canGoPrev}
                     aria-label="Previous page"
+                    className="reader-turn-btn"
                     style={{
                       position: 'absolute',
                       left: '12px',
                       top: '50%',
                       transform: 'translateY(-50%)',
-                      width: '40px',
-                      height: '64px',
-                      borderRadius: '10px',
-                      border: 'none',
-                      backgroundColor: 'transparent',
-                      color: theme.mutedText,
-                      opacity: canGoPrev ? 0.75 : 0.18,
-                      cursor: canGoPrev ? 'pointer' : 'default',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
                       zIndex: 20,
                     }}
                   >
-                    <FontAwesomeIcon icon={faChevronLeft} size="lg" />
+                    <FontAwesomeIcon icon={faChevronLeft} />
                   </button>
                 )}
 
@@ -1737,7 +1904,7 @@ const BookReader: React.FC = () => {
                     width: `${spreadWidth}px`,
                     height: `${pageMetrics.pageCardHeight}px`,
                     position: 'relative',
-                    borderRadius: pageMetrics.isPhone ? 0 : '6px',
+                    borderRadius: pageMetrics.isPhone ? 0 : '10px',
                     overflow: 'hidden',
                     backgroundColor: theme.background,
                     boxShadow: pageMetrics.isPhone
@@ -1769,6 +1936,60 @@ const BookReader: React.FC = () => {
                     {renderSpreadSlot(pageIndex)}
                     {renderSpreadSlot(pageIndex + stepSize)}
                   </div>
+
+                  {/* Page curl: drawn over the pages only while a page is turning */}
+                  {settings.pageTurn === 'curl' && (
+                    <>
+                      {!pageMetrics.isPhone && !pageCurl.visible && (
+                        <>
+                          {canGoPrev && (
+                            <div
+                              aria-hidden="true"
+                              onMouseDown={handleCurlEdgeMouseDown(-1)}
+                              style={{
+                                position: 'absolute',
+                                left: 0,
+                                top: 0,
+                                bottom: 0,
+                                width: `${Math.min(Math.max(pageMetrics.horizontalPadding - 4, 16), 56)}px`,
+                                cursor: 'grab',
+                                zIndex: 6,
+                              }}
+                            />
+                          )}
+                          {canGoNext && (
+                            <div
+                              aria-hidden="true"
+                              onMouseDown={handleCurlEdgeMouseDown(1)}
+                              style={{
+                                position: 'absolute',
+                                right: 0,
+                                top: 0,
+                                bottom: 0,
+                                width: `${Math.min(Math.max(pageMetrics.horizontalPadding - 4, 16), 56)}px`,
+                                cursor: 'grab',
+                                zIndex: 6,
+                              }}
+                            />
+                          )}
+                        </>
+                      )}
+                      <canvas
+                        ref={curlCanvasRef}
+                        aria-hidden="true"
+                        style={{
+                          position: 'absolute',
+                          inset: 0,
+                          width: '100%',
+                          height: '100%',
+                          zIndex: 8,
+                          visibility: pageCurl.visible ? 'visible' : 'hidden',
+                          pointerEvents: pageCurl.visible ? 'auto' : 'none',
+                          cursor: pageCurl.visible ? 'grabbing' : undefined,
+                        }}
+                      />
+                    </>
+                  )}
                 </div>
 
                 {/* Right Turn Button (desktop & tablet) */}
@@ -1778,26 +1999,16 @@ const BookReader: React.FC = () => {
                     onClick={nextPage}
                     disabled={!canGoNext}
                     aria-label="Next page"
+                    className="reader-turn-btn"
                     style={{
                       position: 'absolute',
                       right: '12px',
                       top: '50%',
                       transform: 'translateY(-50%)',
-                      width: '40px',
-                      height: '64px',
-                      borderRadius: '10px',
-                      border: 'none',
-                      backgroundColor: 'transparent',
-                      color: theme.mutedText,
-                      opacity: canGoNext ? 0.75 : 0.18,
-                      cursor: canGoNext ? 'pointer' : 'default',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
                       zIndex: 20,
                     }}
                   >
-                    <FontAwesomeIcon icon={faChevronRight} size="lg" />
+                    <FontAwesomeIcon icon={faChevronRight} />
                   </button>
                 )}
               </div>
@@ -1924,331 +2135,71 @@ const BookReader: React.FC = () => {
 
       {/* Audiobook Narration Mini-Bar (Follow Along) */}
       {narrationConfig && (
-        <div
-          style={{
-            flexShrink: 0,
-            display: 'flex',
-            alignItems: 'center',
-            gap: pageMetrics.isPhone ? '6px' : '10px',
-            padding: pageMetrics.isPhone ? '6px 10px' : '6px 16px',
-            backgroundColor: theme.chromeBackground,
-            borderTop: `1px solid ${theme.border}`,
-            backdropFilter: 'blur(12px)',
-            WebkitBackdropFilter: 'blur(12px)',
-            fontSize: '12.5px',
-            color: theme.text,
-            userSelect: 'none',
-            flexWrap: 'nowrap',
-            overflow: 'hidden',
+        <ReaderNarrationBar
+          theme={theme}
+          isPhone={pageMetrics.isPhone}
+          audiobook={narrationConfig.audiobook}
+          sectionIndex={narrationIsActive ? player.sectionIndex : narrationConfig.sectionStart}
+          isPlaying={narrationIsActive && player.isPlaying}
+          currentTime={narrationIsActive ? player.currentTime : 0}
+          duration={narrationIsActive ? player.duration : 0}
+          playbackRate={player.playbackRate}
+          syncState={
+            narrationStatus === 'loading-model' ||
+            narrationStatus === 'matching' ||
+            narrationStatus === 'preparing' ||
+            isResyncing
+              ? 'syncing'
+              : narrationStatus === 'following'
+                ? isFollowingNarration
+                  ? 'following'
+                  : 'detached'
+                : 'failed'
+          }
+          syncLabel={
+            narrationStatus === 'loading-model' && narrationModelProgress !== null
+              ? `Model ${narrationModelProgress}%`
+              : 'Syncing…'
+          }
+          syncTitle={
+            narrationStatus === 'loading-model'
+              ? 'Downloading on-device Whisper speech model (cached for future sessions)'
+              : narrationStatus === 'matching' || narrationStatus === 'preparing' || isResyncing
+                ? 'Matching spoken words to book text'
+                : narrationFailureReason ?? undefined
+          }
+          onPlayPause={() => {
+            if (narrationIsActive) {
+              player.togglePlayPause();
+            } else {
+              player.playAudiobookSection(narrationConfig.audiobook, narrationConfig.sectionStart, 0, true);
+            }
           }}
-        >
-          {/* Play / Pause */}
-          <button
-            type="button"
-            onClick={() => {
-              if (player.audiobook?.id === narrationConfig.audiobook.id) {
-                player.togglePlayPause();
-              } else {
-                const startSec = narrationConfig.sectionStart;
-                player.playAudiobookSection(narrationConfig.audiobook, startSec, 0, true);
-              }
-            }}
-            aria-label={
-              player.audiobook?.id === narrationConfig.audiobook.id && player.isPlaying
-                ? 'Pause narration'
-                : 'Play narration'
+          onSkip={player.skip}
+          onSeek={player.seek}
+          onCycleRate={player.cyclePlaybackRate}
+          onSelectSection={(nextIdx) => {
+            if (narrationIsActive) {
+              player.selectSection(nextIdx, 0, player.isPlaying);
+            } else {
+              player.playAudiobookSection(narrationConfig.audiobook, nextIdx, 0, true);
             }
-            style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: '16px',
-              border: 'none',
-              backgroundColor: theme.accent,
-              color: '#FFFFFF',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              flexShrink: 0,
-            }}
-          >
-            <FontAwesomeIcon
-              icon={
-                player.audiobook?.id === narrationConfig.audiobook.id && player.isPlaying
-                  ? faPause
-                  : faPlay
-              }
-              size="sm"
-            />
-          </button>
-
-          {/* Skip -15 / +15 */}
-          <button
-            type="button"
-            onClick={() => player.skip(-15)}
-            title="Back 15 seconds"
-            aria-label="Back 15 seconds"
-            style={{
-              border: 'none',
-              background: 'transparent',
-              color: theme.text,
-              opacity: 0.85,
-              cursor: 'pointer',
-              padding: '4px 6px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '3px',
-              fontSize: '11.5px',
-              flexShrink: 0,
-            }}
-          >
-            <FontAwesomeIcon icon={faBackward} size="xs" />
-            <span>15</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => player.skip(15)}
-            title="Forward 15 seconds"
-            aria-label="Forward 15 seconds"
-            style={{
-              border: 'none',
-              background: 'transparent',
-              color: theme.text,
-              opacity: 0.85,
-              cursor: 'pointer',
-              padding: '4px 6px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '3px',
-              fontSize: '11.5px',
-              flexShrink: 0,
-            }}
-          >
-            <FontAwesomeIcon icon={faForward} size="xs" />
-            <span>15</span>
-          </button>
-
-          {/* Speed */}
-          {!pageMetrics.isPhone && (
-            <button
-              type="button"
-              onClick={player.cyclePlaybackRate}
-              title="Change playback speed"
-              aria-label="Change playback speed"
-              style={{
-                border: `1px solid ${theme.border}`,
-                background: 'transparent',
-                color: theme.text,
-                borderRadius: '6px',
-                padding: '3px 7px',
-                fontSize: '11.5px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px',
-                flexShrink: 0,
-                fontVariantNumeric: 'tabular-nums',
-              }}
-            >
-              <FontAwesomeIcon icon={faGauge} size="xs" />
-              <span>{player.playbackRate}x</span>
-            </button>
-          )}
-
-          {/* Section Picker */}
-          <select
-            aria-label="Audiobook section"
-            value={
-              player.audiobook?.id === narrationConfig.audiobook.id
-                ? player.sectionIndex
-                : narrationConfig.sectionStart
-            }
-            onChange={(e) => {
-              const nextIdx = Number(e.target.value);
-              if (player.audiobook?.id === narrationConfig.audiobook.id) {
-                player.selectSection(nextIdx, 0, player.isPlaying);
-              } else {
-                player.playAudiobookSection(narrationConfig.audiobook, nextIdx, 0, true);
-              }
-              setIsFollowingNarration(true);
-            }}
-            style={{
-              flex: 1,
-              minWidth: 0,
-              maxWidth: '280px',
-              padding: '4px 8px',
-              borderRadius: '7px',
-              border: `1px solid ${theme.border}`,
-              backgroundColor: theme.pageBackground,
-              color: theme.text,
-              fontSize: '12px',
-              textOverflow: 'ellipsis',
-              overflow: 'hidden',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {narrationConfig.audiobook.sections.map((sec, idx) => (
-              <option key={sec.id} value={idx}>
-                {sec.title || `Section ${sec.sectionNumber}`}
-              </option>
-            ))}
-          </select>
-
-          <div style={{ flex: 1, minWidth: 0 }} />
-
-          {/* Live Sync / Follow Status */}
-          {narrationStatus === 'loading-model' ||
-          narrationStatus === 'matching' ||
-          narrationStatus === 'preparing' ||
-          isResyncing ? (
-            <div
-              title={
-                narrationStatus === 'loading-model'
-                  ? 'Downloading on-device Whisper speech model (cached for future sessions)'
-                  : 'Matching spoken words to book text'
-              }
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                fontSize: '12px',
-                color: theme.mutedText,
-                whiteSpace: 'nowrap',
-                flexShrink: 0,
-              }}
-            >
-              <span
-                style={{
-                  width: '12px',
-                  height: '12px',
-                  borderRadius: '50%',
-                  border: `2px solid ${theme.border}`,
-                  borderTopColor: theme.accent,
-                  display: 'inline-block',
-                  animation: 'reader-spin 0.8s linear infinite',
-                }}
-              />
-              <span>
-                {narrationStatus === 'loading-model' && narrationModelProgress !== null
-                  ? `Model ${narrationModelProgress}%`
-                  : 'Syncing…'}
-              </span>
-            </div>
-          ) : narrationStatus === 'following' ? (
-            isFollowingNarration ? (
-              <span
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '5px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  color: theme.accent,
-                  whiteSpace: 'nowrap',
-                  flexShrink: 0,
-                }}
-              >
-                <span
-                  style={{
-                    width: '7px',
-                    height: '7px',
-                    borderRadius: '50%',
-                    backgroundColor: theme.accent,
-                    display: 'inline-block',
-                  }}
-                />
-                {!pageMetrics.isPhone && <span>Following</span>}
-              </span>
-            ) : (
-              <button
-                type="button"
-                onClick={resumeFollowingNarration}
-                style={{
-                  border: 'none',
-                  borderRadius: '999px',
-                  padding: '4px 10px',
-                  backgroundColor: theme.accent,
-                  color: '#FFFFFF',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                  flexShrink: 0,
-                }}
-              >
-                Follow
-              </button>
+            setIsFollowingNarration(true);
+          }}
+          onFollow={resumeFollowingNarration}
+          onResync={handleResyncNarration}
+          onOpenAudiobook={() =>
+            navigate(
+              `/profile/${narrationConfig.audiobook.philosopherUsername}/audiobooks/${narrationConfig.audiobook.id}`
             )
-          ) : (
-            <button
-              type="button"
-              onClick={handleResyncNarration}
-              title={narrationFailureReason ?? 'Try matching narration again'}
-              style={{
-                border: `1px solid ${theme.border}`,
-                borderRadius: '999px',
-                padding: '4px 10px',
-                backgroundColor: 'transparent',
-                color: theme.mutedText,
-                fontSize: '12px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                whiteSpace: 'nowrap',
-                flexShrink: 0,
-              }}
-            >
-              <FontAwesomeIcon icon={faRotateRight} size="xs" />
-              <span>Sync</span>
-            </button>
-          )}
-
-          {/* Open Audiobook Player Page */}
-          <button
-            type="button"
-            onClick={() =>
-              navigate(
-                `/profile/${narrationConfig.audiobook.philosopherUsername}/audiobooks/${narrationConfig.audiobook.id}`
-              )
-            }
-            title="Open Audiobook page"
-            aria-label="Open Audiobook page"
-            style={{
-              ...iconBtnStyle,
-              height: '30px',
-              minWidth: '30px',
-              padding: '0 6px',
-              color: theme.mutedText,
-            }}
-          >
-            <FontAwesomeIcon icon={faHeadphones} size="sm" />
-          </button>
-
-          {/* Stop Audio */}
-          <button
-            type="button"
-            onClick={() => {
-              player.stop();
-              setNarrationDismissed(true);
-              spokenRangeRef.current = null;
-              setSpokenRange(null);
-            }}
-            title="Stop audiobook"
-            aria-label="Stop audiobook"
-            style={{
-              ...iconBtnStyle,
-              height: '30px',
-              minWidth: '30px',
-              padding: '0 6px',
-              color: theme.mutedText,
-            }}
-          >
-            <FontAwesomeIcon icon={faXmark} size="sm" />
-          </button>
-        </div>
+          }
+          onClose={() => {
+            player.stop();
+            setNarrationDismissed(true);
+            spokenRangeRef.current = null;
+            setSpokenRange(null);
+          }}
+        />
       )}
 
       {/* Subtle Narration Toast */}
@@ -2257,7 +2208,7 @@ const BookReader: React.FC = () => {
           role="status"
           style={{
             position: 'fixed',
-            bottom: narrationConfig ? '106px' : '58px',
+            bottom: narrationConfig ? `${58 + READER_NARRATION_BAR_HEIGHT}px` : '58px',
             left: '50%',
             transform: 'translateX(-50%)',
             zIndex: 650,
@@ -2281,12 +2232,12 @@ const BookReader: React.FC = () => {
       {!loadingSource && !fetchError && doc && (
         <footer
           style={{
-            height: '42px',
+            height: '46px',
             flexShrink: 0,
             display: 'flex',
             alignItems: 'center',
-            gap: '14px',
-            padding: '0 18px',
+            gap: '16px',
+            padding: '0 20px',
             backgroundColor: theme.chromeBackground,
             borderTop: `1px solid ${theme.border}`,
             fontSize: '12px',
@@ -2320,10 +2271,17 @@ const BookReader: React.FC = () => {
                 value={Math.min(pageIndex, Math.max(totalSlots - 1, 0))}
                 onChange={(e) => goToPage(Number(e.target.value))}
                 disabled={totalSlots <= 1}
+                className="reader-range"
                 style={{
                   flex: 1,
-                  accentColor: theme.accent,
                   cursor: totalSlots > 1 ? 'pointer' : 'default',
+                  ...({
+                    '--reader-range-fill': `${
+                      totalSlots > 1
+                        ? (Math.min(pageIndex, totalSlots - 1) / (totalSlots - 1)) * 100
+                        : 0
+                    }%`,
+                  } as React.CSSProperties),
                 }}
               />
               <span style={{ whiteSpace: 'nowrap' }}>
@@ -2346,7 +2304,7 @@ const BookReader: React.FC = () => {
                   style={{
                     width: `${progressPercent}%`,
                     height: '100%',
-                    backgroundColor: theme.accent,
+                    backgroundColor: colors.blue,
                     transition: 'width 0.12s linear',
                   }}
                 />
@@ -2672,6 +2630,90 @@ const BookReader: React.FC = () => {
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
           }
+          /* Chrome buttons: quiet until hovered, then filled like the site's icon buttons. */
+          .reader-icon-btn {
+            background-color: transparent;
+            color: var(--reader-ink);
+          }
+          .reader-icon-btn:hover,
+          .reader-icon-btn:focus-visible {
+            background-color: var(--reader-fill);
+            color: var(--reader-on-fill);
+            outline: none;
+          }
+          .reader-turn-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 1px solid var(--reader-border);
+            background-color: var(--reader-surface);
+            color: var(--reader-ink);
+            box-shadow: 0 2px 8px var(--reader-shadow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+          }
+          .reader-turn-btn:hover:not(:disabled),
+          .reader-turn-btn:focus-visible:not(:disabled) {
+            background-color: var(--reader-fill);
+            border-color: var(--reader-fill);
+            color: var(--reader-on-fill);
+            outline: none;
+          }
+          .reader-turn-btn:disabled {
+            opacity: 0.3;
+            cursor: default;
+            box-shadow: none;
+          }
+          /* Reading-progress slider: thin rounded track filled up to the thumb. */
+          .reader-range {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 18px;
+            margin: 0;
+            background: transparent;
+          }
+          .reader-range::-webkit-slider-runnable-track {
+            height: 4px;
+            border-radius: 2px;
+            background: linear-gradient(
+              to right,
+              var(--reader-fill) var(--reader-range-fill, 0%),
+              var(--reader-border) var(--reader-range-fill, 0%)
+            );
+          }
+          .reader-range::-moz-range-track {
+            height: 4px;
+            border-radius: 2px;
+            background: var(--reader-border);
+          }
+          .reader-range::-moz-range-progress {
+            height: 4px;
+            border-radius: 2px;
+            background: var(--reader-fill);
+          }
+          .reader-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            margin-top: -5px;
+            border-radius: 50%;
+            border: 2px solid var(--reader-surface);
+            background: var(--reader-fill);
+            box-shadow: 0 1px 4px var(--reader-shadow);
+          }
+          .reader-range::-moz-range-thumb {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            border: 2px solid var(--reader-surface);
+            background: var(--reader-fill);
+            box-shadow: 0 1px 4px var(--reader-shadow);
+          }
+          .reader-range:disabled::-webkit-slider-thumb { opacity: 0.4; }
         `}
       </style>
     </div>

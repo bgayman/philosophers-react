@@ -7,7 +7,6 @@ import {
   faPlay,
   faPause,
   faDownload,
-  faBookOpen,
 } from '@fortawesome/free-solid-svg-icons';
 import { useParams, useNavigate } from 'react-router-dom';
 import colors from './color';
@@ -18,6 +17,7 @@ import Spacer from './Spacer';
 import LoadingBounce from './LoadingBounce';
 import AudioPlaybackControls from './AudioPlaybackControls';
 import Modal from './Modal';
+import FollowTextIcon from './components/FollowTextIcon';
 import { AudiobookQuery, AudiobookQueryVariables } from './gql/graphql';
 import { useAccount } from './account/AccountContext';
 import { useAudiobookPlayer } from './audiobook/AudiobookPlayerContext';
@@ -336,7 +336,7 @@ const Audiobook = () => {
                 whiteSpace: 'nowrap',
               }}
             >
-              <FontAwesomeIcon icon={faBookOpen} size="sm" />
+              <FollowTextIcon />
               <span>View Text</span>
             </button>
           )}
@@ -476,7 +476,7 @@ const Audiobook = () => {
                     cursor: 'pointer',
                   }}
                 >
-                  <FontAwesomeIcon icon={faBookOpen} size="sm" />
+                  <FollowTextIcon />
                   <span>View Text</span>
                 </button>
               )}

@@ -6,6 +6,7 @@ import {
   READER_THEMES,
   ReaderFont,
   ReaderLayout,
+  ReaderPageTurn,
   ReaderLineSpacing,
   ReaderMargins,
   ReaderSettings,
@@ -338,6 +339,25 @@ export const ReaderSettingsPopover: React.FC<ReaderSettingsPopoverProps> = ({
           ))}
         </div>
       </div>
+
+      {/* Page Turn */}
+      {settings.layout === 'pages' && (
+        <div style={{ marginBottom: '14px' }}>
+          <div style={sectionLabelStyle}>Page Turn</div>
+          <div style={{ ...segmentGroupStyle, gridTemplateColumns: 'repeat(2, 1fr)' }}>
+            {(['curl', 'slide'] as ReaderPageTurn[]).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => update('pageTurn', mode)}
+                style={segmentBtnStyle(settings.pageTurn === mode)}
+              >
+                {mode === 'curl' ? 'Curl' : 'Slide'}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Line Spacing */}
       <div style={{ marginBottom: '14px' }}>

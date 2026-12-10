@@ -15,7 +15,7 @@ interface TypesetLineRowProps {
   onHighlightClick?: (highlight: HighlightItem, rect: DOMRect) => void;
 }
 
-const HIGHLIGHT_FILL = 'rgba(255, 204, 0, 0.28)';
+export const HIGHLIGHT_FILL = 'rgba(255, 204, 0, 0.28)';
 
 interface HighlightedPiece {
   text: string;
@@ -23,7 +23,7 @@ interface HighlightedPiece {
   isSpoken: boolean;
 }
 
-function splitTextByHighlights(
+export function splitTextByHighlights(
   text: string,
   segCharStart: number,
   overlapping: HighlightItem[],

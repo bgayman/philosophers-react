@@ -2,6 +2,8 @@ export type ReaderFont = 'newYork' | 'charter' | 'iowan' | 'georgia' | 'system' 
 export type ReaderLineSpacing = 'tight' | 'normal' | 'loose';
 export type ReaderMargins = 'narrow' | 'normal' | 'wide';
 export type ReaderLayout = 'scroll' | 'pages';
+/** How a page turns in the pages layout: the paper curl, or a flat slide. */
+export type ReaderPageTurn = 'curl' | 'slide';
 export type ConcreteReaderThemeId = 'paper' | 'light' | 'sepia' | 'dark';
 export type ReaderThemeId = 'auto' | ConcreteReaderThemeId;
 
@@ -13,6 +15,7 @@ export interface ReaderSettings {
   justified: boolean;
   hyphenation: boolean;
   layout: ReaderLayout;
+  pageTurn: ReaderPageTurn;
   showsPageNumbers: boolean;
   theme: ReaderThemeId;
   /** True once the user explicitly selected a theme swatch (distinguishes legacy default 'light' from an explicit choice). */
@@ -197,6 +200,7 @@ export function defaultReaderSettings(): ReaderSettings {
     justified: isWide,
     hyphenation: true,
     layout: 'pages',
+    pageTurn: 'curl',
     showsPageNumbers: false,
     theme: 'auto',
   };

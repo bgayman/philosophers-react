@@ -1,9 +1,10 @@
 import { useRef } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlay, faPause, faForward, faBackward, faGauge, faBookOpen } from '@fortawesome/free-solid-svg-icons';
+import { faPlay, faPause, faForward, faBackward, faGauge } from '@fortawesome/free-solid-svg-icons';
 import colors from './color';
 import theme from './theme';
 import Spacer from './Spacer';
+import FollowTextIcon from './components/FollowTextIcon';
 
 interface AudioPlaybackControlsProps {
   currentTime: number;
@@ -223,7 +224,7 @@ const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
               whiteSpace: 'nowrap',
             }}
           >
-            <FontAwesomeIcon icon={faBookOpen} size="sm" />
+            <FollowTextIcon />
             <span>Text</span>
           </button>
         ) : (
