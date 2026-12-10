@@ -4,6 +4,7 @@ import { gql, useLazyQuery } from '@apollo/client';
 import { SearchQuotesQuery, SearchQuotesQueryVariables } from './gql/graphql';
 import QuoteRow from './QuoteRow';
 import LoadingBounce from './LoadingBounce';
+import theme from './theme';
 
 export const SEARCH_QUOTES = gql`
   query SearchQuotes($search: String!) {
@@ -62,7 +63,7 @@ export const QuoteList: React.FC<QuoteListProps> = ({ searchTerm }) => {
                 <div style={{
                     padding: '20px',
                     textAlign: 'center',
-                    color: '#666'
+                    color: theme.textMuted
                 }}>
                     No quotes found matching "{searchTerm}"
                 </div>

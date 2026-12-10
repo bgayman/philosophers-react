@@ -11,7 +11,7 @@ import PostInput from './PostInput';
 import Profile from './Profile';
 import { User } from './User';
 import Modal from './Modal';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Category from './Category';
 import Quote from './Quote';
 import ScrollToTop from './ScrollToTop';
@@ -53,8 +53,13 @@ const AppContent: React.FC = () => {
   const isTablet = useMediaQuery({ query: '(min-width: 601px) and (max-width: 900px)' });
   const isDesktop = useMediaQuery({ query: '(min-width: 901px)' });
   const location = useLocation();
+  const navigate = useNavigate();
   const state = location.state as { backgroundLocation?: Location };
-  const handlePost = (text: string) => { }
+  const handlePost = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    navigate('/', { state: { composePostText: trimmed, composeNonce: `${Date.now()}` } });
+  };
   const isReaderRoute = /^\/(read\/\d+|profile\/[^/]+\/ebooks\/\d+)\/?$/.test(location.pathname);
 
   return (
