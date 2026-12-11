@@ -204,6 +204,18 @@ export const AudiobookPlayerProvider: React.FC<{ children: React.ReactNode }> = 
     );
     audio.currentTime = clamped;
     setCurrentTime(clamped);
+    if ('mediaSession' in navigator && 'setPositionState' in navigator.mediaSession
+        && Number.isFinite(audio.duration) && audio.duration > 0) {
+      try {
+        navigator.mediaSession.setPositionState({
+          duration: audio.duration,
+          playbackRate: audio.playbackRate || 1,
+          position: Math.min(clamped, audio.duration),
+        });
+      } catch {
+        // The system's scrubber is a nicety.
+      }
+    }
   }, []);
 
   const skip = useCallback(
@@ -250,6 +262,89 @@ export const AudiobookPlayerProvider: React.FC<{ children: React.ReactNode }> = 
   }, [persistCurrentPosition]);
 
   const currentSection = audiobook?.sections[sectionIndex] ?? null;
+
+  // The system's Now Playing display (lock screen, Control Centre, the menu bar, media keys): show the cover,
+  // title and section there, and let its buttons drive the player.
+  const sectionTitle = currentSection?.title ?? null;
+  useEffect(() => {
+    if (!('mediaSession' in navigator)) return;
+    if (!audiobook) {
+      navigator.mediaSession.metadata = null;
+      navigator.mediaSession.playbackState = 'none';
+      return;
+    }
+    const cover = `https://philosophersapi.com/Images/LibriVox/${audiobook.id}.jpg`;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: sectionTitle || audiobook.title,
+      artist: audiobook.philosopherName,
+      album: audiobook.title,
+      artwork: [{ src: cover, sizes: '1024x1024', type: 'image/jpeg' }],
+    });
+  }, [audiobook, sectionTitle]);
+
+  useEffect(() => {
+    if (!('mediaSession' in navigator) || !audiobook) return;
+    navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+    const audio = audioRef.current;
+    // The scrubber: a browser refuses a position past the duration, or a duration it can't use.
+    if (audio && duration > 0 && Number.isFinite(duration) && 'setPositionState' in navigator.mediaSession) {
+      try {
+        navigator.mediaSession.setPositionState({
+          duration,
+          playbackRate,
+          position: Math.min(Math.max(audio.currentTime || 0, 0), duration),
+        });
+      } catch {
+        // Not worth interrupting playback over.
+      }
+    }
+  }, [audiobook, isPlaying, duration, playbackRate, sectionIndex]);
+
+  useEffect(() => {
+    if (!('mediaSession' in navigator)) return;
+    const session = navigator.mediaSession;
+    const adjacentSection = (step: 1 | -1) => {
+      const book = audiobookRef.current;
+      if (!book) return -1;
+      for (let i = sectionIndexRef.current + step; i >= 0 && i < book.sections.length; i += step) {
+        if (book.sections[i]?.listenURL) return i;
+      }
+      return -1;
+    };
+    const handlers: [MediaSessionAction, MediaSessionActionHandler][] = [
+      ['play', () => { if (audioRef.current?.paused) togglePlayPause(); }],
+      ['pause', () => { if (audioRef.current && !audioRef.current.paused) togglePlayPause(); }],
+      ['seekbackward', (details) => skip(-(details.seekOffset || 15))],
+      ['seekforward', (details) => skip(details.seekOffset || 30)],
+      ['seekto', (details) => { if (typeof details.seekTime === 'number') seek(details.seekTime); }],
+      ['previoustrack', () => {
+        // Like a music player: back to the start of this section unless already near it.
+        const previous = adjacentSection(-1);
+        if ((audioRef.current?.currentTime ?? 0) > 5 || previous < 0) seek(0);
+        else selectSection(previous, 0, true);
+      }],
+      ['nexttrack', () => {
+        const next = adjacentSection(1);
+        if (next >= 0) selectSection(next, 0, true);
+      }],
+    ];
+    for (const [action, handler] of handlers) {
+      try {
+        session.setActionHandler(action, handler);
+      } catch {
+        // A browser that doesn't know an action throws; the others still apply.
+      }
+    }
+    return () => {
+      for (const [action] of handlers) {
+        try {
+          session.setActionHandler(action, null);
+        } catch {
+          // As above.
+        }
+      }
+    };
+  }, [togglePlayPause, skip, seek, selectSection]);
 
   return (
     <AudiobookPlayerContext.Provider
