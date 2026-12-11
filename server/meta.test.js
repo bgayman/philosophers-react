@@ -48,3 +48,14 @@ test('inject replaces the block and the title, and nothing else', () => {
 test('html without markers is returned unchanged', () => {
   assert.strictEqual(inject('<head><title>x</title></head>', { title: 'y' }, '/quote/1'), '<head><title>x</title></head>');
 });
+
+test('a post page names its card and links its activity object', () => {
+  const post = renderTags({
+    image: 'https://a.example/i.png', imageWidth: 1200, imageHeight: 630, card: 'summary',
+    activity: 'https://api.example/activity/1',
+  });
+  assert.match(post, /twitter:card" content="summary"/);
+  assert.match(post, /<link rel="alternate" type="application\/activity\+json" href="https:\/\/api\.example\/activity\/1" \/>/);
+  const plain = renderTags({ card: 'huge', activity: 'javascript:alert(1)' });
+  assert.doesNotMatch(plain, /activity\+json|huge/);
+});

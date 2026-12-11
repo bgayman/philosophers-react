@@ -47,6 +47,8 @@ function normalize(meta, pathname) {
     imageAlt: text(source.imageAlt, DEFAULT_META.imageAlt),
     type: /^[a-z.]+$/.test(source.type || '') ? source.type : DEFAULT_META.type,
     canonical: isHttpUrl(source.canonical) ? source.canonical : SITE + (pathname === '/' ? '' : pathname),
+    card: source.card === 'summary' || source.card === 'summary_large_image' ? source.card : null,
+    activity: isHttpUrl(source.activity) ? source.activity : null,
   };
 }
 
@@ -55,7 +57,9 @@ function renderTags(meta) {
   const m = normalize(meta, '/');
   const e = escapeHtml;
   // A wide picture gets the large card; portraits and covers get the small one, which doesn't crop them badly.
+  // The API can name the card itself.
   const wide = m.imageWidth && m.imageHeight && m.imageWidth / m.imageHeight >= 1.5;
+  const card = m.card || (wide ? 'summary_large_image' : 'summary');
   const lines = [
     `<meta name="description" content="${e(m.description)}" />`,
     `<link rel="canonical" href="${e(m.canonical)}" />`,
@@ -68,11 +72,13 @@ function renderTags(meta) {
     m.imageWidth ? `<meta property="og:image:width" content="${m.imageWidth}" />` : null,
     m.imageHeight ? `<meta property="og:image:height" content="${m.imageHeight}" />` : null,
     `<meta property="og:image:alt" content="${e(m.imageAlt)}" />`,
-    `<meta name="twitter:card" content="${wide ? 'summary_large_image' : 'summary'}" />`,
+    `<meta name="twitter:card" content="${card}" />`,
     `<meta name="twitter:title" content="${e(m.title)}" />`,
     `<meta name="twitter:description" content="${e(m.description)}" />`,
     `<meta name="twitter:image" content="${e(m.image)}" />`,
     `<meta name="twitter:image:alt" content="${e(m.imageAlt)}" />`,
+    // Messages shows a page with this link as a post, with the description as its text (Apple TN3156).
+    m.activity ? `<link rel="alternate" type="application/activity+json" href="${e(m.activity)}" />` : null,
   ];
   return lines.filter(Boolean).join('');
 }
