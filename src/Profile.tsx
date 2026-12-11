@@ -23,6 +23,7 @@ import QuoteImage from './QuoteImage';
 import FaceFocusedImage from './FaceFocusedImage';
 import { QuoteWithDates } from './Quote';
 import PhilosopherBirthplaceModal from './PhilosopherBirthplaceModal';
+import usePageTitle from './usePageTitle';
 
 type RandomQuote = GetQuotesQuery['randomQuotes'][number];
 
@@ -148,19 +149,7 @@ const Profile: React.FC = () => {
         }
     }, [username, isCurrentUser]);
 
-    React.useEffect(() => {
-        const originalTitle = document.title;
-
-        if (isCurrentUser && User.current) {
-            document.title = `${User.current!.name} - Philosophers`;
-        } else if (data?.philosopherByUsername) {
-            document.title = `${data.philosopherByUsername.name} - Philosophers`;
-        }
-
-        return () => {
-            document.title = originalTitle;
-        };
-    }, [data, isCurrentUser]);
+    usePageTitle(isCurrentUser && User.current ? User.current.name : data?.philosopherByUsername?.name);
 
     // For current user's profile
     const renderCurrentUserProfile = () => {

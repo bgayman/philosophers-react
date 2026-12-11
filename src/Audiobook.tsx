@@ -26,6 +26,7 @@ import {
   findGutenbergTextForSection,
   sortAudiobookSections,
 } from './audiobook/gutenbergText';
+import usePageTitle from './usePageTitle';
 
 const AUDIOBOOK_QUERY = gql`
   query Audiobook($idString: String!) {
@@ -123,6 +124,7 @@ const Audiobook = () => {
   );
 
   const { philosopher, audiobook } = data?.philosopherByAudiobookID || {};
+  usePageTitle(audiobook?.title);
 
   const sortedSections = useMemo(
     () => sortAudiobookSections(audiobook?.sections ?? []),

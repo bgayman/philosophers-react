@@ -9,6 +9,7 @@ import IconButton from './IconButton';
 import theme from './theme';
 import Spacer from './Spacer';
 import LoadingBounce from './LoadingBounce';
+import usePageTitle from './usePageTitle';
 
 const QUOTE_QUERY = gql`
   query Quote($idString: String!) {
@@ -105,6 +106,7 @@ const Quote: React.FC = () => {
         QUOTE_QUERY,
         { variables: { idString: quoteId ?? '' } }
     );
+    usePageTitle(data?.quote?.philosopher?.name ? `${data.quote.philosopher.name} quote` : null);
     const navigate = useNavigate();
     const handleBack = () => {
         navigate(-1);

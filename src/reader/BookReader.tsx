@@ -48,6 +48,7 @@ import {
 import { ReaderContentsDrawer } from './ReaderContentsDrawer';
 import { ReaderCoverPageView, ReaderPageView, TypesetLineRow } from './ReaderPageView';
 import { ReaderSettingsPopover } from './ReaderSettingsPopover';
+import usePageTitle from '../usePageTitle';
 
 const API_BASE = 'https://philosophersapi.com';
 const PROGRESS_STORAGE_KEY = 'philosophers_reader_progress_v1';
@@ -369,15 +370,7 @@ const BookReader: React.FC = () => {
   }, [bookId, routeState?.book, routeState?.jumpToCharOffset]);
 
   // Update browser tab title while reading
-  useEffect(() => {
-    const prevTitle = document.title;
-    if (meta?.title) {
-      document.title = `${meta.title} — Philosophers`;
-    }
-    return () => {
-      document.title = prevTitle;
-    };
-  }, [meta?.title]);
+  usePageTitle(meta?.title);
 
   const handleSettingsChange = useCallback(
     (next: ReaderSettings) => {

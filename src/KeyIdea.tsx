@@ -16,6 +16,7 @@ import KeyIdeaRow, {
     comparePhilosophersChronologically,
     useKeyIdeaConnections,
 } from './KeyIdeaRow';
+import usePageTitle from './usePageTitle';
 
 const KEY_IDEA_QUERY = gql`
   query KeyIdea($idString: String!) {
@@ -103,6 +104,7 @@ const KeyIdea = () => {
             variables: { idString: keyIdeaId ?? '' }
         }
     );
+    usePageTitle(data?.keyIdea?.philosopher?.name ? `${data.keyIdea.philosopher.name} key idea` : null);
     const svgRef = React.useRef<SVGSVGElement>(null);
     const [curves, setCurves] = React.useState<{ agreeing: string[], disagreeing: string[] }>({
         agreeing: [],

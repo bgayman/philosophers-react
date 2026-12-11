@@ -1,6 +1,6 @@
 {
-  "short_name": "React App",
-  "name": "Create React App Sample",
+  "short_name": "Philosophers",
+  "name": "Philosophers",
   "icons": [
     {
       "src": "favicon.ico",
@@ -20,6 +20,7 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  "theme_color": "#F8F9FB",
+  "background_color": "#F8F9FB",
+  "description": "Quotes, key ideas, ebooks and audiobooks from history’s great philosophers."
 }

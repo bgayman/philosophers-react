@@ -1,0 +1,176 @@
+'use strict';
+// Serves the built website: static files, the MapKit token, and index.html for every app route, with the
+// page's own preview tags written in (see meta.js). No dependencies beyond Node itself.
+
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const zlib = require('zlib');
+const { hasOwnMeta, inject } = require('./meta');
+
+const PORT = Number(process.env.PORT || 80);
+const ROOT = path.resolve(process.env.STATIC_ROOT || path.join(__dirname, '..', 'build'));
+const META_API = process.env.META_API || 'https://philosophersapi.com/api/meta';
+const META_TIMEOUT_MS = 1500;
+const META_TTL_MS = 10 * 60 * 1000;
+const META_CACHE_MAX = 5000;
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.map': 'application/json; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
+  '.wasm': 'application/wasm',
+  '.webmanifest': 'application/manifest+json',
+};
+const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.map', '.txt', '.xml', '.svg', '.webmanifest']);
+
+const indexPath = path.join(ROOT, 'index.html');
+let indexHtml = null;
+const readIndex = () => {
+  if (indexHtml === null) indexHtml = fs.readFileSync(indexPath, 'utf8');
+  return indexHtml;
+};
+
+// ---- page metadata ----
+const metaCache = new Map(); // pathname -> { at, meta }
+
+async function fetchMeta(pathname) {
+  const cached = metaCache.get(pathname);
+  if (cached && Date.now() - cached.at < META_TTL_MS) return cached.meta;
+  let meta = null;
+  try {
+    const response = await fetch(`${META_API}?path=${encodeURIComponent(pathname)}`, {
+      signal: AbortSignal.timeout(META_TIMEOUT_MS),
+      headers: { accept: 'application/json' },
+    });
+    if (response.ok) meta = await response.json();
+  } catch (error) {
+    meta = null; // A page is never held up or failed by its preview tags.
+  }
+  if (meta) {
+    if (metaCache.size >= META_CACHE_MAX) metaCache.delete(metaCache.keys().next().value);
+    metaCache.set(pathname, { at: Date.now(), meta });
+  }
+  return meta;
+}
+
+// ---- responses ----
+const gzipCache = new Map(); // file path -> { mtimeMs, body }
+
+function send(req, res, status, headers, body) {
+  res.writeHead(status, { 'content-length': Buffer.byteLength(body), ...headers });
+  res.end(req.method === 'HEAD' ? undefined : body);
+}
+
+function sendCompressed(req, res, status, headers, body) {
+  const accepts = /\bgzip\b/.test(req.headers['accept-encoding'] || '');
+  const out = accepts ? zlib.gzipSync(body) : Buffer.from(body);
+  send(req, res, status, { ...headers, vary: 'Accept-Encoding', ...(accepts ? { 'content-encoding': 'gzip' } : {}) }, out);
+}
+
+/** The file a URL path names under ROOT, or null if there is none (or the path tries to leave ROOT). */
+function resolveFile(pathname) {
+  let decoded;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch (error) {
+    return null;
+  }
+  if (decoded.includes('\0')) return null;
+  const file = path.join(ROOT, path.normalize('/' + decoded));
+  if (file !== ROOT && !file.startsWith(ROOT + path.sep)) return null;
+  try {
+    const stat = fs.statSync(file);
+    return stat.isFile() ? { file, stat } : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+function serveFile(req, res, pathname, { file, stat }) {
+  const ext = path.extname(file).toLowerCase();
+  const etag = `"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`;
+  const headers = {
+    'content-type': TYPES[ext] || 'application/octet-stream',
+    etag,
+    'last-modified': stat.mtime.toUTCString(),
+    'cache-control': pathname.startsWith('/static/') ? 'public, max-age=31536000, immutable' : 'public, max-age=300',
+  };
+  if (req.headers['if-none-match'] === etag) {
+    res.writeHead(304, headers);
+    return res.end();
+  }
+  if (COMPRESSIBLE.has(ext) && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+    let entry = gzipCache.get(file);
+    if (!entry || entry.mtimeMs !== stat.mtimeMs) {
+      entry = { mtimeMs: stat.mtimeMs, body: zlib.gzipSync(fs.readFileSync(file)) };
+      gzipCache.set(file, entry);
+    }
+    return send(req, res, 200, { ...headers, vary: 'Accept-Encoding', 'content-encoding': 'gzip' }, entry.body);
+  }
+  res.writeHead(200, { ...headers, 'content-length': stat.size, ...(COMPRESSIBLE.has(ext) ? { vary: 'Accept-Encoding' } : {}) });
+  if (req.method === 'HEAD') return res.end();
+  fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
+}
+
+async function serveApp(req, res, pathname) {
+  let html = readIndex();
+  if (hasOwnMeta(pathname)) {
+    const meta = await fetchMeta(pathname);
+    if (meta) html = inject(html, meta, pathname);
+  }
+  sendCompressed(req, res, 200, { 'content-type': TYPES['.html'], 'cache-control': 'no-cache' }, html);
+}
+
+async function handle(req, res) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    return send(req, res, 405, { allow: 'GET, HEAD', 'content-type': 'text/plain' }, 'Method Not Allowed');
+  }
+  const pathname = (req.url || '/').split('?')[0].split('#')[0] || '/';
+
+  if (pathname === '/mapkit-token') {
+    const host = (req.headers.host || '').split(':')[0].toLowerCase();
+    const token = host === 'philosophers.app' ? process.env.MAPKIT_JS_TOKEN_APP : process.env.MAPKIT_JS_TOKEN;
+    return send(req, res, 200, { 'content-type': 'text/plain', 'cache-control': 'no-store' }, token || '');
+  }
+
+  const found = pathname === '/' || pathname === '/index.html' ? null : resolveFile(pathname);
+  if (found) return serveFile(req, res, pathname, found);
+
+  // A missing asset is a 404, not the app: otherwise a stale script URL would be answered with HTML.
+  if (pathname.startsWith('/static/') || /\.(js|mjs|css|map|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|wasm|json|txt|xml)$/i.test(pathname)) {
+    return send(req, res, 404, { 'content-type': 'text/plain' }, 'Not Found');
+  }
+  return serveApp(req, res, pathname);
+}
+
+const server = http.createServer((req, res) => {
+  handle(req, res).catch((error) => {
+    console.error(error);
+    if (!res.headersSent) res.writeHead(500, { 'content-type': 'text/plain' });
+    res.end('Internal Server Error');
+  });
+});
+
+if (require.main === module) {
+  readIndex(); // Fail at boot, not on the first request, if the build is missing.
+  server.listen(PORT, () => console.log(`Serving ${ROOT} on :${PORT}`));
+  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.close(() => process.exit(0)));
+}
+
+module.exports = { server, handle, resolveFile };

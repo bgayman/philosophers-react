@@ -33,7 +33,9 @@ const QuoteFooter: React.FC<QuoteFooterProps> = ({ quote }) => {
             display: 'flex',
             flexDirection: 'row',
             justifyContent: 'space-between',
-            alignItems: 'baseline',
+            // Both sides share a font and line height, so bottom alignment puts the year on the baseline
+            // of the last line when the work wraps.
+            alignItems: 'flex-end',
             gap: '8px',
             fontSize: '0.7em',
             fontWeight: 300,

@@ -16,6 +16,7 @@ import { NavLink } from 'react-router-dom';
 import { CategoryQuery, CategoryQueryVariables } from './gql/graphql';
 import { IEPIcon, SEPIcon, WikipediaIcon } from './Profile';
 import LoadingBounce from './LoadingBounce';
+import usePageTitle from './usePageTitle';
 
 const CATEGORY_QUERY = gql`
   query Category($idString: String!) {
@@ -49,6 +50,7 @@ const Category: React.FC = () => {
     const { loading, error, data } = useQuery<CategoryQuery, CategoryQueryVariables>(CATEGORY_QUERY, {
         variables: { idString: categoryId ?? '' }
     });
+    usePageTitle(data?.category?.name);
     const navigate = useNavigate();
     const colorPair = data?.category ? getColorPairsForUUID(data.category.id ?? '') : ['#fff', '#fff'];
 
