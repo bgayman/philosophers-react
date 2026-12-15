@@ -3,10 +3,12 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faArrowLeft,
+  faBook,
   faChevronLeft,
   faChevronRight,
   faCopy,
   faDownload,
+  faFileLines,
   faHighlighter,
   faListUl,
   faMagnifyingGlass,
@@ -308,6 +310,10 @@ const BookReader: React.FC = () => {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const settingsButtonRef = useRef<HTMLButtonElement>(null);
   const [drawerTab, setDrawerTab] = useState<'contents' | 'search' | null>(null);
+  const [showCoverOverlay, setShowCoverOverlay] = useState(false);
+  useEffect(() => {
+    setShowCoverOverlay(false);
+  }, [bookId]);
   const [highlightCharOffset, setHighlightCharOffset] = useState<number | null>(
     typeof routeState?.jumpToCharOffset === 'number' ? routeState.jumpToCharOffset : null
   );
@@ -868,12 +874,25 @@ const BookReader: React.FC = () => {
     slideToNeighbor(-1);
   }, [slideToNeighbor]);
 
+  // Dismiss full-screen cover overlay with Escape
+  useEffect(() => {
+    if (!showCoverOverlay) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setShowCoverOverlay(false);
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [showCoverOverlay]);
+
   // Keyboard navigation in Pages mode
   useEffect(() => {
     if (settings.layout !== 'pages') return;
     const handleKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || drawerTab !== null) return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || drawerTab !== null || showCoverOverlay) return;
       if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) {
         e.preventDefault();
         nextPage();
@@ -884,7 +903,7 @@ const BookReader: React.FC = () => {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [settings.layout, nextPage, prevPage, drawerTab]);
+  }, [settings.layout, nextPage, prevPage, drawerTab, showCoverOverlay]);
 
   // Interactive touch drag & swipe-to-slide in Pages mode
   const suppressClickUntilRef = useRef<number>(0);
@@ -1726,6 +1745,25 @@ const BookReader: React.FC = () => {
               <FontAwesomeIcon icon={faDownload} />
               {!pageMetrics.isPhone && <span>EPUB</span>}
             </a>
+          )}
+          {hasCover && coverUrl && (
+            <button
+              type="button"
+              onClick={() => {
+                setSettingsOpen(false);
+                setDrawerTab(null);
+                setPendingSelection(null);
+                setActiveHighlightPopover(null);
+                setShowCoverOverlay((open) => !open);
+              }}
+              aria-label={showCoverOverlay ? 'Return to reading' : 'Show book cover'}
+              aria-pressed={showCoverOverlay}
+              title={showCoverOverlay ? 'Return to reading' : 'Show book cover'}
+              className="reader-icon-btn"
+              style={iconBtnStyle}
+            >
+              <FontAwesomeIcon icon={showCoverOverlay ? faFileLines : faBook} />
+            </button>
           )}
           {doc && (
             <>
@@ -2636,11 +2674,110 @@ const BookReader: React.FC = () => {
         />
       )}
 
+      {/* Full-Screen Book Cover Overlay (Apple Books style) */}
+      {showCoverOverlay && coverUrl && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${meta?.title || 'Book'} cover`}
+          onClick={() => setShowCoverOverlay(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 400,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: theme.background,
+            overflow: 'hidden',
+            cursor: 'pointer',
+            animation: 'reader-cover-in 0.24s cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+        >
+          {/* Ambient blurred cover backdrop */}
+          <img
+            src={coverUrl}
+            alt=""
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              filter: 'blur(36px) saturate(1.15)',
+              transform: 'scale(1.12)',
+              opacity: theme.id === 'dark' ? 0.42 : 0.38,
+              pointerEvents: 'none',
+            }}
+          />
+          {/* Crisp full-resolution cover */}
+          <img
+            src={coverUrl}
+            alt={meta?.title ? `${meta.title} cover` : 'Book cover'}
+            style={{
+              position: 'relative',
+              maxWidth: pageMetrics.isPhone ? '100vw' : 'min(90vw, 720px)',
+              maxHeight: pageMetrics.isPhone ? '100dvh' : '90dvh',
+              width: 'auto',
+              height: 'auto',
+              objectFit: 'contain',
+              borderRadius: pageMetrics.isPhone ? '0px' : '8px',
+              boxShadow: pageMetrics.isPhone ? 'none' : '0 24px 64px rgba(0, 0, 0, 0.42)',
+              userSelect: 'none',
+            }}
+          />
+          {/* Floating return-to-reading toggle button */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowCoverOverlay(false);
+            }}
+            aria-label="Return to reading"
+            title="Return to reading"
+            className="reader-cover-close-btn"
+            style={{
+              position: 'fixed',
+              top: '14px',
+              right: '14px',
+              zIndex: 410,
+              width: '44px',
+              height: '44px',
+              borderRadius: '50%',
+              border: '1px solid rgba(255, 255, 255, 0.28)',
+              backgroundColor: theme.id === 'dark' ? 'rgba(24, 24, 28, 0.68)' : 'rgba(255, 255, 255, 0.78)',
+              color: theme.id === 'dark' ? '#F5F5F7' : '#18181B',
+              backdropFilter: 'blur(16px)',
+              WebkitBackdropFilter: 'blur(16px)',
+              boxShadow: '0 4px 18px rgba(0, 0, 0, 0.22)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              fontSize: '17px',
+              transition: 'transform 0.15s ease, background-color 0.15s ease',
+            }}
+          >
+            <FontAwesomeIcon icon={faFileLines} />
+          </button>
+        </div>
+      )}
+
       <style>
         {`
           @keyframes reader-spin {
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
+          }
+          @keyframes reader-cover-in {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+          }
+          .reader-cover-close-btn:hover,
+          .reader-cover-close-btn:focus-visible {
+            transform: scale(1.06);
+            outline: none;
           }
           /* Chrome buttons: quiet until hovered, then filled like the site's icon buttons. */
           .reader-icon-btn {
