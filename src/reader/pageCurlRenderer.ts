@@ -1,3 +1,5 @@
+import { link } from '../webgl';
+
 /**
  * WebGL renderer for the reader's page curl (the classic iOS page-turn).
  *
@@ -157,31 +159,6 @@ void main() {
     gl_FragColor = vec4(0.0, 0.0, 0.0, u_alpha);
   }
 }`;
-
-function compile(gl: WebGLRenderingContext, type: number, source: string): WebGLShader {
-  const shader = gl.createShader(type);
-  if (!shader) throw new Error('Could not create shader');
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    const log = gl.getShaderInfoLog(shader);
-    gl.deleteShader(shader);
-    throw new Error(`Shader failed to compile: ${log}`);
-  }
-  return shader;
-}
-
-function link(gl: WebGLRenderingContext, vs: string, fs: string): WebGLProgram {
-  const program = gl.createProgram();
-  if (!program) throw new Error('Could not create program');
-  gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, vs));
-  gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, fs));
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    throw new Error(`Program failed to link: ${gl.getProgramInfoLog(program)}`);
-  }
-  return program;
-}
 
 type TextureSlot = 'underLeft' | 'underRight' | 'front' | 'back';
 

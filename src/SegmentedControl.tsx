@@ -30,12 +30,17 @@ const SegmentedControl: React.FC<SegmentedControlProps> = ({
             position: 'relative'
         }}>
             {segments.map((segment) => (
-                <div
+                <button
+                    type="button"
+                    aria-pressed={selectedSegment === segment}
                     key={segment}
                     onClick={() => handleSelect(segment)}
                     onMouseEnter={() => setHoveredSegment(segment)}
                     onMouseLeave={() => setHoveredSegment(null)}
                     style={{
+                        font: 'inherit',
+                        border: 'none',
+                        background: 'transparent',
                         padding: '10px 20px',
                         cursor: 'pointer',
                         position: 'relative',
@@ -54,7 +59,7 @@ const SegmentedControl: React.FC<SegmentedControlProps> = ({
                     }}
                 >
                     {segment}
-                </div>
+                </button>
             ))}
         </div>
     );

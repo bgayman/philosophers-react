@@ -3,15 +3,13 @@ import { ApolloProvider } from '@apollo/client';
 import client from './ApolloClient'; // Import the Apollo client you just created
 import './App.css';
 import ForYou from './ForYou';
-import { BrowserRouter as Router, Route, Routes, NavLink, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Inspector from './Inspector';
 import Search from './Search';
 import PostInput from './PostInput';
 import Profile from './Profile';
-import { User } from './User';
 import Modal from './Modal';
-import { useLocation, useNavigate } from 'react-router-dom';
 import Category from './Category';
 import Quote from './Quote';
 import ScrollToTop from './ScrollToTop';
@@ -26,11 +24,13 @@ import KeyIdea from './KeyIdea';
 import PhilosophersKeyIdeas from './PhilosophersKeyIdeas';
 import PhilosophersMap from './PhilosophersMap';
 import Timeline from './Timeline';
+import LoadingBounce from './LoadingBounce';
 import Auth from './Auth';
 import { AccountProvider } from './account/AccountContext';
 import { AudiobookPlayerProvider } from './audiobook/AudiobookPlayerContext';
 import MyProfile from './account/MyProfile';
 
+const Philosophize = React.lazy(() => import('./philosophize/Philosophize'));
 
 function App() {
   return (
@@ -74,6 +74,7 @@ const AppContent: React.FC = () => {
       {!isReaderRoute && (isTablet || isDesktop) && <Sidebar compact={isTablet} />}
       <div style={{
         flex: 1,
+        minWidth: 0,
         height: '100vh',
         width: '100%',
         maxWidth: isReaderRoute ? 'none' : '600px',
@@ -83,6 +84,11 @@ const AppContent: React.FC = () => {
           <Route path="/search/:searchTerm" element={<Search />} />
           <Route path="/search" element={<Search />} />
           <Route path="/map" element={<PhilosophersMap />} />
+          <Route path="/philosophize" element={
+            <React.Suspense fallback={<LoadingBounce />}>
+              <Philosophize />
+            </React.Suspense>
+          } />
           <Route path="/timeline" element={<Timeline />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/profile" element={<MyProfile />} />

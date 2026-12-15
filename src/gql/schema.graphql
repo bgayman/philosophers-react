@@ -203,6 +203,10 @@ type GutenbergBook {
 
   # The title of the book
   title: String!
+  relation: String
+  series: String
+  volume: Int
+  year: Int
 }
 
 # Object with information about the formats of a Gutenberg book
@@ -340,6 +344,16 @@ type LibriVoxBook {
   urlRSS: String
   urlTextSource: String
   urlZipFile: String
+  relation: String
+  series: String
+  volume: Int
+  year: Int
+  gutenbergTexts: [LibriVoxText!]!
+}
+
+type LibriVoxText {
+  firstSection: Int!
+  gutenbergID: Int!
 }
 
 # Object that represents a LibriVox genre
@@ -524,6 +538,12 @@ type PhilosophicalWork {
   title: String!
 }
 
+# A rewrite or a single turn of a Symposium
+type PhilosophizedText {
+  philosopherName: String!
+  text: String!
+}
+
 type Query {
   # Query for all AR objects
   allARObjects: [ARObjectDetailsResponse!]!
@@ -606,6 +626,9 @@ type Query {
     ids: [String!]!
   ): [PhilosopherResponse!]!
 
+  # Rewrite a sentence in the requested voices
+  philosophize(text: String!, philosopherNames: [String!]!, provider: String): [PhilosophizedText!]!
+
   # Query for a quote by ID
   quote(
     # The ID of the quote to query
@@ -665,6 +688,9 @@ type Query {
     # The search term to query
     search: String!
   ): [PhilosopherQuoteResponse!]!
+
+  # A dialogue between two philosophers
+  symposium(question: String!, philosopherNames: [String!]!, turns: Int, provider: String): [PhilosophizedText!]!
 }
 
 # Object with information about a quote

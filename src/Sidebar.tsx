@@ -1,10 +1,8 @@
-import { BrowserRouter as Router, Route, Routes, NavLink } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome as faHomeSolid, faSearch as faSearchSolid, faBell as faBellSolid, faUser as faUserSolid, faMap as faMapSolid, faTimeline as faTimelineSolid } from '@fortawesome/free-solid-svg-icons';
-import { faBell as faBellRegular, faUser as faUserRegular, faMap as faMapRegular } from '@fortawesome/free-regular-svg-icons';
-import colors from './color'
+import { navigation } from './navigation';
+import colors from './color';
 import theme from './theme';
-import { useNavigate, useLocation } from 'react-router-dom';
 import Spacer from './Spacer';
 import { useAccount } from './account/AccountContext';
 
@@ -30,10 +28,12 @@ const Sidebar: React.FC<SidebarProps> = ({ compact = false }) => {
     };
 
     return (
-        <div
+        <nav aria-label="Main"
             style={{
                 width: compact ? '60px' : '275px',
                 height: '100vh',
+                boxSizing: 'border-box',
+                overflowY: 'auto',
                 backgroundColor: theme.bgSidebar,
                 padding: '20px 0px',
                 display: 'flex',
@@ -63,130 +63,31 @@ const Sidebar: React.FC<SidebarProps> = ({ compact = false }) => {
                     height={compact ? "40px" : "80px"}
                 />
             </NavLink>
-            <NavLink
-                to="/"
-                end
-                style={({ isActive }) => ({
-                    ...navLinkStyle,
-                    ...(isActive ? activeStyle : {}),
-                    margin: compact ? '10px 0' : '10px 30px',
-                    justifyContent: 'center',
-                })}
-                className={"nav-link"}
-            >
-                {({ isActive }) => (
-                    <>
-                        <FontAwesomeIcon
-                            icon={faHomeSolid}
-                            style={{ marginRight: compact ? '0' : '10px' }}
-                        />
-                        {!compact && 'Home'}
-                    </>
-                )}
-            </NavLink>
-            <NavLink
-                to="/search"
-                style={({ isActive }) => ({
-                    ...navLinkStyle,
-                    ...(isActive ? activeStyle : {}),
-                    margin: compact ? '10px 0' : '10px 30px',
-                    justifyContent: 'center',
-                })}
-                className={"nav-link"}
-            >
-                {({ isActive }) => (
-                    <>
-                        <FontAwesomeIcon
-                            icon={faSearchSolid}
-                            style={{ marginRight: compact ? '0' : '10px' }}
-                        />
-                        {!compact && 'Explore'}
-                    </>
-                )}
-            </NavLink>
-            <NavLink
-                to="/notifications"
-                style={({ isActive }) => ({
-                    ...navLinkStyle,
-                    ...(isActive ? activeStyle : {}),
-                    margin: compact ? '10px 0' : '10px 30px',
-                    justifyContent: 'center',
-                })}
-                className={"nav-link"}
-            >
-                {({ isActive }) => (
-                    <>
-                        <FontAwesomeIcon
-                            icon={isActive ? faBellSolid : faBellRegular}
-                            style={{ marginRight: compact ? '0' : '10px' }}
-                        />
-                        {!compact && 'Notifications'}
-                    </>
-                )}
-            </NavLink>
-            <NavLink
-                to="/profile"
-                end
-                style={({ isActive }) => ({
-                    ...navLinkStyle,
-                    ...(isActive ? activeStyle : {}),
-                    margin: compact ? '10px 0' : '10px 30px',
-                    justifyContent: 'center',
-                })}
-                className={"nav-link"}
-            >
-                {({ isActive }) => (
-                    <>
-                        <FontAwesomeIcon
-                            icon={isActive ? faUserSolid : faUserRegular}
-                            style={{ marginRight: compact ? '0' : '10px' }}
-                        />
-                        {!compact && 'Profile'}
-                    </>
-                )}
-            </NavLink>
-            <NavLink
-                to="/map"
-                end
-                style={({ isActive }) => ({
-                    ...navLinkStyle,
-                    ...(isActive ? activeStyle : {}),
-                    margin: compact ? '10px 0' : '10px 30px',
-                    justifyContent: 'center',
-                })}
-                className={"nav-link"}
-            >
-                {({ isActive }) => (
-                    <>
-                        <FontAwesomeIcon
-                            icon={isActive ? faMapSolid : faMapRegular}
-                            style={{ marginRight: compact ? '0' : '10px' }}
-                        />
-                        {!compact && 'Map'}
-                    </>
-                )}
-            </NavLink>
-            <NavLink
-                to="/timeline"
-                end
-                style={({ isActive }) => ({
-                    ...navLinkStyle,
-                    ...(isActive ? activeStyle : {}),
-                    margin: compact ? '10px 0' : '10px 30px',
-                    justifyContent: 'center',
-                })}
-                className={"nav-link"}
-            >
-                {({ isActive }) => (
-                    <>
-                        <FontAwesomeIcon
-                            icon={faTimelineSolid}
-                            style={{ marginRight: compact ? '0' : '10px' }}
-                        />
-                        {!compact && 'Timeline'}
-                    </>
-                )}
-            </NavLink>
+            {navigation.map(({ path, label, end, icon, activeIcon }) => (
+                <NavLink
+                    key={path}
+                    to={path}
+                    end={end}
+                    aria-label={label}
+                    title={compact ? label : undefined}
+                    className="nav-link"
+                    style={({ isActive }) => ({
+                        ...navLinkStyle,
+                        ...(isActive ? activeStyle : {}),
+                        margin: compact ? '8px 0' : '8px 14px',
+                        padding: compact ? '12px 6px' : '12px 16px',
+                        justifyContent: 'center',
+                        gap: '10px',
+                    })}
+                >
+                    {({ isActive }) => (
+                        <>
+                            <FontAwesomeIcon icon={isActive ? activeIcon : icon} />
+                            {!compact && label}
+                        </>
+                    )}
+                </NavLink>
+            ))}
             {!compact && (
                 <button
                     style={{
@@ -273,7 +174,7 @@ const Sidebar: React.FC<SidebarProps> = ({ compact = false }) => {
                     </button>
                 </div>
             )}
-        </div>
+        </nav>
     );
 };
 
@@ -288,7 +189,7 @@ const navLinkStyle: React.CSSProperties = {
 
 const activeStyle: React.CSSProperties = {
     fontWeight: 900,
-    fontSize: '1.8em',
+    fontSize: '1.625em',
     color: theme.accentStrong,
 };
 
