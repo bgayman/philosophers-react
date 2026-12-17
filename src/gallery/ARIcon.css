@@ -1,0 +1,11 @@
+/* Tint the iOS gallery artwork with the surrounding label color. */
+.gallery-ar-icon {
+  display: inline-block;
+  flex: none;
+  width: 1.34em;
+  height: 1.34em;
+  vertical-align: -.27em;
+  background-color: currentColor;
+  -webkit-mask: url('./ar-icon.png') center / contain no-repeat;
+  mask: url('./ar-icon.png') center / contain no-repeat;
+}

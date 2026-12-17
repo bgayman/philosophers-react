@@ -35,6 +35,8 @@ const TYPES = {
   '.woff2': 'font/woff2',
   '.ttf': 'font/ttf',
   '.wasm': 'application/wasm',
+  '.glb': 'model/gltf-binary',
+  '.usdz': 'model/vnd.usdz+zip',
   '.webmanifest': 'application/manifest+json',
 };
 const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.map', '.txt', '.xml', '.svg', '.webmanifest']);
@@ -111,9 +113,28 @@ function serveFile(req, res, pathname, { file, stat }) {
     'last-modified': stat.mtime.toUTCString(),
     'cache-control': pathname.startsWith('/static/') ? 'public, max-age=31536000, immutable' : 'public, max-age=300',
   };
+  const model = ext === '.glb' || ext === '.usdz';
+  if (model) headers['accept-ranges'] = 'bytes';
   if (req.headers['if-none-match'] === etag) {
     res.writeHead(304, headers);
     return res.end();
+  }
+  const range = req.headers.range;
+  if (model && req.method === 'GET' && range && (!req.headers['if-range'] || req.headers['if-range'] === etag)) {
+    const bounds = /^bytes=([0-9]*)-([0-9]*)$/.exec(range.trim());
+    if (bounds && (bounds[1] || bounds[2])) {
+      const first = bounds[1] ? Number(bounds[1]) : Math.max(0, stat.size - Number(bounds[2]));
+      const last = !bounds[1] || !bounds[2] ? stat.size - 1 : Math.min(stat.size - 1, Number(bounds[2]));
+      if (first > last || first >= stat.size) {
+        res.writeHead(416, { ...headers, 'content-range': 'bytes */' + stat.size });
+        return res.end();
+      }
+      res.writeHead(206, {
+        ...headers, 'content-length': last - first + 1,
+        'content-range': 'bytes ' + first + '-' + last + '/' + stat.size,
+      });
+      return fs.createReadStream(file, { start: first, end: last }).on('error', () => res.destroy()).pipe(res);
+    }
   }
   if (COMPRESSIBLE.has(ext) && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
     let entry = gzipCache.get(file);
@@ -153,7 +174,7 @@ async function handle(req, res) {
   if (found) return serveFile(req, res, pathname, found);
 
   // A missing asset is a 404, not the app: otherwise a stale script URL would be answered with HTML.
-  if (pathname.startsWith('/static/') || /\.(js|mjs|css|map|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|wasm|json|txt|xml)$/i.test(pathname)) {
+  if (pathname.startsWith('/static/') || /\.(js|mjs|css|map|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|wasm|json|txt|xml|glb|usdz)$/i.test(pathname)) {
     return send(req, res, 404, { 'content-type': 'text/plain' }, 'Not Found');
   }
   return serveApp(req, res, pathname);

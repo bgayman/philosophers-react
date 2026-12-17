@@ -30,6 +30,7 @@ import { AccountProvider } from './account/AccountContext';
 import { AudiobookPlayerProvider } from './audiobook/AudiobookPlayerContext';
 import MyProfile from './account/MyProfile';
 
+const Gallery = React.lazy(() => import('./gallery/Gallery'));
 const Philosophize = React.lazy(() => import('./philosophize/Philosophize'));
 
 function App() {
@@ -87,6 +88,11 @@ const AppContent: React.FC = () => {
           <Route path="/philosophize" element={
             <React.Suspense fallback={<LoadingBounce />}>
               <Philosophize />
+            </React.Suspense>
+          } />
+          <Route path="/gallery/:slug?" element={
+            <React.Suspense fallback={<LoadingBounce />}>
+              <Gallery />
             </React.Suspense>
           } />
           <Route path="/timeline" element={<Timeline />} />

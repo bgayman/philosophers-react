@@ -1,3 +1,4 @@
+import { GalleryLinks } from './gallery/Entry';
 import React from 'react';
 import { gql, useLazyQuery } from '@apollo/client';
 import { useParams, useNavigate, Routes, Route, NavLink } from 'react-router-dom';
@@ -447,6 +448,7 @@ const Profile: React.FC = () => {
                                 {data.philosopherByUsername.birthLocation.name}
 
                             </div></NavLink>}
+                        <GalleryLinks username={data.philosopherByUsername.username} />
                         {data.philosopherByUsername.works.length > 0 && <div style={{
                             color: theme.textMuted,
                             fontSize: '1.0em',
