@@ -1,0 +1,146 @@
+.face-view:not([hidden]) {
+  display:flex;
+  flex-direction:column;
+  /* Leave room for the gallery header and the space around the viewfinder. */
+  max-height:calc(100dvh - 86px);
+}
+@media (max-width:600px) {
+  .face-view:not([hidden]) {max-height:calc(100dvh - 148px - env(safe-area-inset-bottom));}
+}
+.face-controls {flex:none;container-type:inline-size;min-width:0;}
+.face-stage {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  height: min(112cqw, 510px);
+  min-height: 195px;
+  border-radius: 20px;
+  background: radial-gradient(ellipse at 47% 40%, #f0f4fc, #c6d6eb);
+  color: #324766;
+}
+.face-stage::before {
+  content: "";
+  position: absolute;
+  bottom: 5%;
+  left: 32%;
+  right: 32%;
+  height: 5%;
+  background: radial-gradient(ellipse, #36496a36, transparent 70%);
+  filter: blur(5px);
+}
+.face-stage canvas, .face-stage img {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+.face-model {cursor:grab; touch-action:pan-y;}
+.face-model:active {cursor:grabbing;}
+.face-model:focus-visible {outline:3px solid var(--accent-strong);outline-offset:-4px;border-radius:inherit;}
+.face-live, .face-photo {background:#10141c;}
+.face-live canvas {object-fit:cover;transform:scaleX(-1);cursor:default;touch-action:auto;}
+.face-status, .face-turn {
+  position:absolute;
+  bottom:14px;
+  left:50%;
+  transform:translateX(-50%);
+  max-width:94%;
+  width:max-content;
+  text-align:center;
+  font-size:.88em;
+  font-weight:600;
+  pointer-events:none;
+}
+.face-turn {display:flex;align-items:center;gap:6px;font-size:.8rem;bottom:10px;}
+.face-status:not(:empty) {border-radius:20px;background:#1b2842d9;color:white;padding:9px 15px;}
+.face-name {display:flex;align-items:center;justify-content:space-between;gap:4px;margin:10px 0 5px;}
+.face-name h2 {margin:0;text-align:center;font-size:clamp(1.12rem,5.4cqw,1.48rem);letter-spacing:-.025em;color:var(--text-strong);}
+.face-name button {width:44px;height:44px;border-radius:50%;color:var(--accent-strong);}
+.face-name button:hover, .face-actions button:hover {background:var(--bg-hover);}
+.face-picker {
+  position:relative;
+  display:flex;
+  gap:9px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  overscroll-behavior-x:contain;
+  padding:6px 5px;
+}
+.face-picker::-webkit-scrollbar {display:none;}
+.face-picker button {
+  flex:none;
+  border-radius:50%;
+  background:var(--bg-subtle);
+  width:clamp(57px,17cqw,74px);
+  aspect-ratio:1;
+  border:2px solid transparent;
+}
+.face-picker img {width:100%;height:100%;display:block;object-fit:contain;pointer-events:none;}
+.face-picker button:hover {background:var(--bg-hover);}
+.face-picker button[aria-checked=true] {border-color:var(--accent-strong);background:var(--bg-active);}
+.face-actions {display:flex;justify-content:center;align-items:center;gap:10px 8px;flex-wrap:wrap;margin:20px 0 0;}
+.face-actions :is(a,button) {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:0 20px;
+  min-height:46px;
+  background:var(--bg-subtle);
+  color:var(--accent-strong);
+  border-radius:30px;
+  font-size:1rem;
+  font-weight:650;
+}
+.face-actions .face-primary {background:#415779;color:white;padding:0 25px;}
+.face-actions .face-primary:hover:not(:disabled) {background:#2c4264;}
+.face-filters p {margin:14px auto 0;max-width:410px;font-size:.9rem;line-height:1.45;text-align:center;text-wrap:balance;}
+.face-note {color:var(--text-muted);}
+.face-filters [role=alert] {color:var(--error-text);}
+@media (prefers-color-scheme:dark) {
+  .face-stage:not(.face-live,.face-photo) {background:radial-gradient(ellipse at 45% 44%,#526684,#26354c);color:#e6ebf6;}
+  .face-actions .face-primary {background:#516895;}
+}
+@container (max-width:405px) {
+  .face-actions :is(a,button) {font-size:.9rem;padding:0 14px;}
+  .face-filters p {font-size:.84rem;}
+}
+@media (max-height:710px) {
+  .face-name {margin-top:4px;margin-bottom:0;}
+  .face-actions {margin-top:10px;}
+  .face-turn {bottom:5px;}
+}
+.face-stage .face-close {
+  position:absolute;
+  right:12px;
+  top:12px;
+  width:44px;
+  height:44px;
+  background:rgba(255,255,255,.9);
+  border-radius:50%;
+  color:#354252;
+  font-size:1.1rem;
+}
+.face-stage .face-close:hover {background:white;}
+@container (max-width:320px) {
+  .face-actions :is(a,button) {padding:0 11px;gap:6px;font-size:.85rem;}
+  .face-actions svg {display:none;}
+}
+@media (max-height:600px) {
+  .face-filters p {margin-top:8px;}
+}
+/* In landscape keep the shutter, filter choices and viewfinder on the same screen. */
+@media (orientation:landscape) and (max-height:540px) {
+  .face-filters {padding:0 16px 14px;max-width:980px;margin-inline:auto;}
+  .face-view:not([hidden]) {
+    display:grid;
+    max-height:none;
+    grid-template-columns:minmax(0, 1.2fr) minmax(240px, 1fr);
+    gap:16px;
+    align-items:center;
+  }
+  .face-filters .face-stage {height:calc(100dvh - 76px);min-height:180px;}
+  .face-filters .face-name {margin-top:0;}
+  .face-filters .face-picker button {width:clamp(48px,16cqw,68px);}
+}

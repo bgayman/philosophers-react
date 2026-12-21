@@ -1,4 +1,4 @@
-import { faBell, faCommentDots, faHome, faMap, faSearch, faTimeline, faUser } from '@fortawesome/free-solid-svg-icons';
+import { faBell, faCommentDots, faCube, faHome, faMap, faSearch, faTimeline, faUser } from '@fortawesome/free-solid-svg-icons';
 import { faBell as bell, faCommentDots as comment, faMap as map, faUser as user } from '@fortawesome/free-regular-svg-icons';
 
 export const navigation = [
@@ -9,4 +9,5 @@ export const navigation = [
   { path: '/profile', label: 'Profile', icon: user, activeIcon: faUser, mobile: true, end: true },
   { path: '/map', label: 'Map', icon: map, activeIcon: faMap, end: true },
   { path: '/timeline', label: 'Timeline', icon: faTimeline, activeIcon: faTimeline, end: true },
+  { path: '/gallery', label: 'AR Gallery', icon: faCube, activeIcon: faCube },
 ];

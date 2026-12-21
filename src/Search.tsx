@@ -12,27 +12,17 @@ import SuggestedSearch from './SuggestedSearch';
 import SuggestedCategories from './SuggestedCategories';
 import SuggestedPhilosophers from './SuggestedPhilosophers';
 import KeyIdeaList from './KeyIdeaList';
+import BookSearchList from './BookSearchList';
 
 const Search: React.FC = () => {
     const { searchTerm } = useParams<{ searchTerm: string }>();
-    const [currentSearchTerm, setCurrentSearchTerm] = React.useState(searchTerm);
+    const routeTerm = searchTerm?.trim() ?? '';
+    const [currentSearchTerm, setCurrentSearchTerm] = React.useState(routeTerm);
     const [currentSegment, setCurrentSegment] = React.useState("Quotes");
 
-    const handleSearchSubmit = React.useCallback((term: string) => {
-        const trimmedTerm = term?.trim();
-        setCurrentSearchTerm(trimmedTerm || undefined);
-    }, []);
-
-    // Add useEffect to watch for searchTerm changes
     useEffect(() => {
-        if (searchTerm) {
-            handleSearchSubmit(searchTerm);
-        }
-    }, [searchTerm]); // Dependency array includes searchTerm
-
-    const handleSegmentChange = (segment: string) => {
-        setCurrentSegment(segment)
-    }
+        setCurrentSearchTerm(routeTerm);
+    }, [routeTerm]);
 
     return (
         <div style={{
@@ -52,13 +42,17 @@ const Search: React.FC = () => {
                 zIndex: 10,
                 paddingTop: '20px'
             }}>
-                <SearchBar onSearch={handleSearchSubmit} initialSearchTerm={searchTerm} liveSearch={true} />
-                <SegmentedControl segments={[
-                    "Quotes",
-                    "Philosophers",
-                    "Categories",
-                    "Key Ideas",
-                ]} onSelect={handleSegmentChange} />
+                <SearchBar onSearch={setCurrentSearchTerm} initialSearchTerm={routeTerm} liveSearch />
+                <div hidden={!currentSearchTerm}>
+                    <SegmentedControl segments={[
+                        "Quotes",
+                        "Philosophers",
+                        "Categories",
+                        "Key Ideas",
+                        "Ebooks",
+                        "Audiobooks",
+                    ]} onSelect={setCurrentSegment} />
+                </div>
             </div>
 
             <div style={{
@@ -78,6 +72,8 @@ const Search: React.FC = () => {
                         {currentSegment === "Philosophers" && <PhilosopherList searchTerm={currentSearchTerm} />}
                         {currentSegment === "Categories" && <CategoryList searchTerm={currentSearchTerm} />}
                         {currentSegment === "Key Ideas" && <KeyIdeaList searchTerm={currentSearchTerm} />}
+                        {currentSegment === "Ebooks" && <BookSearchList kind="ebooks" searchTerm={currentSearchTerm} />}
+                        {currentSegment === "Audiobooks" && <BookSearchList kind="audiobooks" searchTerm={currentSearchTerm} />}
                     </>
                 )}
             </div>

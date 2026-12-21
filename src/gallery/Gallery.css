@@ -39,7 +39,9 @@
 .gallery-status {position:absolute;bottom:12px;background:var(--bg-frosted);color:var(--text-primary);font-weight:600;font-size:.875em;padding:8px 14px;border-radius:25px;}
 .gallery-status button {text-decoration:underline;}
 .gallery-tools {position:absolute;display:flex; gap:6px;top:12px;right:12px;}
-.gallery-tools button {color:#354252; background:rgba(255,255,255,.83);font-size:1em;backdrop-filter:blur(15px);}
+.gallery-stage:not([data-piece="sisyphus"]) .gallery-tools:has(.gallery-playback) {left:12px;pointer-events:none;}
+.gallery-playback {margin-right:auto;}
+.gallery-tools button {pointer-events:auto;color:#354252; background:rgba(255,255,255,.83);font-size:1em;backdrop-filter:blur(15px);}
 .gallery-tools button:hover{background:white;}
 .gallery .gallery-ar {display:inline-flex;align-items:center;gap:7px;position:absolute;bottom:14px;left:50%;transform:translateX(-50%);padding:12px 18px;color:white;background:#415779;border-radius:32px;font-weight:660;white-space:nowrap;}
 /* Put the action above the slope. Keep the lower edge free for the return relief. */
@@ -76,4 +78,30 @@
  .gallery-lead h2 {font-size:1.31rem;}
  .gallery-lead > div > span {padding:7px 10px; font-size:.74rem;}
  .gallery-lead p {margin:2.8cqw 0;}
+}
+
+.gallery .gallery-filters {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-top:14px;
+  padding-left:5.2%;
+  border-radius:18px;
+  background:linear-gradient(110deg,#e6edf9,#cddcf1);
+  color:#263955;
+  overflow:hidden;
+}
+.gallery-filters h2 {font-size:clamp(1.02rem,4.2cqw,1.38rem);margin:0 0 6px;letter-spacing:-.025em;}
+.gallery-filters h2 svg {font-size:.86em;margin-right:.18em;}
+.gallery-filters span {font-size:clamp(.8rem,3.35cqw,1rem);color:#405679;font-weight:600;}
+.gallery-filters span svg {margin-left:.25em;font-size:.83em;}
+.gallery-filters:hover span {text-decoration:underline;text-underline-offset:3px;}
+.gallery-faces {display:flex;align-items:center;justify-content:center;width:48%;height:clamp(88px,25cqw,130px);}
+.gallery-faces img {width:47%;margin:0 -7%;filter:drop-shadow(0 4px 5px #34456727);}
+.gallery-faces img:first-child {transform:rotate(-11deg) translateY(8%);}
+.gallery-faces img:last-child {transform:rotate(11deg) translateY(8%);}
+.gallery-faces img:nth-child(2) {z-index:1;transform:scale(1.16);}
+@media (prefers-color-scheme:dark) {
+  .gallery .gallery-filters {background:linear-gradient(110deg,#26344d,#405678);color:#f8f9fb;}
+  .gallery-filters span {color:#d7e4fe;}
 }

@@ -74,7 +74,8 @@ const Sidebar: React.FC<SidebarProps> = ({ compact = false }) => {
                     style={({ isActive }) => ({
                         ...navLinkStyle,
                         ...(isActive ? activeStyle : {}),
-                        margin: compact ? '8px 0' : '8px 14px',
+                        // Keep Post and account controls within reach on shorter screens.
+                        margin: compact ? '8px 0' : 'clamp(0px, 5vh - 36px, 8px) 14px',
                         padding: compact ? '12px 6px' : '12px 16px',
                         justifyContent: 'center',
                         gap: '10px',

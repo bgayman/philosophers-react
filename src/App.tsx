@@ -29,6 +29,7 @@ import Auth from './Auth';
 import { AccountProvider } from './account/AccountContext';
 import { AudiobookPlayerProvider } from './audiobook/AudiobookPlayerContext';
 import MyProfile from './account/MyProfile';
+import { filtersPath } from './gallery/faces/masks';
 
 const Gallery = React.lazy(() => import('./gallery/Gallery'));
 const Philosophize = React.lazy(() => import('./philosophize/Philosophize'));
@@ -62,6 +63,9 @@ const AppContent: React.FC = () => {
     navigate('/', { state: { composePostText: trimmed, composeNonce: `${Date.now()}` } });
   };
   const isReaderRoute = /^\/(read\/\d+|profile\/[^/]+\/ebooks\/\d+)\/?$/.test(location.pathname);
+  const isFilters = location.pathname.replace(/\/$/, '') === filtersPath;
+  const shortLandscape = useMediaQuery({ query: '(orientation: landscape) and (max-height: 540px)' });
+  const fullWidth = isReaderRoute || (isFilters && shortLandscape);
 
   return (
     <div style={{
@@ -72,13 +76,13 @@ const AppContent: React.FC = () => {
       margin: 'auto',
       justifyContent: 'space-around',
     }}>
-      {!isReaderRoute && (isTablet || isDesktop) && <Sidebar compact={isTablet} />}
+      {!fullWidth && (isTablet || isDesktop) && <Sidebar compact={isTablet} />}
       <div style={{
         flex: 1,
         minWidth: 0,
         height: '100vh',
         width: '100%',
-        maxWidth: isReaderRoute ? 'none' : '600px',
+        maxWidth: fullWidth ? 'none' : '600px',
       }}>
         <Routes location={state?.backgroundLocation || location}>
           <Route path="/" element={<ForYou />} />
@@ -92,7 +96,7 @@ const AppContent: React.FC = () => {
           } />
           <Route path="/gallery/:slug?" element={
             <React.Suspense fallback={<LoadingBounce />}>
-              <Gallery />
+              <Gallery covered={!!state?.backgroundLocation} />
             </React.Suspense>
           } />
           <Route path="/timeline" element={<Timeline />} />
@@ -127,10 +131,10 @@ const AppContent: React.FC = () => {
         )}
       </div>
       {/* Only show Inspector on desktop */}
-      {!isReaderRoute && (isTablet || isDesktop) && <Inspector />}
+      {!fullWidth && ((isTablet && !isFilters) || isDesktop) && <Inspector />}
       
       {/* Show TabBar only on mobile */}
-      {!isReaderRoute && isMobile && <MobileTabBar />}
+      {!fullWidth && isMobile && <MobileTabBar />}
     </div>
   );
 };

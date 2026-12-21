@@ -23,3 +23,6 @@ build
 **/yarn-debug.log*
 **/yarn-error.log*
 fly.toml
+
+# Recreated by npm run build
+public/gallery/vendor/vision

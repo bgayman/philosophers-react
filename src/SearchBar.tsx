@@ -131,11 +131,10 @@ const SearchBar: React.FC<SearchBarProps> = ({
   useEffect(() => {
     if (!liveSearch) return;
     const trimmed = inputValue.trim();
-    if (trimmed.length === 0) {
+    if (trimmed.length < 2) {
       onSearch('');
       return;
     }
-    if (trimmed.length < 2) return;
     const timer = window.setTimeout(() => {
       onSearch(trimmed);
     }, 280);

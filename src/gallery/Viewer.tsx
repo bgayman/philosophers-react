@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCompress, faExpand, faRotateLeft } from '@fortawesome/free-solid-svg-icons';
+import { faCompress, faExpand, faPause, faPlay, faRotateLeft } from '@fortawesome/free-solid-svg-icons';
 import { assetURL, Exhibit, poster } from './Entry';
 
 type Shot = Exhibit['views'][number] & { distanceCm?: number; fov?: number };
@@ -12,6 +12,10 @@ type Model = HTMLElement & {
   getIdealAspect(): number;
   getCameraOrbit(): {theta: number};
   loaded: boolean;
+  readonly availableAnimations: string[];
+  readonly paused: boolean;
+  play(): void;
+  pause(): void;
 };
 
 let moduleReady: Promise<void> | undefined;
@@ -81,6 +85,33 @@ function attachTurn(el: Model, item: Exhibit, reflect: (angle: number) => void) 
   }};
 }
 
+function Playback({model}: {model: Model}) {
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setPlaying(!model.paused);
+    const respectPreference = () => {
+      if (motion.matches) model.pause();
+    };
+    model.addEventListener('play', sync);
+    model.addEventListener('pause', sync);
+    motion.addEventListener('change', respectPreference);
+    if (!motion.matches) model.play();
+    sync();
+    return () => {
+      motion.removeEventListener('change', respectPreference);
+      model.removeEventListener('play', sync);
+      model.removeEventListener('pause', sync);
+      model.pause();
+    };
+  }, [model]);
+  const label = playing ? 'Pause animation' : 'Play animation';
+  return <button type="button" className="gallery-playback" aria-label={label} title={label}
+    onClick={() => model.paused ? model.play() : model.pause()}>
+    <FontAwesomeIcon icon={playing ? faPause : faPlay} />
+  </button>;
+}
+
 export default function Viewer({item}: {item: Exhibit}) {
   const stage = useRef<HTMLDivElement>(null);
   const model = useRef<Model>();
@@ -112,7 +143,7 @@ export default function Viewer({item}: {item: Exhibit}) {
         'camera-controls': '', 'touch-action': 'pan-y', 'interaction-prompt': 'none',
         'min-camera-orbit': 'auto 0deg 15%', 'max-camera-orbit': 'auto 175deg 210%',
         'min-field-of-view': '4deg', 'max-field-of-view': '48deg',
-        'shadow-intensity': item.file === 'panOpticon' ? '0.58' : '1.2', 'shadow-softness': '0.88', 'environment-image': 'neutral',
+        'shadow-intensity': item.file === 'panOpticon' ? '0.38' : '1.2', 'shadow-softness': '0.88', 'environment-image': 'neutral',
         'exposure': item.file === 'diogenes' ? '0.93' : '0.92',
         ar: '', 'ar-modes': 'webxr scene-viewer quick-look', 'ios-src': assetURL(item, 'usdz'),
         'ar-placement': 'floor', 'loading': 'eager',
@@ -144,7 +175,7 @@ export default function Viewer({item}: {item: Exhibit}) {
       const icon = document.createElement('span');
       icon.className = 'gallery-ar-icon';
       icon.setAttribute('aria-hidden', 'true');
-      button.append(icon, 'View in your space');
+      button.append(icon, item.file === 'sisyphus' ? 'View in AR' : 'View in your space');
       el.appendChild(button);
       mount.replaceChildren(el);
       pointAt(el,item.views[0]);
@@ -193,6 +224,7 @@ export default function Viewer({item}: {item: Exhibit}) {
           <button onClick={() => {setState('loading'); setActive(0); setAttempt(n => n+1);}}>Try again</button>
         </div>}
         <div className="gallery-tools">
+          {ready && model.current && model.current.availableAnimations.length > 0 && <Playback model={model.current} />}
           {ready && <button type="button" onClick={() => select(0)} aria-label="Reset view" title="Reset view">
             <FontAwesomeIcon icon={faRotateLeft} />
           </button>}
