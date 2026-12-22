@@ -1,5 +1,0 @@
-# Cut the round door and two portholes through the front of the hill house.
-front = box(5.8, 0.31, 2.65)
-  | bevel(all, 0.055, segs=2)
-  | cut(cyl(1.01, 0.8, segs=56, axis=y, at=(0, 0, -0.155)))
-  | cut(cyl(0.505, 0.9, segs=36, axis=y), at=[(-1.97,0,0.04),(1.97,0,0.04)])

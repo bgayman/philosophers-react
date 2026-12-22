@@ -36,12 +36,17 @@ the camera so that the original room cannot appear unexpectedly.
 
 ## Editing the 3D backgrounds
 
-The ten sets in [scenes](scenes/) are modeled and lit in Blender. Each
-scene module creates a set using the shared geometry and lighting helpers.
-[Sculta](https://github.com/wrong-nebula/sculta) supplies four solids for
-the fireplace, amphora, hill house facade and bridge. To regenerate them
-with Blender 5.1, Node.js and the WebP command-line tools installed, run
-the following from the website root.
+Each of the 13 masks has a distinct Blender set. The `background` identifier
+in [masks.ts](../../src/gallery/faces/masks.ts) matches a Python module in
+[scenes](scenes/) and a pair of files in `public/gallery/faces/backgrounds/`.
+For example, Hobbes uses `leviathan.py`, `leviathan.glb` and `leviathan.webp`.
+The ImageGen studies guided composition, palette and lighting. All the
+scenery in the GLBs is geometry with baked vertex colors.
+
+The modules share modeling, landscape and lighting helpers. [Sculta](https://github.com/wrong-nebula/sculta)
+creates the arched fireplace, amphora and bridge span. To regenerate the
+sets with Blender 5.1, Node.js and `cwebp` installed, run the following
+from the website root.
 
 ```sh
 work=$(mktemp -d)
@@ -49,19 +54,20 @@ npm install --prefix "$work" --ignore-scripts sculta-3d@0.4.7 gltfpack@1.3.0
 PATH="$work/node_modules/.bin:$PATH" scripts/faces/scenes/build.sh "$work"
 ```
 
-Append a scene name such as `fireside` to the last command to rebuild
-only that scene. Set `BLENDER` to override the Blender executable.
+Append one or more scene names such as `fireside leviathan` to the last
+command to rebuild just those sets. Set `BLENDER` to override the executable.
 Use an empty working directory for each run to preserve hand edits.
-The script saves editable `.blend` files before joining meshes, baking
-Cycles lighting into vertex colors, and removing geometry outside the
-selfie camera's range. Keep the small camera travel in
-`src/gallery/faces/renderer.ts` within the bounds in `scenes/build.py`.
-This is a front-facing set with parallax, designed for a selfie.
+The script saves an editable `.blend` before joining meshes, baking Cycles
+lighting and removing geometry outside the selfie camera's range. It also
+leaves a full-size `-baked.png` preview and an uncompressed GLB in the
+working directory. A normal site build uses the checked-in compressed
+GLBs and WebP thumbnails and does not run Blender or Sculta.
 
-The site serves compressed GLBs and WebP thumbnails from
-`public/gallery/faces/backgrounds/`. The mapping and human-readable names
-are in `src/gallery/faces/masks.ts`. A normal site build uses the checked-in
-files and does not run Blender or Sculta.
+Frame the set for an 8∶9 selfie with room for the face in the center.
+Check both portrait and landscape crops with the mask turned to each
+side. The sets support limited parallax. If you change the camera travel
+in `src/gallery/faces/renderer.ts` or the lens in `backdrop.ts`, review the
+culling bounds in `scenes/build.py` before exporting.
 
 ## Updating the mask artwork
 

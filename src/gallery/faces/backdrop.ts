@@ -3,8 +3,8 @@ import {
   PlaneGeometry, Scene, SRGBColorSpace, WebGLRenderer,
 } from 'three';
 
-// Blender's 36 mm lens on a 36 mm gate sees one unit at a distance of one.
-// Keep a little extra width for the scenery on tall phones.
+// At zoom 1 the view is one unit tall at a distance of one. A zoom of .9
+// matches the 32.4 mm Blender camera on its 36 mm gate in portrait.
 export function createBackdrop(set: Group, plate: HTMLCanvasElement) {
   const scene = new Scene();
   scene.background = new Color(0x28334c);
@@ -47,7 +47,9 @@ export function createBackdrop(set: Group, plate: HTMLCanvasElement) {
     draw(renderer: WebGLRenderer) {
       const { width, height } = renderer.domElement;
       camera.aspect = width / height;
-      camera.zoom = Math.max(.9, Math.min(1.35, camera.aspect));
+      // Reveal extra scenery in landscape, up to the sets' modeled width.
+      // Beyond that, crop vertically so parallax never exposes a room edge.
+      camera.zoom = Math.max(.9, Math.min(1.35, camera.aspect), camera.aspect / 1.25);
       camera.updateProjectionMatrix();
       person.scale.set(camera.aspect / camera.zoom, 1 / camera.zoom, 1);
       renderer.render(scene, camera);

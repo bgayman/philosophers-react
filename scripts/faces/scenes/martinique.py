@@ -1,130 +1,345 @@
-"""A waterfront street, looking across the bay in Martinique."""
+"""Frantz Fanon. Fort-de-France seen through the flowers of a Creole veranda."""
 
-from math import cos, sin, tau
+import itertools
+from math import cos, exp, pi, sin, tau
 from random import choice, uniform
 
-from props import cloud, hills, water
-from studio import ball, box, horizon, light, mesh, rod, sky
+from landscape import bud, cloud, crown, leaf, planter, reflections, ridge, sprig
+from studio import (
+    arc,
+    ball,
+    box,
+    horizon,
+    layer,
+    light,
+    profile,
+    relief,
+    ring,
+    rod,
+    sky,
+    spline,
+    surface,
+    tube,
+)
+
+LIME = "fff1cd"
+GREEN = ("6c8d27", "62792c", "a2ad3e", "648638", "8c9f37")
+MINT = "88b188"
+PINK = ("d51a5e", "e71d64", "d41459", "be0f5c", "f1326b")
+FLOOR = -1.333
+WATER = -1.72
+HAZE = (7, 0.012, "bde5f9")
 
 
-def palm(x, y, z, h, lean):
-    top = (x + lean, y, z + h)
+def palm():
+    controls = [
+        (2.793, 5.781, -2.124, 0.193),
+        (2.517, 5.768, -0.821, 0.179),
+        (2.167, 5.698, 0.014, 0.167),
+        (2.493, 5.664, 1.218, 0.144),
+        (2.393, 5.611, 2.013, 0.124),
+        (1.918, 5.494, 2.381, 0.097),
+    ]
+    rings = spline(controls, 7)
+    trunk = []
+    for a, b in itertools.pairwise(rings):
+        trunk.append((*a[:3], a[3] * 0.972))
+        for t, scale in [(0.74, 1.039), (0.91, 1.061)]:
+            sample = [u + (v - u) * t for u, v in zip(a, b)]
+            trunk.append((*sample[:3], sample[3] * scale))
+    tube("b58056", trunk, n=18)
+    x, y, z, _ = rings[-1]
+    for i in range(11):
+        angle = i * tau / 11 - 0.129
+        length = uniform(1.351, 2.014)
+        rise = uniform(0.31, 0.789)
+        drop = uniform(0.345, 1.232)
+        if i in (5, 6):
+            length, rise, drop = 1.84 + i * 0.044, 0.521, uniform(0.329, 1.135)
 
-    def p(t):
-        return (x + lean * t * t, y, z + t * h)
+        def stem(t, length=length, angle=angle, rise=rise, drop=drop):
+            u = t * length
+            return x + cos(angle) * u, y + sin(angle) * u, z + rise * sin(t * pi * 0.939) - drop * t
 
-    for i in range(15):
-        rod(
-            choice(("8e6340", "95654d", "755038")),
-            p(i / 15),
-            p((i + 1) / 15),
-            h * 0.041 - i * 0.0026,
-            h * 0.038 - i * 0.0026,
-            n=8,
+        tube("8b9828", [(*stem(k / 15), 0.036 - 0.034 * k / 15) for k in range(16)], n=8)
+        # Individually folded leaflets follow the curved rachis.
+        for k in range(15):
+            t = 0.044 + 0.879 * k / 15
+            a, b, c = stem(t)
+            p, q, h = stem(t + 0.141)
+            width = (0.136 + 0.217 * sin(pi * t)) * (1 - 0.6 * t)
+            for side in [-1, 1]:
+                end = (p - side * sin(angle) * width, q + side * cos(angle) * width, h - 0.832 * width)
+                leaf(choice(GREEN), (a, b, c), end, 0.159 - 0.046 * t, 0.074, roll=0.27 * side, steps=5)
+    for i in range(4):
+        ball("8c7134", x + 0.109 * cos(i * 1.63), y + 0.109 * sin(i * 1.63), z - 0.106, 0.078, 0.079, 0.097)
+
+
+def coastline():
+    horizon(46, [(-0.084, "ffefd3"), (0.105, "bcdffa"), (0.296, "95c8ed"), (0.609, "5dabe4")])
+    for x, y, z, w in [
+        (-5.998, 27, 2.011, 3.758),
+        (0.046, 29, 0.746, 2.716),
+        (4.331, 25, 3.151, 3.264),
+        (7.689, 24, 4.011, 3.867),
+    ]:
+        cloud(x, y, z, w)
+    reflections(
+        "Caribbean water",
+        WATER,
+        2.771,
+        34.326,
+        ("29c4b2", "1e8eba", "ffe6b3"),
+        [(-0.247, 0.042, 0.145), (-0.004, 0.023, 0.124), (0.272, 0.017, 0.252), (0.419, 0.024, 0.163)],
+        0.031,
+    )
+    ridge(
+        "3f856f",
+        32,
+        -2.561,
+        34,
+        [
+            (-13.066, 6.231, 3.429),
+            (-4.269, 2.126, 3.692),
+            (-2.186, 1.389, 2.379),
+            (1.703, 3.571, 2.472),
+            (7.751, 3.891, 1.316),
+        ],
+        166,
+    )
+
+    def coast(x, y):
+        return (
+            -2.184
+            + 2.813 * exp(-(((x + 9.711) / 9.872) ** 2) - ((y - 21.194) / 4.819) ** 2)
+            + 1.006 * exp(-(((x - 1.848) / 5.269) ** 2) - ((y - 21.913) / 3.616) ** 2)
+            + 0.079 * sin(2 * x + 1.589 * y)
         )
 
-    def frond(angle):
-        u, v = cos(angle), sin(angle)
-        size, arch, tilt = h * uniform(0.35, 0.66), 0.32 * h, h * uniform(-0.43, -0.018)
+    surface(
+        "658c37",
+        135,
+        48,
+        lambda u, v: ((x := -23.154 + u * 34.32), (y := 13.285 + v * 13.441), coast(x, y)),
+        "Coastal slopes",
+    )
+    for j in range(4):
+        for i in range(23):
+            x = -10.826 + i * 0.725 + uniform(-0.264, 0.178)
+            y = 14.884 + j * 1.528 + 0.11 * (x + 9.6)
+            z = coast(x, y)
+            if z < WATER - 0.062:
+                continue
+            w = uniform(0.232, 0.426)
+            h = uniform(0.229, 0.416)
+            color = choice(("f2b36d", "f9f0bf", "f3d89c", "ffd6ad", "ec9868", "b2cea1"))
+            box(color, x, y, z + h * 0.239, w, w * 0.841, h)
+            roof = choice(("d45a32", "e28741", "c7512e"))
+            for side in [-1, 1]:
+                box(roof, x + side * w * 0.26, y, z + h * 0.731, w * 0.617, w, 0.029).rotation_euler.y = (
+                    0.355 * side
+                )
+                box("684735", x + 0.19 * side * w, y - w * 0.429, z + h * 0.318, w * 0.149, 0.038, h * 0.286)
+            if (i + j) % 3:
+                crown(x + w, y, z + 0.124, w * 0.734, GREEN, 2)
+    # A white sloop in the channel.
+    x, y = 3.697, 12.752
+    relief(
+        "fffddd", x, y, WATER, [(-0.137, 0.009), (0.123, 0.009), (0.231, 0.096), (-0.206, 0.096)], 0.156, 0.014
+    )
+    rod("ad7542", (x, y, WATER + 0.066), (x, y, WATER + 0.568), 0.012)
+    for dx in [-0.174, 0.219]:
+        relief("fff2d6", x, y, WATER + 0.123, [(dx, 0.006), (0.12 * dx, 0.004), (0.12 * dx, 0.401)], 0.014)
+    ball("*328398/1", x, y - 0.092, WATER + 0.003, 0.279, 0.173, 0.003)
 
-        def point(t, w):
-            return (
-                top[0] + u * t * size - v * w,
-                y + v * t * size + u * w,
-                top[2] + tilt * t + arch * sin(t * 2.77),
+
+def bougainvillea(x, y, z, s, count):
+    for i in range(count):
+        a, b, c = x + uniform(-s, s), y + uniform(-0.533 * s, 0.589 * s), z + uniform(-0.932 * s, 0.834 * s)
+        rod("734533", (x, y, z), (a, b, c), 0.013 * s + 0.006, 0.005, n=6)
+        sprig(a, b, c, s * 0.694, GREEN, 5)
+        for k in range(3):
+            t = i + k * tau / 3
+            ob = ball(
+                choice(PINK),
+                a + s * 0.171 * cos(t),
+                b - 0.198 * s,
+                c + s * 0.179 * sin(t),
+                s * 0.193,
+                s * 0.164,
+                s * 0.261,
+                level=2,
             )
-
-        points, faces = [], []
-        for k in range(10):
-            t = k * 0.1
-            a = len(points)
-            points.append(point(t, 0))
-            points.append(point(t + 0.1, 0))
-            for side in (-1, 1):
-                for dt in (0.112, 0.041):
-                    b, c, d = point(t + dt, (0.083 * h) * sin((t + dt) * 3.08) * side)
-                    points.append((b, c, d - 0.056 * h))
-            faces.extend([(a, a + 1, a + 2, a + 3), (a + 5, a + 4, a + 1, a)])
-        mesh(choice(("24533c", "629832", "218151", "40893a")), points, faces, "Palm leaves")
-
-    for j in range(12):
-        frond(j * tau / 12)
-    for u in (-0.124, 0.031, 0.114):
-        ball("986339", top[0] + u, y - 0.065, top[2] - 0.098, 0.098, 0.099, 0.139)
+            ob.rotation_euler.y = pi / 2 - t
+        ball("ffdba6", a, b - 0.316 * s, c, s * 0.061)
 
 
-def house(x, y, z, color):
-    box(color, x, y, z + 1.62, 2.78, 1.83, 3.241)
-    for i in range(13):
-        box(color, x, y - 0.902, z + 0.19 + i * 0.245, 2.775, 0.086, 0.022)
-    for i in (-1, 1):
-        box("b95531", x, y + 0.537 * i, z + 3.39, 3.122, 1.36, 0.12).rotation_euler.x = -i * 0.34
-    for a in (-0.67, 0.67):
-        for j in range(2):
-            b = z + 0.726 + j * 1.525
-            box("f8edd3", x + a, y - 0.943, b, 0.711, 0.132, 1.215)
-            box("2c4149", x + a, y - 1.017, b, 0.523, 0.042, 1.054)
-            for s in (-1, 1):
-                box("24777a", x + a + 0.453 * s, y - 1.068, b, 0.267, 0.114, 1.136)
-                for k in range(9):
-                    box("279487", x + a + 0.453 * s, y - 1.141, b - 0.481 + k * 0.12, 0.25, 0.046, 0.04)
-    box("edd9b1", x, y - 1.191, z + 1.456, 2.87, 0.744, 0.103)
-    for a in (-1.272, 0, 1.28):
-        box("fce6c3", x + a, y - 1.481, z + 1.61, 0.09, 0.09, 3.214)
-    for i in range(19):
-        box("fbecd6", x - 1.29 + 0.145 * i, y - 1.524, z + 1.81, 0.047, 0.052, 0.664)
-    box("f5dcb2", x, y - 1.537, z + 2.124, 2.748, 0.105, 0.094)
+def shutters():
+    x, y = -1.511, 3.526
+    angle = 1.007
+
+    def at(u, d, h):
+        return x + u * cos(angle) - d * sin(angle), y + u * sin(angle) + d * cos(angle), h
+
+    def block(color, u, d, h, w, depth, height, bevel=0):
+        ob = box(color, *at(u, d, h), w, depth, height, bevel)
+        ob.rotation_euler.z = angle
+        return ob
+
+    block("e7a254", -0.552, 0.295, 0.305, 2.908, 0.589, 3.306)
+    block("8e593c", -0.042, -0.038, 0.126, 0.921, 0.153, 1.628, 0.027)
+    arc("ffe4bc", *at(-0.041, -0.061, 0.637), 0.369, 0.462, 0.241, n=24, bevel=0.016).rotation_euler.z = angle
+    block(LIME, -0.033, -0.112, -0.694, 1.221, 0.439, 0.087, 0.012)
+    for center in [-0.378, 0.278]:
+        block(MINT, center, -0.163, 0.071, 0.465, 0.072, 1.561, 0.028)
+        for du in [-0.216, 0.216]:
+            block("9abb8e", center + du, -0.209, 0.081, 0.056, 0.076, 1.522, 0.01)
+        for i in range(16):
+            block(MINT, center, -0.216, 0.738 - i * 0.087, 0.391, 0.066, 0.078, 0.008).rotation_euler.x = -0.448
+        block("9bbb92", center, -0.244, 0.047, 0.457, 0.071, 0.081, 0.008)
+        for i in [-1, 1]:
+            block("a37034", center + 0.221, -0.249, 0.056 + i * 0.441, 0.039, 0.084, 0.134, 0.008)
+        ball("e7a746", *at(center - 0.145, -0.295, -0.043), 0.032)
+    block("fff1c7", 0.849, -0.044, -0.118, 0.192, 0.221, 2.911, 0.022)
+    block(LIME, 0.872, -0.311, 1.191, 0.207, 1.064, 0.126, 0.023)
+    tube(
+        "ffe6b7",
+        [
+            at(0.852, -0.139, 0.662),
+            at(0.856, -0.227, 0.928),
+            at(0.862, -0.454, 1.091),
+            at(0.869, -0.737, 1.151),
+        ],
+        0.057,
+        n=12,
+        steps=4,
+    )
+    block("d96036", -0.527, -0.012, 1.446, 3.014, 1.509, 0.126).rotation_euler.x = 0.33
+    for i in range(23):
+        u = 0.94 - i * 0.136
+        a = at(u, -0.753, 1.235)
+        b = at(u, 0.561, 1.692)
+        rod(choice(("c25329", "cb6233", "d67847")), a, b, 0.082, n=10)
+    for i in range(6):
+        a, b, c = at(-1.046 + i * 0.37, -0.414, 1.795 + 0.142 * sin(i))
+        bougainvillea(a, b, c, 0.378, 11)
+    for i in range(3):
+        a, b, c = at(1.144 + i * 0.13, -0.432, 1.113 + i * 0.376)
+        bougainvillea(a, b, c, 0.269, 10)
 
 
-def boat(x, y, z, r):
-    rod("754139", (x - r, y, z + 0.157), (x + r, y, z + 0.157), r * 0.16, n=7)
-    rod("f2d3ac", (x, y, z + 0.17), (x, y, z + 2.68 * r), 0.041, n=6)
-    for s in (-1, 1):
-        mesh(
-            "ffefcd" if s < 0 else "f08c5b",
+def veranda():
+    for i in range(-8, 9):
+        for j in range(5):
+            box(
+                choice(("ce7550", "c36c49", "e08b5d", "d67751")),
+                i * 0.462,
+                1.388 + j * 0.462,
+                FLOOR - 0.066,
+                0.458,
+                0.459,
+                0.132,
+                0.009,
+            )
+    box("dbac7b", 0, 3.413, FLOOR + 0.044, 7.624, 0.249, 0.118, 0.017)
+    box(LIME, 0, 3.413, -0.775, 7.624, 0.226, 0.084, 0.016)
+    for i in range(-11, 12):
+        x = i * 0.278
+        box("f5d6a4", x, 3.411, -1.194, 0.146, 0.151, 0.052, 0.011)
+        profile(
+            "f9e0b4",
+            (x, 3.411, -1.174),
             [
-                (x + 0.054 * s, y, z + 0.34 * r),
-                (x + r * s, y, z + 0.34 * r),
-                (x + 0.038 * s, y, z + (2.585 if s < 0 else 2.223) * r),
+                (0, 0.058),
+                (0.027, 0.064),
+                (0.052, 0.046),
+                (0.088, 0.046),
+                (0.138, 0.084),
+                (0.204, 0.084),
+                (0.301, 0.042),
+                (0.335, 0.049),
+                (0.345, 0.068),
+                (0.371, 0.067),
             ],
-            [(0, 1, 2) if s > 0 else (2, 1, 0)],
-            "Sail",
+            18,
         )
+    a, b = -0.946, 2.839
+    profile(
+        "ba5c36",
+        (a, b, FLOOR),
+        [
+            (0, 0.12),
+            (0.059, 0.157),
+            (0.146, 0.176),
+            (0.242, 0.151),
+            (0.302, 0.112),
+            (0.313, 0.149),
+            (0.344, 0.144),
+            (0.342, 0.118),
+        ],
+        28,
+    )
+    bougainvillea(a, b, FLOOR + 0.446, 0.164, 14)
+    sprig(a, b - 0.063, FLOOR + 0.338, 0.191, GREEN)
+    # Woven basket, a folded yellow-and-cream parasol and heliconias.
+    x, y = 0.864, 2.713
+    planter(x, y, FLOOR, 0.21, 0.271, "a45a22")
+    for j in range(10):
+        ring("d5964b", x, y, FLOOR + 0.043 + j * 0.024, 0.159 + 0.005 * j, 0.012, 30, 6, (pi / 2, 0, 0))
+    for i in range(24):
+        p = []
+        for k in range(8):
+            t = tau * i / 24 + 0.093 * k
+            r = 0.163 + 0.006 * k
+            p.append((x + r * cos(t), y + r * sin(t), FLOOR + 0.047 + 0.029 * k))
+        tube("dca059", p, 0.007, n=5)
+    arc("d89950", x, y - 0.064, FLOOR + 0.273, 0.119, 0.14, 0.022, bevel=0.004)
+    rod("925637", (0.931, 2.694, -1.132), (1.577, 2.712, 0.969), 0.028, n=12)
+    for j in range(6):
+
+        def stripe(u, v, j=j):
+            t = (j + v) / 6
+            return 0.964 + 0.68 * t + u * 0.507, 2.663 - 0.091 * sin(u * pi), -0.787 + 1.91 * t + u * 0.379
+
+        surface("fff2db" if j % 2 == 0 else "efaa33", 8, 5, stripe, "Parasol")
+    for i in range(11):
+        a, b, c = 1.183 + uniform(-0.056, 0.106), uniform(2.528, 2.973), FLOOR + uniform(0.04, 0.316)
+        h = uniform(0.217, 0.394)
+        dx = uniform(-0.359, 0.168)
+        tube(
+            choice(GREEN),
+            [
+                (a, b, c, 0.043),
+                (a + dx * 0.43, b - 0.061, c + 0.75 * h, 0.065),
+                (a + dx, b - 0.093, c + h, 0.009),
+            ],
+            n=9,
+            steps=5,
+        )
+        # Upright red heliconia bracts.
+    for a, b, c in [(1.093, 2.371, -1.273), (1.185, 2.574, -0.984)]:
+        rod("6e8223", (a, b - 0.042, FLOOR), (a, b - 0.048, c + 0.231), 0.013, 0.008)
+        for side in (-1, 1):
+            bud("527b27", (a, b - 0.04, c - 0.115), (a + 0.189 * side, b - 0.015, c + 0.101), 0.091)
+        for j in range(5):
+            bud(
+                "ee4026",
+                (a, b - 0.04, c + 0.042 * j),
+                (a + (-1) ** j * 0.078, b - 0.098, c + 0.042 * j + 0.093),
+                0.052,
+            )
 
 
 def build():
-    sky("d7edff", 0.716)
-    light("ffe0ac", 3.42, (4.7, 0, 6), 0.125, (0, 5, 0), True)
-    horizon(40, [(-0.013, "ffebbc"), (0.19, "89dbee"), (0.53, "2e8ac9")])
-    for x, z, w in [(-8, 9.58, 7), (0.3, 6.23, 6.4), (9.2, 8.09, 5.96)]:
-        cloud(x, 26, z, w)
-    hills(28, 2.98, 3.374, "*638e9b/1")
-    hills(22, 1.46, 2.15, "*48847a/1")
-    hills(19, -0.26, 1.07, "*2a6a60/1")
-    water(-1.297, "209ba5", ["*44b7be/1", "*b1eff1/1", "*ffd6a4/1"])
-    boat(3.54, 9.52, -1.263, 1.144)
-    boat(5.7, 12.63, -1.281, 0.683)
-    box("cf9560", 0, 1.715, -1.42, 16, 5.1, 0.372)
-    box("dbab7b", -3.731, 6.19, -1.41, 6.3, 4, 0.35)
-    house(-2.764, 7.364, -1.281, "ef9253")
-    house(-5.62, 7.373, -1.268, "4bacea")
-    palm(2.478, 5.239, -1.356, 2.88, -0.175)
-    palm(-1.74, 4.19, -1.24, 2.63, 0.54)
-    palm(-4.151, 4.37, -1.231, 3.242, 0.34)
-    # The seawall and bougainvillea flowering over it.
-    for i in range(12):
-        box("ebb17a", i * 0.66 - 3.72, 4.14, -1.001, 0.652, 0.332, 0.5, 0.016)
-    box("ffe3b2", 0, 4.14, -0.739, 8.58, 0.507, 0.102, 0.02)
-    for i in range(90):
-        x, y, z = uniform(-2.231, -0.826), uniform(2.75, 3.953), uniform(-1.166, -0.504)
-        ball(
-            choice(("44813a", "5d9542", "ed476e", "de285d", "f76968")),
-            x,
-            y,
-            z,
-            0.125,
-            0.134,
-            0.121,
-            1,
-            False,
-        )
+    sky("deedff", 0.627)
+    light("ffe6b9", 4.789, (6, 8, 7.142), 0.124, (0, 4, 0), True)
+    light("ffedcd", 1.649, (1.64, 0.041, 3.421), 0.263, (0.095, 4, 0), True)
+    light("ffcc9a", 43, (-0.415, 2.134, 1.419), 1.396, (-1.159, 3.312, 1.261))
+    with layer("Fort-de-France, bay and sloop"):
+        coastline()
+    with layer("Palm"):
+        palm()
+    with layer("Shutters and flowers"):
+        shutters()
+    with layer("Balustrade and tiled terrace"):
+        veranda()

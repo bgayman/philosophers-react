@@ -1,75 +1,319 @@
-"""A timber writing hut on the edge of a Black Forest clearing."""
+"""Heidegger. A writing hut at the edge of a Black Forest clearing."""
 
+from math import cos, exp, sin, tau
 from random import choice, uniform
 
-from props import hills, pine
-from studio import ball, box, horizon, light, mesh, rod, sky
+from landscape import cloud, crown, fir, path, pebble, ridge, tuft, wildflowers
+from studio import (
+    ball,
+    box,
+    horizon,
+    layer,
+    light,
+    painted_surface,
+    rgb,
+    rod,
+    sky,
+    tube,
+)
+
+FIRS = ("404e32", "3e5139", "424e2c", "53603b")
+UNDERGROWTH = ("4e662c", "648334", "868133", "797a28")
+ROOF = ("76502d", "795238", "94623b", "ac7240", "715336", "5c4a35", "a37948")
+BASE = -1.593
+HAZE = (9, 0.036, "d9c8ca")
+
+
+def ground(x, y):
+    slope = 0.163 * exp(-(((x - 2.51) / 1.938) ** 2))
+    turf = 0.032 * cos(x * 4.268 + y * 2) * sin(y * 3.774) + 0.048 * cos(3.85 * y - 1.158 * x)
+    # Level the last few metres of the trail at the foot of the stairs.
+    approach = exp(-((x + 2.49) ** 2 + (y - 6.4) ** 2) / 3.4)
+    return BASE + slope + turf * (1 - 0.85 * approach) + 0.015 * approach
+
+
+def hut():
+    x, y = -2.981, 7.427
+    box("65442c", x, y + 0.867, -0.543, 2.322, 1.942, 1.43)
+    for i in range(15):
+        box(
+            choice(("814936", "6d3c22", "733c25", "844c2c")),
+            x,
+            y - 0.158,
+            -1.284 + 0.099 * i,
+            2.352,
+            0.095,
+            0.096,
+            0.009,
+        )
+    for side in [-1, 1]:
+        box("532e1a", x + side * 1.093, y - 0.298, -0.628, 0.112, 0.184, 1.354, 0.011)
+    # Individually overlapping courses of rounded split shingles.
+    for s in [-1, 1]:
+        box("583a28", x, y + 0.941 * s + 0.949, 0.326, 2.734, 1.944, 0.093, 0.022).rotation_euler.x = -s * 0.662
+    for j in range(8):
+        for i in range(14):
+            a = x + (i - 6.5 + 0.47 * (j % 2)) * 0.197
+            b = y - 0.633 + j * 0.198
+            z = -0.066 + j * 0.154 + uniform(-0.017, 0.017)
+            tile = box(choice(ROOF), a, b, z, 0.193, 0.354, 0.075, 0.018)
+            tile.rotation_euler = (0.638, uniform(-0.029, 0.029), uniform(-0.068, 0.068))
+    rod("976c46", (x - 1.459, y + 0.946, 1.119), (x + 1.467, y + 0.946, 1.119), 0.083, n=12)
+    box("473627", x, y - 0.243, -0.069, 2.539, 0.252, 0.134, 0.013)
+    # Light in a four-pane window, and a single red door.
+    a = x - 0.311
+    box("4a2f1b", a, y - 0.281, -0.438, 0.522, 0.142, 0.593, 0.023)
+    box("*ffc86c/1.48", a, y - 0.369, -0.439, 0.418, 0.048, 0.455, 0.009)
+    box("7e4326", a, y - 0.407, -0.443, 0.036, 0.037, 0.514, 0.01)
+    box("714534", a, y - 0.412, -0.447, 0.486, 0.037, 0.034, 0.006)
+    box("b3794a", a, y - 0.347, -0.744, 0.577, 0.207, 0.042, 0.008)
+    light("ffaa4c", 6, (a, y - 0.501, -0.46), 0.226)
+    b = x + 0.417
+    box("462a21", b, y - 0.267, -0.781, 0.633, 0.168, 1.134, 0.014)
+    for i in range(6):
+        box(
+            choice(("9c3725", "ad442b", "b4432a")),
+            b + (i - 2.5) * 0.087,
+            y - 0.356,
+            -0.739,
+            0.086,
+            0.114,
+            0.916,
+            0.005,
+        )
+    for z in [-0.426, -1.076]:
+        box("553324", b, y - 0.415, z, 0.532, 0.057, 0.071, 0.009)
+        for dx in [-0.2, 0.198]:
+            ball("825837", b + dx, y - 0.461, z, 0.014)
+    ball("cf8b39", b - 0.172, y - 0.47, -0.721, 0.046)
+    # A porch raised on posts and its short stair.
+    for side in [-1, 1]:
+        rod("634127", (x + side * 0.791, y - 0.441, -1.84), (x + side * 0.791, y - 0.441, -1.329), 0.082, n=9)
+    box("93643f", x, y - 0.395, -1.319, 2.444, 0.627, 0.096, 0.014)
+    for i in range(3):
+        box("925e38", b + 0.077, y - 0.698 - i * 0.162, -1.341 - 0.091 * i, 0.756, 0.189, 0.083, 0.011)
+    for dx in [-0.334, 0.335]:
+        box("63402a", b + 0.076 + dx, y - 0.924, -1.474, 0.086, 0.564, 0.125, 0.012).rotation_euler.x = 0.49
+    # Split logs stacked under the sill.
+    for j in range(4):
+        for i in range(9 - j):
+            a = x - 0.826 + i * 0.114 + j * 0.058
+            z = -1.214 + j * 0.101
+            r = uniform(0.052, 0.063)
+            end = y - 0.684 + uniform(-0.02, 0.02)
+            rod("614228", (a, end, z), (a, y - 0.275, z), r, n=10)
+            rod(choice(("eac58e", "d19f6a", "e2b781")), (a, end - 0.004, z), (a, end, z), r * 0.823, n=10)
+    # Brass lantern on the porch corner and a chopping block.
+    a = x + 1.104
+    box("604030", a, y - 0.588, -0.664, 0.069, 0.089, 1.237, 0.011)
+    rod("5b361e", (a, y - 0.722, -0.121), (a, y - 0.562, -0.121), 0.02)
+    rod("*ffda86/1.58", (a, y - 0.712, -0.414), (a, y - 0.712, -0.255), 0.061, 0.071, n=8)
+    rod("462b22", (a, y - 0.712, -0.262), (a, y - 0.712, -0.187), 0.099, 0.021, n=8)
+    light("ffb643", 6, (a + 0.037, y - 0.807, -0.348), 0.143)
+    rod("8a542b", (x + 1.396, y - 0.319, -1.803), (x + 1.396, y - 0.319, -1.258), 0.168, 0.138, n=15)
+    rod("e6bd77", (x + 1.396, y - 0.319, -1.269), (x + 1.396, y - 0.319, -1.25), 0.125, n=15)
+
+
+def spruce(x, y, h):
+    z = ground(x, y) - 0.025
+    rod("5f4026", (x, y, z - 0.16), (x, y, z + h * 0.969), 0.129, 0.044, n=12)
+    for i in range(5):
+        t = tau * i / 5
+        tube(
+            "654327",
+            [
+                (x, y, z + 0.648, 0.081),
+                (x + 0.117 * cos(t), y + 0.119 * sin(t), z + 0.063, 0.054),
+                (x + 0.36 * cos(t), y + 0.358 * sin(t), z - 0.034, 0.011),
+            ],
+            steps=4,
+        )
+    # Separate flared, downward-sweeping sprays on every whorl.
+    for j in range(10):
+        t = j / 10
+        c = z + h * (0.422 + 0.56 * t)
+        for i in range(9):
+            angle = tau * i / 9 + 1.723 * j + uniform(-0.148, 0.148)
+            length = h * (0.169 - 0.14 * t) * uniform(0.824, 1.117)
+            droop = length * (0.693 + 0.919 * t)
+            thickness = h * (0.028 - 0.016 * t)
+            tube(
+                choice(FIRS),
+                [
+                    (x + cos(angle) * length * f, y + sin(angle) * length * f, c - droop * b, thickness * r)
+                    for f, b, r in [
+                        (0, 0, 0.63),
+                        (0.186, 0.266, 1),
+                        (0.47, 0.732, 0.931),
+                        (0.855, 0.99, 0.562),
+                        (1, 0.953, 0.107),
+                    ]
+                ],
+                n=8,
+                steps=2,
+            )
+    for i in range(7):
+        a = i * tau / 7
+        tube(
+            choice(FIRS),
+            [
+                (x, y, z + 0.994 * h, 0.015 * h),
+                (x + 0.016 * h * cos(a), y + 0.016 * h * sin(a), z + 0.958 * h, 0.015 * h),
+                (x + 0.039 * h * cos(a), y + 0.039 * h * sin(a), z + 0.929 * h, 0.005 * h),
+            ],
+            steps=4,
+        )
+    tube(
+        "4a5535",
+        [
+            (x, y, z + 0.921 * h, 0.016 * h),
+            (x - 0.021, y, z + 1.011 * h, 0.007 * h),
+            (x, y, z + 1.025 * h, 0.002 * h),
+        ],
+        steps=3,
+    )
+
+
+def woodland():
+    for y, z, colors, peaks in [
+        (
+            36,
+            -2.071,
+            "*a49ba0/1",
+            [(-17, 7, 2.875), (-3.325, 6.367, 2.087), (6.05, 5.904, 1.562), (12.52, 6.377, 1.852)],
+        ),
+        (
+            29,
+            -2.719,
+            "*858890/1",
+            [(-9.17, 7.858, 2.414), (-0.821, 5.775, 1.134), (6.43, 5.938, 1.725), (12.825, 3.783, 1.996)],
+        ),
+        (21, -2.516, "466460", [(-8.12, 4.826, 2.203), (-2.445, 3.167, 0.724), (7.738, 6.719, 2.174)]),
+    ]:
+        ridge(colors, y, z, y * 1.22, peaks, 144)
+    for i in range(61):
+        x = uniform(-10.978, 9.876)
+        y = uniform(10.028, 15.567)
+        h = uniform(0.672, 1.517) + 0.271 * abs(x)
+        if i % 3 == 0:
+            fir(x, y, -1.876, h, FIRS, 4)
+        else:
+            palette = UNDERGROWTH if i % 5 else ("97642d", "bd5828", "ad7432")
+            crown(x, y, h * 0.474 - 1.947, h * 0.396, palette, 3 if abs(x) < 6 else 2)
+    for x, y, c in [
+        (-1.749, 8.859, -0.34),
+        (-3.671, 9.12, 1.115),
+        (-4.479, 9.153, 1.78),
+        (2.599, 9.69, 0.053),
+        (4.719, 9.611, 0.982),
+    ]:
+        rod("52372b", (x, y, -1.9), (x, y, c), 0.139, 0.103)
+        colors = UNDERGROWTH if c < 1 else ("c0662f", "ba5523", "c07a47", "ad512b")
+        for k in range(7):
+            crown(
+                x + uniform(-0.443, 0.41), y + uniform(-0.413, 0.435), c + uniform(-0.218, 0.613), 0.412, colors
+            )
+    for j in range(18):
+        x = choice([-1, 1]) * uniform(1.586, 3.866)
+        crown(x, uniform(7.998, 9.944), uniform(-1.514, -0.942), uniform(0.274, 0.494), UNDERGROWTH, 3)
+    for x, y, h in [(2.311, 6.889, 4.185), (2.815, 6.274, 4.215), (3.618, 7.23, 4.788), (3.197, 8.513, 4.889)]:
+        spruce(x, y, h)
+
+
+def clearing():
+    gold, green = rgb("b7a447"), rgb("667633")
+
+    def grass(x, y, z):
+        t = (
+            0.581
+            + 0.18 * sin(2 * x - y)
+            + 0.101 * cos(4.941 * y + 1.323 * x)
+            + 0.08 * cos(38 * x + 7.176 * y) * sin(65 * y + x)
+        )
+        return tuple(t * a + (1 - t) * b for a, b in zip(green, gold))
+
+    painted_surface(
+        "Clearing",
+        139,
+        135,
+        lambda u, v: ((x := -8 + 16 * u), (y := 2.26 + v * 11.982), ground(x, y)),
+        grass,
+        lit=True,
+    )
+    path(
+        "af8056",
+        [
+            (-0.043, 2.176, 0.321),
+            (-0.278, 2.97, 0.247),
+            (-0.819, 3.765, 0.175),
+            (-0.923, 4.203, 0.157),
+            (-1.113, 4.632, 0.169),
+            (-1.542, 5.108, 0.185),
+            (-1.744, 5.489, 0.196),
+            (-2.015, 5.914, 0.193),
+            (-2.423, 6.311, 0.228),
+            (-2.489, 6.68, 0.249),
+        ],
+        ground,
+        lift=0.02,
+        steps=12,
+    )
+    for i in range(27):
+        x = uniform(-4.335, 3.792)
+        y = uniform(3.023, 6.989)
+        if abs(x / y) < 0.38:
+            continue
+        z = ground(x, y)
+        r = uniform(0.129, 0.343)
+        pebble(choice(("93765e", "837259", "998462")), x, y, z - 0.069, r, r * 0.942, r * 0.612, 0.169, 3)
+        crown(x + uniform(-0.073, 0.086), y + 0.037, z + 0.017, r * 0.738, UNDERGROWTH)
+    for i in range(87):
+        a = choice([-1, 1])
+        x = uniform(0.724, 2.061) * a
+        y = uniform(2.749, 4.084)
+        if abs(x / y) < 0.325 and a < 0:
+            continue
+        z = ground(x, y)
+        if i % 2:
+            tuft(x, y, z - 0.017, uniform(0.096, 0.238), UNDERGROWTH)
+        else:
+            wildflowers(x, y, z, 0.093, choice([("ffbb42", "e79227"), ("fbd9d3", "dd8071", "fff4e6")]), 3)
+    for i in range(16):
+        side = choice([-1, 1])
+        x = side * uniform(1.003, 1.678)
+        y = uniform(2.747, 3.568)
+        r = uniform(0.094, 0.267)
+        z = ground(x, y) - 0.012
+        pebble(choice(("837159", "7c685c", "656445")), x, y, z, r * 1.19, r, r * 0.677, 0.193, 3)
+        tuft(x + 0.093, y - 0.114, z, 0.195, UNDERGROWTH)
+    for i in range(58):
+        a = uniform(-2.327, 2.684)
+        b = uniform(3.221, 6.557)
+        z = ground(a, b)
+        if i % 3:
+            pebble(choice(("d28742", "c78325", "af6231")), a, b, z + 0.011, 0.049, 0.024, 0.009, level=1)
+        else:
+            tuft(a, b, z - 0.01, 0.071, UNDERGROWTH, 3)
 
 
 def build():
-    sky("c5d1e1", 0.65)
-    light("ffe7ad", 3.73, (-6, 0.42, 7), 0.19, (0, 3, 0), True)
-    horizon(36, [(-0.08, "ffd5a2"), (0.196, "ffefc1"), (0.6, "95bbc4")])
-    hills(27, 3.53, 3.22, "*8ead9d/1")
-    hills(21, 2.07, 2.31, "*5a958a/1")
-    for i in range(21):
-        pine(uniform(-14, 14), uniform(13.4, 16.72), -0.94, uniform(3.16, 5.18), "*487568/1")
-    for i in range(18):
-        pine(
-            uniform(-9, 9),
-            uniform(7.7, 10.9),
-            -1.28,
-            uniform(3.41, 6.48),
-            choice(("34594a", "16514a", "3d6144")),
-        )
-    box("789142", 0, 7, -1.56, 32, 16, 0.475)
-    # Steep gable, projecting roof, horizontal timber siding.
-    x, y = 2.674, 7.63
-    box("633e30", x, y, -0.034, 3.14, 2.49, 2.433)
-    mesh(
-        "895437", [(x - 1.6, 6.371, 1.15), (x + 1.6, 6.371, 1.15), (x, 6.371, 2.731)], [(0, 1, 2)], "Gable"
+    sky("ffeed7", 0.459)
+    light("ffdc88", 5.184, (3.572, 9.846, 3.103), 0.052, (-1.783, 4.11, -1.683), True)
+    light("ffe5c1", 1.623, (-1.428, -2.957, 3.949), 0.233, (-0.246, 6, -0.533), True)
+    light("ffbf6b", 89, (-1.041, 5.231, 1.251), 1.384, (-3.298, 7.116, 0.062))
+    horizon(
+        41, [(-0.213, "f4b578"), (0.016, "ffe0a6"), (0.127, "f3d7c3"), (0.254, "c5d3eb"), (0.551, "8db1dd")]
     )
-    for i in range(27):
-        z = -1.179 + i * 0.142
-        w = min(3.272, 2 * (2.754 - z))
-        box(choice(("956242", "71402d", "9e6d3f", "7e432d")), x, 6.352, z, w, 0.098, 0.134, 0.008)
-    for s in (-1, 1):
-        box("392f32", x + 0.94 * s, y, 1.84, 2.83, 3.39, 0.176, 0.017).rotation_euler.y = s * 0.754
-        box("c2976c", x + 0.94 * s, 5.905, 1.85, 2.83, 0.126, 0.142).rotation_euler.y = s * 0.754
-        box("4e3028", x + s * 1.48, 6.25, -0.085, 0.126, 0.26, 2.4)
-    box("5a3433", x - 0.934, 7.64, 2.269, 0.395, 0.66, 1.45)
-    box("915948", x - 0.934, 7.64, 2.991, 0.518, 0.777, 0.116)
-    box("583525", x, 6.274, 1.095, 3.1, 0.216, 0.178)
-    box("56301d", x - 0.73, 6.255, -0.484, 0.72, 0.17, 1.657, 0.021)
-    for i in range(6):
-        box("8b512e", x - 1.015 + i * 0.115, 6.15, -0.484, 0.102, 0.089, 1.52)
-    ball("d79747", x - 0.478, 6.085, -0.47, 0.065)
-    for a, z, r in [(x, 1.68, 0.65), (x + 0.631, 0.025, 1)]:
-        box("583428", a, 6.226, z, 1.015 * r, 0.26, 1.19 * r)
-        box("*ffbe5e/1.2", a, 6.075, z, 0.859 * r, 0.063, 0.983 * r)
-        for s in (-1, 1):
-            box("542c22", a, 6.024, z + s * 0.161 * r, 0.922 * r, 0.071, 0.055 * r)
-        box("52261d", a, 6.023, z, 0.063 * r, 0.078, r)
-        box("965837", a, 6, z - 0.596 * r, 1.144 * r, 0.345, 0.116)
-    light("ffa74e", 26, (x - 0.75, 5.79, 0.351), 0.318)
-    for x, y, h in [(-2.81, 6.72, 4.51), (-1.38, 5.7, 3.66), (-3.8, 4.2, 4.9), (4.33, 5.05, 5.56)]:
-        pine(x, y, -1.34, h, choice(("244a3d", "336246", "436445")))
-    # In the foreground a woodpile and a split-rail fence.
-    for i in range(4):
-        for j in range(6 - i):
-            a, z = -1.863 + i * 0.104 + j * 0.224, -1.204 + i * 0.204
-            rod("733b23", (a, 3.18, z), (a, 4.1, z), 0.125, n=9)
-            rod("e2ae76", (a, 3.166, z), (a, 3.144, z), 0.094, n=9)
-    for i in range(6):
-        box("52372a", i * 0.909 - 3.77, 3.8, -0.781, 0.139, 0.145, 1.094, 0.013)
-    for z in (-0.42, -0.816):
-        box("ab7244", -1.76, 3.92, z, 5.227, 0.11, 0.143)
-    for i in range(12):
-        ball("c49565", 1.018 + 0.062 * i, 2.816 + i * 0.268, -1.309, 0.616, 0.234, 0.054, 2, False)
-    for i in range(36):
-        a, b = uniform(-3.09, 3.45), uniform(2.25, 5.86)
-        if 0.221 < a / b < 0.43:
-            continue
-        ball(choice(("51702a", "679142", "67873d", "6f942f")), a, b, -1.39, 0.45, 0.35, 0.276, 2, False)
-        rod("7f8635", (a, b, -1.14), (a, b, -0.916), 0.015, n=5)
-        ball(choice(("f0be47", "f2e9d4", "b69ccd")), a, b, -0.9, 0.039, level=1)
+    with layer("Hazy forest valley"):
+        for x, z, w in [
+            (-10.141, 3.881, 2.318),
+            (9.441, 5.197, 3.713),
+            (5.011, 2.851, 2.047),
+            (2.257, 2.167, 1.819),
+        ]:
+            cloud(x, 29.31, z, w, "ffdfb9")
+        woodland()
+    with layer("The writing hut"):
+        hut()
+    with layer("Meadow path"):
+        clearing()

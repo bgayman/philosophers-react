@@ -55,3 +55,20 @@ test('reduced motion fixes the viewpoint and rotating the camera frees the old t
   expect(person.visible).toBe(false);
   backdrop.dispose();
 });
+
+test('wide viewfinders stay within the set while the live camera layer still fills the frame', () => {
+  const { backdrop, plate, camera, person, renderer } = setup();
+  expect(camera.zoom).toBeCloseTo(.9);
+  plate.width = 570;
+  plate.height = 200;
+  backdrop.position(true, .275, -.13);
+  backdrop.draw(renderer);
+  camera.updateMatrixWorld();
+  const left = new Vector3(-1, 0, 0).unproject(camera);
+  const right = new Vector3(1, 0, 0).unproject(camera);
+  expect((right.x - left.x) / -left.z).toBeCloseTo(1.25);
+  const corner = person.localToWorld(new Vector3(.5, .5, 0)).project(camera);
+  expect(corner.x).toBeCloseTo(1);
+  expect(corner.y).toBeCloseTo(1);
+  backdrop.dispose();
+});

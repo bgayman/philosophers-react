@@ -1,4 +1,5 @@
-import { readFileSync } from 'fs';
+import { createHash } from 'crypto';
+import { readdirSync, readFileSync } from 'fs';
 import { Box3, BoxGeometry, Group, Matrix4, Mesh, Vector3 } from 'three';
 import { masks } from './masks';
 import { createRig, Face, fitFace } from './rig';
@@ -67,16 +68,27 @@ test('a wink, smile and raised brow move independently and reset without driftin
   }
 });
 
-test('each setting has a thumbnail and a self-contained 3D scene with baked colors', () => {
+test('each mask has a unique setting, thumbnail and self-contained 3D scene', () => {
   const byId = Object.fromEntries(masks.map(m => [m.id, m.background]));
-  expect(byId).toMatchObject({
-    socrates: 'athens', plato: 'athens', sartre: 'salon', debeauvoir: 'salon',
-    hobbes: 'shire', goldman: 'tenements', descartes: 'fireside',
+  expect(byId).toEqual({
+    socrates: 'athens', plato: 'academy', sartre: 'cafe', debeauvoir: 'salon',
+    hobbes: 'leviathan', goldman: 'tenements', descartes: 'fireside', foucault: 'lecture',
+    bentham: 'garden', nietzsche: 'alps', fanon: 'martinique', mill: 'westminster', heidegger: 'forest',
   });
-  for (const name of Array.from(new Set(Object.values(byId)))) {
-    const path = 'public/gallery/faces/backgrounds/' + name;
-    expect(readFileSync(path + '.webp').toString('ascii', 8, 12)).toBe('WEBP');
+  const names = Object.values(byId);
+  expect(new Set(names).size).toBe(masks.length);
+  const directory = 'public/gallery/faces/backgrounds/';
+  const assets = readdirSync(directory).filter(file => /\.(glb|webp)$/.test(file));
+  expect(assets.sort()).toEqual(names.flatMap(name => [name + '.glb', name + '.webp']).sort());
+  const fingerprints = new Set<string>();
+  for (const name of names) {
+    const path = directory + name;
+    const thumbnail = readFileSync(path + '.webp');
+    expect(thumbnail.toString('ascii', 8, 12)).toBe('WEBP');
     const glb = readFileSync(path + '.glb');
+    for (const file of [thumbnail, glb]) {
+      fingerprints.add(createHash('sha256').update(file).digest('hex'));
+    }
     const json = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12)));
     expect(json.extensionsUsed).toContain('KHR_materials_unlit');
     expect(json.images).toBeUndefined();
@@ -85,4 +97,5 @@ test('each setting has a thumbnail and a self-contained 3D scene with baked colo
     expect(json.accessors[COLOR_0].count).toBe(points.count);
     expect(points.max[2]).toBeGreaterThan(points.min[2]);
   }
+  expect(fingerprints.size).toBe(assets.length);
 });
