@@ -1,0 +1,5 @@
+# Cut a semicircular opening through a solid limestone chimney breast.
+hearth = box(2.8, 0.43, 2.16)
+  | bevel(all, 0.032, segs=2)
+  | cut(cyl(1, 0.6, segs=48, axis=y, at=(0, 0, -0.35)))
+  | cut(box(2, 0.6, 1.2, at=(0, 0, -0.95)))

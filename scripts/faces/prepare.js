@@ -1,4 +1,4 @@
-// Keep the worker, its matching WebAssembly runtime, and the model on our own origin.
+// Keep the worker, its matching WebAssembly runtime, and the models on our own origin.
 // Only the video tracker loads these files. Other pages and mask previews never need them.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -11,11 +11,12 @@ for (const file of ['vision_bundle.js', 'wasm/vision_wasm_internal.js', 'wasm/vi
   const name = path.basename(file) + (file.includes('.') ? '' : '.txt');
   fs.copyFileSync(path.join(source, file), path.join(dest, name));
 }
-fs.copyFileSync(path.join(__dirname, 'face_landmarker.task'), path.join(dest, 'face_landmarker.task'));
+const models = ['face_landmarker.task', 'selfie_segmenter.tflite'];
+for (const name of models) fs.copyFileSync(path.join(__dirname, name), path.join(dest, name));
 
 // Compress the large binaries at build time so the first camera request doesn't
 // block the site's single Node process.
-for (const name of ['vision_wasm_internal.wasm', 'face_landmarker.task']) {
+for (const name of ['vision_wasm_internal.wasm', ...models]) {
   const file = path.join(dest, name);
   fs.writeFileSync(file + '.gz', gzipSync(fs.readFileSync(file)));
 }

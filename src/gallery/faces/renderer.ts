@@ -6,8 +6,16 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { createRig, Face, fitFace } from './rig';
 import { pipeSmoke } from './pipe';
+import { createBackdrop } from './backdrop';
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+
+async function load(path: string, signal: AbortSignal) {
+  const response = await fetch('/gallery/faces/' + path + '.glb', { signal });
+  if (!response.ok) throw new Error('Model unavailable');
+  const { scene } = await loader.parseAsync(await response.arrayBuffer(), '');
+  return scene;
+}
 
 function release(model: Object3D) {
   model.traverse(part => {
@@ -17,7 +25,7 @@ function release(model: Object3D) {
   });
 }
 
-export function createRenderer(canvas: HTMLCanvasElement) {
+export function createRenderer(canvas: HTMLCanvasElement, plate: HTMLCanvasElement) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, .1, 5);
@@ -45,6 +53,35 @@ export function createRenderer(canvas: HTMLCanvasElement) {
   let bounds: Box3;
   let smoke: ReturnType<typeof pipeSmoke> | undefined;
   let tracking = false;
+  let backdrop: ReturnType<typeof createBackdrop> | undefined;
+
+  function clearBackground() {
+    if (!backdrop) return;
+    release(backdrop.set);
+    backdrop.dispose();
+    backdrop = undefined;
+  }
+
+  async function background(id: string, signal: AbortSignal) {
+    clearBackground();
+    if (!id) return;
+    const set = await load('backgrounds/' + id, signal);
+    if (signal.aborted) return release(set);
+    backdrop = createBackdrop(set, plate);
+    tracking = false;
+  }
+
+  // Reuse one WebGL context. The room uses perspective, while the mask is
+  // fitted to the face in pixels and needs its own depth buffer.
+  function render() {
+    if (backdrop) {
+      backdrop.draw(renderer);
+      renderer.clearDepth();
+      renderer.autoClear = false;
+    }
+    renderer.render(scene, camera);
+    renderer.autoClear = true;
+  }
 
   // Move the view around the model so lighting and shadows stay in the same units
   // whether the face is at the edge of the picture or right up against the lens.
@@ -55,7 +92,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     camera.bottom = -y / scale;
     camera.top = (height - y) / scale;
     camera.updateProjectionMatrix();
-    renderer.render(scene, camera);
+    render();
   }
 
   function preview(angle = -.22) {
@@ -66,14 +103,23 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     bounds.getCenter(rig.model.position).negate();
     pivot.rotation.set(.045, angle, 0);
     const size = bounds.getSize(new Vector3());
-    draw(1024, 1024, 512, 512, 812 / Math.max(size.x, size.y, size.z));
+    const aspect = backdrop && canvas.clientHeight ? canvas.clientWidth / canvas.clientHeight : 1;
+    const width = Math.round(1024 * Math.min(1, aspect));
+    const height = Math.round(1024 / Math.max(1, aspect));
+    backdrop?.position(false, .2 * Math.sin(angle), 0);
+    const span = (backdrop ? .67 : .793) * Math.min(width, height);
+    draw(width, height, width / 2, height / 2, span / Math.max(size.x, size.y, size.z));
   }
 
   function track(face: Face | null, width: number, height: number) {
     if (!rig || !face) {
       tracking = false;
       rig?.show(null);
-      renderer.clear();
+      if (backdrop) {
+        if (width !== canvas.width || height !== canvas.height) renderer.setSize(width, height, false);
+        backdrop.position(true, 0, 0);
+        backdrop.draw(renderer);
+      } else renderer.clear();
       return false;
     }
     const { position, orientation, scale } = fitFace(face, width, height, rig.head);
@@ -81,6 +127,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     pivot.quaternion.slerp(orientation, tracking ? .7 : 1);
     rig.show(face.weights);
     smoke?.update();
+    backdrop?.position(true, (position.x / width - .5) * .55, (position.y / height - .5) * .26);
     draw(width, height, position.x, position.y, scale);
     tracking = true;
     // Suggest reframing if an edge of the mask is well outside the shot.
@@ -91,9 +138,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
   }
 
   async function select(id: string, signal: AbortSignal) {
-    const response = await fetch('/gallery/faces/' + id + '.glb', { signal });
-    if (!response.ok) throw new Error('Mask unavailable');
-    const { scene: model } = await loader.parseAsync(await response.arrayBuffer(), '');
+    const model = await load(id, signal);
     if (signal.aborted) return release(model);
     const next = createRig(model, id);
     model.traverse(part => {
@@ -111,15 +156,16 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     tracking = false;
   }
 
-  return { select, preview, track,
+  return { select, background, preview, track,
     capture() {
       // WebGL may have discarded the drawing buffer since the last frame.
       if (!tracking) return false;
-      renderer.render(scene, camera);
+      render();
       return true;
     },
     dispose() {
       if (rig) release(rig.model);
+      clearBackground();
       smoke?.dispose();
       key.shadow.dispose();
       renderer.dispose();

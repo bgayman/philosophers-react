@@ -1,0 +1,57 @@
+import { Group, Mesh, MeshBasicMaterial, PerspectiveCamera, Vector3, WebGLRenderer } from 'three';
+import { createBackdrop } from './backdrop';
+
+const matchMedia = window.matchMedia;
+afterEach(() => { window.matchMedia = matchMedia; });
+
+function setup(reduceMotion = false) {
+  window.matchMedia = jest.fn().mockReturnValue({ matches: reduceMotion });
+  const plate = document.createElement('canvas');
+  plate.width = 480;
+  plate.height = 640;
+  const set = new Group();
+  const backdrop = createBackdrop(set, plate);
+  const render = jest.fn();
+  const renderer = { render, domElement: plate } as unknown as WebGLRenderer;
+  backdrop.position(false, 0, 0);
+  backdrop.draw(renderer);
+  const camera: PerspectiveCamera = render.mock.calls[0][1];
+  const person = camera.children[0] as Mesh;
+  return { backdrop, plate, set, camera, person, renderer };
+}
+
+test('parallax shifts closer objects more and cancels the selfie mirror for the room only', () => {
+  const { backdrop, set, camera, person } = setup();
+  expect(person.visible).toBe(false);
+  expect(set.scale.x).toBe(1);
+  backdrop.position(true, .1, 0);
+  expect(person.visible).toBe(true);
+  expect(set.scale.x).toBe(-1);
+  camera.updateMatrixWorld();
+  const projected = (z: number) => new Vector3(0, 0, z).project(camera).x;
+  expect(projected(-2)).toBeCloseTo(3 * projected(-6));
+  expect(projected(-2)).toBeLessThan(0);
+  const corner = person.localToWorld(new Vector3(.5, .5, 0)).project(camera);
+  expect(corner.x).toBeCloseTo(1);
+  expect(corner.y).toBeCloseTo(1);
+  backdrop.dispose();
+});
+
+test('reduced motion fixes the viewpoint and rotating the camera frees the old texture', () => {
+  const { backdrop, camera, person, plate, renderer } = setup(true);
+  const dispose = jest.spyOn((person.material as MeshBasicMaterial).map!, 'dispose');
+  backdrop.position(true, .2, .1);
+  expect(camera.position.toArray()).toEqual([0, 0, 0]);
+  backdrop.position(true, 0, 0);
+  expect(dispose).not.toHaveBeenCalled();
+  plate.width = 640;
+  plate.height = 480;
+  backdrop.position(true, 0, 0);
+  backdrop.draw(renderer);
+  expect(dispose).toHaveBeenCalledTimes(1);
+  expect(camera.aspect).toBeCloseTo(4 / 3);
+  backdrop.position(false, 0, 0);
+  expect(dispose).toHaveBeenCalledTimes(2);
+  expect(person.visible).toBe(false);
+  backdrop.dispose();
+});

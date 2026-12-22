@@ -1,0 +1,3 @@
+# Five segmental arches spanning the Thames.
+deck = box(16, 1.8, 1.61)
+  | cut(cyl(1.392, 2.1, axis=y, segs=40), at=[(3.12*i, 0, -0.827) for i in range(-2, 3)])

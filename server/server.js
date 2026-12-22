@@ -36,11 +36,13 @@ const TYPES = {
   '.ttf': 'font/ttf',
   '.wasm': 'application/wasm',
   '.task': 'application/octet-stream',
+  '.tflite': 'application/octet-stream',
   '.glb': 'model/gltf-binary',
   '.usdz': 'model/vnd.usdz+zip',
   '.webmanifest': 'application/manifest+json',
 };
-const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.map', '.txt', '.xml', '.svg', '.webmanifest', '.wasm', '.task']);
+const PRECOMPRESSED = new Set(['.wasm', '.task', '.tflite']);
+const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.map', '.txt', '.xml', '.svg', '.webmanifest', ...PRECOMPRESSED]);
 
 const indexPath = path.join(ROOT, 'index.html');
 let indexHtml = null;
@@ -142,7 +144,7 @@ function serveFile(req, res, pathname, { file, stat }) {
   if (COMPRESSIBLE.has(ext) && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
     let entry = gzipCache.get(file);
     if (!entry || entry.mtimeMs !== stat.mtimeMs) {
-      const precompressed = (ext === '.wasm' || ext === '.task') && fs.existsSync(file + '.gz');
+      const precompressed = PRECOMPRESSED.has(ext) && fs.existsSync(file + '.gz');
       entry = {
         mtimeMs: stat.mtimeMs,
         body: precompressed ? fs.readFileSync(file + '.gz') : zlib.gzipSync(fs.readFileSync(file)),
@@ -181,7 +183,7 @@ async function handle(req, res) {
   if (found) return serveFile(req, res, pathname, found);
 
   // A missing asset is a 404, not the app: otherwise a stale script URL would be answered with HTML.
-  if (pathname.startsWith('/static/') || /\.(js|mjs|css|map|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|wasm|task|json|txt|xml|glb|usdz)$/i.test(pathname)) {
+  if (pathname.startsWith('/static/') || /\.(js|mjs|css|map|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|wasm|task|tflite|json|txt|xml|glb|usdz)$/i.test(pathname)) {
     return send(req, res, 404, { 'content-type': 'text/plain' }, 'Not Found');
   }
   return serveApp(req, res, pathname);

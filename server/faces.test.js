@@ -28,9 +28,10 @@ test('the face worker can fetch from its own origin and missing models return 40
   assert.equal(worker.status, 200);
   assert.equal(worker.headers.get('content-security-policy'), "connect-src 'self'");
   assert.equal((await fetch(base + '/missing.task')).status, 404);
+  assert.equal((await fetch(base + '/missing.tflite')).status, 404);
 });
 
-for (const [ext, type] of [['task', 'application/octet-stream'], ['wasm', 'application/wasm']]) {
+for (const [ext, type] of [['task', 'application/octet-stream'], ['tflite', 'application/octet-stream'], ['wasm', 'application/wasm']]) {
   test('serves the precompressed .' + ext + ' file and the original to identity clients', async () => {
     const file = 'vision.' + ext;
     const content = 'sample'.repeat(80);

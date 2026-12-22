@@ -144,3 +144,60 @@
   .face-filters .face-name {margin-top:0;}
   .face-filters .face-picker button {width:clamp(48px,16cqw,68px);}
 }
+
+.face-scenery .face-turn {
+  color:white;
+  background:#162035bd;
+  padding:6px 11px;
+  border-radius:16px;
+}
+.face-controls .face-background {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  margin-top:10px;
+  min-height:50px;
+  padding:6px 12px 6px 8px;
+  border-radius:15px;
+  background:var(--bg-subtle);
+  color:var(--text-strong);
+  font-size:.94rem;
+  font-weight:600;
+}
+.face-background:hover {background:var(--bg-hover);}
+.face-background img {object-fit:cover;border-radius:9px;}
+#face-place {color:var(--text-secondary);font-size:.88em;font-weight:400;text-align:left;}
+.face-switch {
+  flex:none;
+  margin-left:auto;
+  width:40px;
+  padding:3px;
+  border-radius:15px;
+  background:var(--text-muted);
+}
+.face-switch::after {
+  display:block;
+  content:"";
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:var(--bg-card);
+}
+.face-background[aria-checked=true] .face-switch {background:var(--accent-strong);}
+.face-background[aria-checked=true] .face-switch::after {transform:translateX(16px);}
+@media (prefers-reduced-motion:no-preference) {
+  .face-switch::after {transition:transform .15s ease;}
+}
+@container (max-width:350px) {
+  .face-controls .face-background {gap:7px;font-size:.87rem;}
+}
+@media (max-height:710px) {
+  .face-controls .face-background {margin-top:4px;min-height:44px;padding-block:4px;}
+}
+@media (orientation:portrait) and (max-height:600px) {
+  .face-stage {min-height:168px;}
+  .face-picker {padding-block:3px;}
+  .face-picker button {width:48px;}
+  .face-actions {margin-top:6px;}
+}

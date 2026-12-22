@@ -1,11 +1,13 @@
 import type { Face } from './rig';
 
-type TrackerMessage = { ready: true } | { error: true } | { frame: ImageBitmap; face: Face | null };
+type TrackerMessage = { ready: true } | { error: true | 'background' } |
+  { frame: ImageBitmap; face: Face | null; matte?: ImageBitmap };
 
 type Callbacks = {
   viewfinder: HTMLElement;
+  useBackground(): boolean;
   onAccess(): void;
-  onFrame(frame: ImageBitmap, face: Face | null): void;
+  onFrame(frame: ImageBitmap, face: Face | null, matte?: ImageBitmap): void;
   onStop(message: string): void;
 };
 
@@ -96,7 +98,7 @@ export function startCamera(video: HTMLVideoElement, callbacks: Callbacks) {
       const { x, y, w, h } = crop(video.videoWidth, video.videoHeight, callbacks.viewfinder);
       const frame = await createImageBitmap(video, x, y, w, h);
       if (stopped) return frame.close();
-      worker!.postMessage({ frame, time }, [frame]);
+      worker!.postMessage({ frame, time, background: callbacks.useBackground() }, [frame]);
     } catch {
       finish(interrupted);
     }
@@ -118,18 +120,24 @@ export function startCamera(video: HTMLVideoElement, callbacks: Callbacks) {
     video.srcObject = media;
     await video.play();
     if (stopped) return;
-    worker = new Worker('/gallery/faces/tracker.js');
+    worker = new Worker('/gallery/faces/tracker.js?v=2');
     worker.onerror = () => finish(trackingError);
     worker.onmessage = ({ data }: MessageEvent<TrackerMessage>) => {
-      if ('error' in data) return finish(trackingError);
+      if ('error' in data) {
+        if (data.error !== 'background') return finish(trackingError);
+        if (callbacks.useBackground()) return finish('Couldn’t separate you from your surroundings. Try again or turn off Background.');
+      }
       if ('frame' in data) {
-        const { frame, face } = data;
+        const { frame, face, matte } = data;
         try {
-          if (!stopped) callbacks.onFrame(frame, face);
+          // A switch can happen while a frame is in flight. Never show an
+          // unmasked camera frame after the user has enabled the background.
+          if (!stopped && !!matte === callbacks.useBackground()) callbacks.onFrame(frame, face, matte);
         } catch {
           finish(interrupted);
         } finally {
           frame.close();
+          matte?.close();
         }
       }
       if (stopped) return;
@@ -144,16 +152,16 @@ export function startCamera(video: HTMLVideoElement, callbacks: Callbacks) {
   return stop;
 }
 
-// Mirror both layers together. Recheck the crop in case the phone rotated
-// between the last frame and the shutter press.
-export function selfie(background: HTMLCanvasElement, overlay: HTMLCanvasElement) {
+// With a virtual background the model canvas already includes the person.
+// Crop to the visible canvas in case the phone rotated before the shutter.
+export function selfie(overlay: HTMLCanvasElement, camera?: HTMLCanvasElement) {
   const canvas = document.createElement('canvas');
-  const { x, y, w, h } = crop(background.width, background.height, background);
+  const { x, y, w, h } = crop(overlay.width, overlay.height, overlay);
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d')!;
   ctx.setTransform(-1, 0, 0, 1, canvas.width, 0);
-  ctx.drawImage(background, x, y, w, h, 0, 0, w, h);
+  if (camera) ctx.drawImage(camera, x, y, w, h, 0, 0, w, h);
   ctx.drawImage(overlay, x, y, w, h, 0, 0, w, h);
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(blob => blob ? resolve(blob) : reject(), 'image/jpeg', .94);

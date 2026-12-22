@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCamera, faDownload, faRotate, faShareFromSquare, faVideo, faVideoSlash, faXmark } from '@fortawesome/free-solid-svg-icons';
@@ -8,7 +8,7 @@ import { createRenderer } from './renderer';
 import { selfie, startCamera } from './camera';
 import './FaceFilters.css';
 
-type CameraState = 'off' | 'requesting' | 'loading' | 'searching' | 'tracking' | 'cropped';
+type CameraState = 'off' | 'requesting' | 'loading' | 'switching' | 'searching' | 'tracking' | 'cropped';
 
 function supportMessage() {
   if (window.isSecureContext === false) return 'Open this page over HTTPS to use the camera.';
@@ -64,6 +64,8 @@ export default function FaceFilters({ covered }: { covered: boolean }) {
   const session = useRef<() => void>();
   const [camera, setCamera] = useState<CameraState>('off');
   const [loaded, setLoaded] = useState('');
+  const [withBackground, setWithBackground] = useState(false);
+  const [loadedBackground, setLoadedBackground] = useState('');
   const [unavailable, setUnavailable] = useState(supportMessage);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
@@ -71,9 +73,18 @@ export default function FaceFilters({ covered }: { covered: boolean }) {
   const [angle, setAngle] = useState(-13);
   const drag = useRef<{ x: number; angle: number }>();
   const detected = camera === 'tracking' || camera === 'cropped';
-  const live = detected || camera === 'searching';
-  const ready = loaded === mask.id;
+  const live = detected || camera === 'searching' || camera === 'switching';
+  const scene = withBackground ? mask.background : '';
+  const ready = loaded === mask.id && loadedBackground === scene;
   const preview = !live && !photo && ready;
+  const frameSettings = useRef({ ready, withBackground });
+
+  // A camera session outlives individual mask and background downloads. Wait
+  // for a frame rendered with both new assets before enabling the shutter.
+  useLayoutEffect(() => {
+    frameSettings.current = { ready, withBackground };
+    if (live && !ready) setCamera('switching');
+  }, [ready, withBackground, live]);
 
   const stop = useCallback((message = '') => {
     session.current?.();
@@ -100,7 +111,7 @@ export default function FaceFilters({ covered }: { covered: boolean }) {
       setUnavailable('3D rendering is unavailable. Reload this page or try a browser with WebGL 2 enabled.');
     };
     try {
-      renderer.current = createRenderer(target);
+      renderer.current = createRenderer(target, background.current!);
     } catch {
       lost();
       return;
@@ -129,9 +140,42 @@ export default function FaceFilters({ covered }: { covered: boolean }) {
     return () => controller.abort();
   }, [mask, retry, stop]);
 
+  useLayoutEffect(() => {
+    if (!renderer.current) return;
+    const controller = new AbortController();
+    setLoadedBackground('');
+    renderer.current.background(scene, controller.signal).then(() => {
+      if (!controller.signal.aborted) setLoadedBackground(scene);
+    }).catch(() => {
+      if (controller.signal.aborted) return;
+      stop('Couldn’t load this background. Turn it on again to retry.');
+      setWithBackground(false);
+    });
+    return () => controller.abort();
+  }, [scene, stop]);
+
   useEffect(() => {
-    if (preview) renderer.current?.preview(angle * Math.PI / 180);
-  }, [preview, angle, mask]);
+    if (!preview) return;
+    const stage = viewfinder.current!;
+    let width = stage.clientWidth, height = stage.clientHeight;
+    const draw = () => renderer.current?.preview(angle * Math.PI / 180);
+    draw();
+    if (!scene || !window.ResizeObserver) return;
+    const observer = new ResizeObserver(() => {
+      if (width === stage.clientWidth && height === stage.clientHeight) return;
+      width = stage.clientWidth;
+      height = stage.clientHeight;
+      draw();
+    });
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, [preview, angle, mask, scene]);
+
+  function toggleBackground() {
+    if (live) setCamera('switching');
+    setWithBackground(!withBackground);
+    setError('');
+  }
 
   function start() {
     if (covered || session.current || !ready || unavailable) return;
@@ -142,13 +186,20 @@ export default function FaceFilters({ covered }: { covered: boolean }) {
     const ctx = plate.getContext('2d')!;
     session.current = startCamera(video.current!, {
       viewfinder: viewfinder.current!,
+      useBackground: () => frameSettings.current.withBackground,
       onAccess: () => setCamera('loading'),
-      onFrame(frame, face) {
+      onFrame(frame, face, matte) {
+        if (!frameSettings.current.ready) return;
         if (plate.width !== frame.width || plate.height !== frame.height) {
           plate.width = frame.width;
           plate.height = frame.height;
         }
         ctx.drawImage(frame, 0, 0);
+        if (matte) {
+          ctx.globalCompositeOperation = 'destination-in';
+          ctx.drawImage(matte, 0, 0, frame.width, frame.height);
+          ctx.globalCompositeOperation = 'source-over';
+        }
         const cropped = renderer.current!.track(face, frame.width, frame.height);
         setCamera(!face ? 'searching' : cropped ? 'cropped' : 'tracking');
       },
@@ -158,9 +209,9 @@ export default function FaceFilters({ covered }: { covered: boolean }) {
 
   async function capture() {
     const active = session.current;
-    if (!active || !ready || !renderer.current?.capture()) return;
+    if (!active || !ready || !detected || !renderer.current?.capture()) return;
     try {
-      const image = await selfie(background.current!, canvas.current!);
+      const image = await selfie(canvas.current!, withBackground ? undefined : background.current!);
       if (session.current !== active) return;
       stop();
       setPhoto(new File([image], mask.id + '-selfie.jpg', { type: image.type }));
@@ -172,15 +223,17 @@ export default function FaceFilters({ covered }: { covered: boolean }) {
   function turn(degrees: number) { setAngle(Math.max(-90, Math.min(90, Math.round(degrees)))); }
   const status = camera === 'requesting' ? 'Allow camera access to try the filter.' :
     camera === 'loading' ? 'Starting face tracking…' :
-    camera === 'searching' ? 'Center your face in the frame.' :
-    !ready && !unavailable && !loaded ? 'Loading mask…' : '';
+    scene !== loadedBackground ? 'Changing background…' :
+    loaded !== mask.id && loaded !== 'failed' && !unavailable ? 'Loading mask…' :
+    camera === 'switching' ? 'Updating filter…' :
+    camera === 'searching' ? 'Center your face in the frame.' : '';
 
   return <section className="gallery-content face-filters">
     <video ref={video} muted playsInline hidden />
     <div className="face-view" hidden={!!photo}>
-      <div ref={viewfinder} className={'face-stage' + (live ? ' face-live' : '')}>
-        <canvas ref={background} hidden={!live} aria-hidden="true" />
-        <canvas ref={canvas} hidden={!ready && !live} className="face-model"
+      <div ref={viewfinder} className={'face-stage' + (live ? ' face-live' : '') + (scene ? ' face-scenery' : '')}>
+        <canvas ref={background} hidden={!live || withBackground || camera === 'switching'} aria-hidden="true" />
+        <canvas ref={canvas} hidden={!ready || camera === 'switching'} className="face-model"
           role={preview ? 'slider' : 'img'} aria-label={preview ? 'Turn ' + mask.name + ' preview' : mask.name + ' face filter'}
           aria-valuemin={preview ? -90 : undefined} aria-valuemax={preview ? 90 : undefined}
           aria-valuetext={preview ? angle + ' degrees' : undefined}
@@ -207,6 +260,14 @@ export default function FaceFilters({ covered }: { covered: boolean }) {
       </div>
       <div className="face-controls">
         <MaskPicker mask={mask} onSelect={item => setParams({ mask: item.id }, { replace: true })} />
+        {(!unavailable || ready) && <button type="button"
+          className="face-background" role="switch" aria-label="Background"
+          aria-describedby="face-place" aria-checked={withBackground} onClick={toggleBackground}>
+          <img src={'/gallery/faces/backgrounds/' + mask.background + '.webp'} alt="" width="44" height="34" />
+          Background
+          <span id="face-place">{mask.place}</span>
+          <span className="face-switch" aria-hidden="true" />
+        </button>}
         {loaded === 'failed' ? <div className="face-actions">
           <span role="alert">Couldn’t load this mask.</span>
           <button onClick={() => setRetry(value => value + 1)}>Try again</button>

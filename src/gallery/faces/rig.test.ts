@@ -66,3 +66,23 @@ test('a wink, smile and raised brow move independently and reset without driftin
     expect(part.scale.toArray()).toEqual([1, 1, 1]);
   }
 });
+
+test('each setting has a thumbnail and a self-contained 3D scene with baked colors', () => {
+  const byId = Object.fromEntries(masks.map(m => [m.id, m.background]));
+  expect(byId).toMatchObject({
+    socrates: 'athens', plato: 'athens', sartre: 'salon', debeauvoir: 'salon',
+    hobbes: 'shire', goldman: 'tenements', descartes: 'fireside',
+  });
+  for (const name of Array.from(new Set(Object.values(byId)))) {
+    const path = 'public/gallery/faces/backgrounds/' + name;
+    expect(readFileSync(path + '.webp').toString('ascii', 8, 12)).toBe('WEBP');
+    const glb = readFileSync(path + '.glb');
+    const json = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12)));
+    expect(json.extensionsUsed).toContain('KHR_materials_unlit');
+    expect(json.images).toBeUndefined();
+    const { POSITION, COLOR_0 } = json.meshes[0].primitives[0].attributes;
+    const points = json.accessors[POSITION];
+    expect(json.accessors[COLOR_0].count).toBe(points.count);
+    expect(points.max[2]).toBeGreaterThan(points.min[2]);
+  }
+});
