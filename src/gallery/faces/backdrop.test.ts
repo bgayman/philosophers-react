@@ -72,3 +72,22 @@ test('wide viewfinders stay within the set while the live camera layer still fil
   expect(corner.y).toBeCloseTo(1);
   backdrop.dispose();
 });
+
+test('the set and the person can be drawn separately so only the set is graded', () => {
+  const { backdrop, set, person, renderer } = setup();
+  const render = jest.mocked(renderer.render);
+  const drawn = () => render.mock.calls.length;
+  backdrop.drawPerson(renderer);
+  expect(drawn()).toBe(1);
+  backdrop.position(true, 0, 0);
+  render.mockImplementation(scene => {
+    expect([set.visible, person.visible, !!(scene as any).background]).toEqual(expected);
+  });
+  let expected = [true, false, true];
+  backdrop.drawSet(renderer);
+  expected = [false, true, false];
+  backdrop.drawPerson(renderer);
+  expect(drawn()).toBe(3);
+  expect([set.visible, person.visible]).toEqual([true, true]);
+  backdrop.dispose();
+});

@@ -128,6 +128,8 @@ test('a live background switch waits for the cutout without restarting the strea
   expect(shutter).toBeDisabled();
   act(() => events.onFrame(frame, face, matte));
   expect(shutter).toBeEnabled();
+  // The unmatted frame is what the camera look is measured from.
+  expect(renderer.track).toHaveBeenLastCalledWith(face, 640, 480, frame);
   const plate = jest.mocked(createRenderer).mock.calls[0][1];
   expect(plate.hidden).toBe(true);
   expect(plate.getContext('2d')!.drawImage).toHaveBeenLastCalledWith(matte, 0, 0, 640, 480);

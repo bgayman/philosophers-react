@@ -16,6 +16,14 @@ shifts the viewpoint. In a live session the viewpoint follows the face
 position. Reduced motion keeps the setting still. The browser mirrors the
 camera and mask together, keeping the room oriented as in the preview.
 
+While the camera runs, the mask and the 3D setting are graded to match the
+video. A few times a second [look.ts](../../src/gallery/faces/look.ts) measures
+the frame's exposure, white balance, softness and noise, and
+[lookPass.ts](../../src/gallery/faces/lookPass.ts) applies them to the 3D layers
+only. The person's own pixels and the camera-free preview are left alone.
+Reduced motion keeps the grain still. To judge it by eye, add `look=off` to the
+address to disable it or `look=2` to double it, then reload.
+
 ## Runtime files
 
 The npm prestart and prebuild scripts run `prepare.js`. It copies the installed

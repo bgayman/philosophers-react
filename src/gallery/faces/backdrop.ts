@@ -23,6 +23,16 @@ export function createBackdrop(set: Group, plate: HTMLCanvasElement) {
   person.visible = false;
   let width = 0, height = 0;
 
+  function frame(renderer: WebGLRenderer) {
+    const { width, height } = renderer.domElement;
+    camera.aspect = width / height;
+    // Reveal extra scenery in landscape, up to the sets' modeled width.
+    // Beyond that, crop vertically so parallax never exposes a room edge.
+    camera.zoom = Math.max(.9, Math.min(1.35, camera.aspect), camera.aspect / 1.25);
+    camera.updateProjectionMatrix();
+    person.scale.set(camera.aspect / camera.zoom, 1 / camera.zoom, 1);
+  }
+
   return {
     set,
     position(live: boolean, x: number, y: number) {
@@ -45,14 +55,27 @@ export function createBackdrop(set: Group, plate: HTMLCanvasElement) {
       }
     },
     draw(renderer: WebGLRenderer) {
-      const { width, height } = renderer.domElement;
-      camera.aspect = width / height;
-      // Reveal extra scenery in landscape, up to the sets' modeled width.
-      // Beyond that, crop vertically so parallax never exposes a room edge.
-      camera.zoom = Math.max(.9, Math.min(1.35, camera.aspect), camera.aspect / 1.25);
-      camera.updateProjectionMatrix();
-      person.scale.set(camera.aspect / camera.zoom, 1 / camera.zoom, 1);
+      frame(renderer);
       renderer.render(scene, camera);
+    },
+    // The camera look grades the set but not the person, so it draws them
+    // one at a time. The person goes over whatever is on the canvas.
+    drawSet(renderer: WebGLRenderer) {
+      frame(renderer);
+      const live = person.visible;
+      person.visible = false;
+      renderer.render(scene, camera);
+      person.visible = live;
+    },
+    drawPerson(renderer: WebGLRenderer) {
+      if (!person.visible) return;
+      frame(renderer);
+      const fill = scene.background;
+      scene.background = null;
+      set.visible = false;
+      renderer.render(scene, camera);
+      set.visible = true;
+      scene.background = fill;
     },
     dispose() {
       person.material.dispose();

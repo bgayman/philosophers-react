@@ -200,7 +200,7 @@ export default function FaceFilters({ covered }: { covered: boolean }) {
           ctx.drawImage(matte, 0, 0, frame.width, frame.height);
           ctx.globalCompositeOperation = 'source-over';
         }
-        const cropped = renderer.current!.track(face, frame.width, frame.height);
+        const cropped = renderer.current!.track(face, frame.width, frame.height, frame);
         setCamera(!face ? 'searching' : cropped ? 'cropped' : 'tracking');
       },
       onStop: stop,

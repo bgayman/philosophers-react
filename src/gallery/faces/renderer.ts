@@ -7,6 +7,8 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { createRig, Face, fitFace } from './rig';
 import { pipeSmoke } from './pipe';
 import { createBackdrop } from './backdrop';
+import { createLook } from './look';
+import { createLookPass } from './lookPass';
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
@@ -55,6 +57,16 @@ export function createRenderer(canvas: HTMLCanvasElement, plate: HTMLCanvasEleme
   let tracking = false;
   let backdrop: ReturnType<typeof createBackdrop> | undefined;
 
+  // Grade the 3D layers to match the camera while it runs. ?look=off turns
+  // this off and ?look=2 doubles it, to compare by eye on a device.
+  const setting = new URLSearchParams(window.location.search).get('look');
+  const strength = setting === 'off' ? 0 : Math.min(Math.abs(Number(setting ?? 1)) || 1, 4);
+  const pass = strength ? createLookPass(renderer) : undefined;
+  const look = createLook(strength);
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let graded = false;
+  let seed = 0;
+
   function clearBackground() {
     if (!backdrop) return;
     release(backdrop.set);
@@ -73,13 +85,26 @@ export function createRenderer(canvas: HTMLCanvasElement, plate: HTMLCanvasEleme
 
   // Reuse one WebGL context. The room uses perspective, while the mask is
   // fitted to the face in pixels and needs its own depth buffer.
-  function render() {
+  function render(mask = true) {
+    if (pass && graded) {
+      const room = backdrop;
+      if (room) {
+        pass.layer(() => room.drawSet(renderer), true);
+        renderer.autoClear = false;
+        room.drawPerson(renderer);
+        renderer.autoClear = true;
+      }
+      if (mask) pass.layer(() => renderer.render(scene, camera), !room);
+      else if (!room) renderer.clear();
+      return;
+    }
     if (backdrop) {
       backdrop.draw(renderer);
       renderer.clearDepth();
       renderer.autoClear = false;
     }
-    renderer.render(scene, camera);
+    if (mask) renderer.render(scene, camera);
+    else if (!backdrop) renderer.clear();
     renderer.autoClear = true;
   }
 
@@ -98,6 +123,8 @@ export function createRenderer(canvas: HTMLCanvasElement, plate: HTMLCanvasEleme
   function preview(angle = -.22) {
     if (!rig) return;
     tracking = false;
+    graded = false;
+    look.reset();
     rig.show(null);
     if (smoke) smoke.plume.visible = false;
     bounds.getCenter(rig.model.position).negate();
@@ -111,15 +138,19 @@ export function createRenderer(canvas: HTMLCanvasElement, plate: HTMLCanvasEleme
     draw(width, height, width / 2, height / 2, span / Math.max(size.x, size.y, size.z));
   }
 
-  function track(face: Face | null, width: number, height: number) {
+  function track(face: Face | null, width: number, height: number, frame?: ImageBitmap) {
+    if (pass && frame) {
+      // Animate the grain once per camera frame, so a photo matches the viewfinder.
+      if (!still) seed = (seed + 1) % 256;
+      pass.set(look.update(frame, face), seed);
+      graded = true;
+    }
     if (!rig || !face) {
       tracking = false;
       rig?.show(null);
-      if (backdrop) {
-        if (width !== canvas.width || height !== canvas.height) renderer.setSize(width, height, false);
-        backdrop.position(true, 0, 0);
-        backdrop.draw(renderer);
-      } else renderer.clear();
+      if (width !== canvas.width || height !== canvas.height) renderer.setSize(width, height, false);
+      backdrop?.position(true, 0, 0);
+      render(false);
       return false;
     }
     const { position, orientation, scale } = fitFace(face, width, height, rig.head);
@@ -167,6 +198,7 @@ export function createRenderer(canvas: HTMLCanvasElement, plate: HTMLCanvasEleme
       if (rig) release(rig.model);
       clearBackground();
       smoke?.dispose();
+      pass?.dispose();
       key.shadow.dispose();
       renderer.dispose();
     },
