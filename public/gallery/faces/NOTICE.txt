@@ -45,3 +45,15 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Fonts for the photo styles (fonts/)
+
+Licensed under the SIL Open Font License, Version 1.1
+(https://openfontlicense.org/open-font-license-official-text/), each copyright
+its project authors: Abril Fatface, Alfa Slab One, Anton, Archivo Black,
+Bebas Neue, Bungee, Caveat, Cinzel, IM Fell English, IM Fell English SC,
+Lobster, Oswald, Pacifico, Parisienne, Pinyon Script and Poiret One.
+
+Licensed under the Apache License, Version 2.0
+(https://www.apache.org/licenses/LICENSE-2.0): Special Elite, copyright
+Astigmatic.

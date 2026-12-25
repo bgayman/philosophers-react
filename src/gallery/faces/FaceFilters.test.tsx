@@ -3,12 +3,19 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { GalleryLinks } from '../Entry';
 import { createRenderer } from './renderer';
-import { startCamera } from './camera';
+import { selfie, startCamera } from './camera';
+import { compose, pace } from './styles';
+import { cards } from './postcards';
+import { masks } from './masks';
 import type { Face } from './rig';
 import FaceFilters from './FaceFilters';
 
 jest.mock('./renderer', () => ({ createRenderer: jest.fn() }));
-jest.mock('./camera', () => ({ startCamera: jest.fn() }));
+const mockQuery = jest.fn();
+const query = mockQuery;
+jest.mock('@apollo/client', () => ({ ...jest.requireActual('@apollo/client'), useApolloClient: () => ({ query: mockQuery }) }));
+jest.mock('./camera', () => ({ startCamera: jest.fn(), selfie: jest.fn() }));
+jest.mock('./styles', () => ({ ...jest.requireActual('./styles'), compose: jest.fn() }));
 
 const camera = jest.mocked(startCamera);
 const stop = jest.fn();
@@ -29,6 +36,11 @@ beforeEach(() => {
     select: jest.fn().mockResolvedValue(undefined), preview: jest.fn(), track: jest.fn(), capture: jest.fn(), dispose: jest.fn(),
   });
   camera.mockReturnValue(stop);
+  jest.mocked(selfie).mockImplementation(async () => new Blob(['shot']));
+  jest.mocked(compose).mockImplementation(async () => new Blob(['styled']));
+  URL.createObjectURL = jest.fn(() => 'blob:photo');
+  URL.revokeObjectURL = jest.fn();
+  pace.beat = 0;
 });
 
 afterEach(() => {
@@ -84,6 +96,97 @@ test('live switching uses a single session and opening a modal stops the camera'
   rerender(page(true));
   expect(stop).toHaveBeenCalledTimes(1);
   expect(screen.getByRole('button', { name: 'Start camera' })).toBeVisible();
+});
+
+test('the large view covers the page, keeps the camera running and closes with Escape', async () => {
+  const { container, rerender } = await open();
+  const section = container.querySelector('.face-filters')!;
+  fireEvent.click(screen.getByRole('button', { name: 'Start camera' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Enlarge view' }));
+  expect(section).toHaveClass('is-wide');
+  expect(screen.getByRole('dialog', { name: 'Face filters' })).toBe(section);
+  expect(stop).not.toHaveBeenCalled();
+  expect(camera).toHaveBeenCalledTimes(1);
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(section).not.toHaveClass('is-wide');
+  expect(screen.getByRole('button', { name: 'Enlarge view' })).toHaveFocus();
+  fireEvent.click(screen.getByRole('button', { name: 'Enlarge view' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Close large view' }));
+  expect(section).not.toHaveClass('is-wide');
+  fireEvent.click(screen.getByRole('button', { name: 'Enlarge view' }));
+  rerender(page(true));
+  expect(section).not.toHaveClass('is-wide');
+});
+
+async function live() {
+  await open();
+  fireEvent.click(screen.getByRole('button', { name: 'Start camera' }));
+  const events = camera.mock.calls[camera.mock.calls.length - 1][1];
+  jest.mocked(createRenderer).mock.results[0].value.capture.mockReturnValue(true);
+  act(() => events.onFrame({ width: 640, height: 480 } as ImageBitmap, face));
+  return events;
+}
+
+test('a photo can be restyled, and a postcard starts from the philosopher’s note', async () => {
+  await live();
+  fireEvent.click(screen.getByRole('button', { name: 'Take photo' }));
+  expect(await screen.findByRole('radio', { name: 'Original', checked: true })).toBeVisible();
+  expect(await screen.findByRole('link', { name: 'Save photo' })).toHaveAttribute('download', 'nietzsche-selfie.jpg');
+  expect(compose).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('radio', { name: 'Polaroid' }));
+  await waitFor(() => expect(screen.getByRole('link', { name: 'Save photo' })).toHaveAttribute('download', 'nietzsche-polaroid.jpg'));
+  fireEvent.click(screen.getByRole('radio', { name: 'Postcard' }));
+  const note = screen.getByRole('textbox', { name: 'Your message' });
+  expect(note).toHaveValue(cards.nietzsche.message);
+  await waitFor(() => expect(compose).toHaveBeenLastCalledWith('postcard', expect.any(Array), masks.find(mask => mask.id === 'nietzsche'), cards.nietzsche.message));
+  fireEvent.change(note, { target: { value: 'Back on Tuesday.' } });
+  await waitFor(() => expect(jest.mocked(compose).mock.calls[jest.mocked(compose).mock.calls.length - 1][3]).toBe('Back on Tuesday.'));
+  fireEvent.click(screen.getByRole('button', { name: 'Use starter' }));
+  expect(note).toHaveValue(cards.nietzsche.message);
+});
+
+test('a postcard message can be philosophized and the change undone', async () => {
+  await live();
+  fireEvent.click(screen.getByRole('button', { name: 'Take photo' }));
+  fireEvent.click(await screen.findByRole('radio', { name: 'Postcard' }));
+  const note = screen.getByRole('textbox', { name: 'Your message' });
+  fireEvent.change(note, { target: { value: 'Back on Tuesday.' } });
+  query.mockResolvedValueOnce({ data: { philosophize: [{ philosopherName: 'Friedrich Nietzsche', text: 'Tuesday returns, eternally. ' + 'So do I. '.repeat(80) }] } });
+  fireEvent.click(screen.getByRole('button', { name: 'Philosophize' }));
+  await waitFor(() => expect(note).toHaveDisplayValue(/^Tuesday returns, eternally\./));
+  expect(query.mock.calls[0][0].variables).toEqual({ text: 'Back on Tuesday.', philosopherNames: ['Friedrich Nietzsche'], provider: 'claude' });
+  expect((note as HTMLTextAreaElement).value.length).toBeLessThanOrEqual(440);
+  expect((note as HTMLTextAreaElement).value).toMatch(/So do I\.$/);
+  fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+  expect(note).toHaveValue('Back on Tuesday.');
+  query.mockRejectedValueOnce(new Error('offline'));
+  fireEvent.click(screen.getByRole('button', { name: 'Philosophize' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t philosophize your message');
+  expect(note).toHaveValue('Back on Tuesday.');
+});
+
+test('the photo booth takes four photos, and choosing it after one photo goes back for four', async () => {
+  await live();
+  fireEvent.click(screen.getByRole('button', { name: 'Photo booth' }));
+  expect(await screen.findByRole('radio', { name: 'Photo booth', checked: true })).toBeVisible();
+  expect(selfie).toHaveBeenCalledTimes(4);
+  expect(stop).toHaveBeenCalledTimes(1);
+  await waitFor(() => expect(compose).toHaveBeenCalledWith('booth', expect.objectContaining({ length: 4 }), expect.anything(), expect.any(String)));
+  // Retake a single photo, then ask for the strip from the photo screen.
+  fireEvent.click(screen.getByRole('button', { name: 'Retake' }));
+  let events = camera.mock.calls[camera.mock.calls.length - 1][1];
+  act(() => events.onFrame({ width: 640, height: 480 } as ImageBitmap, face));
+  fireEvent.click(screen.getByRole('button', { name: 'Take photo' }));
+  fireEvent.click(await screen.findByRole('radio', { name: 'Photo booth' }));
+  expect(camera).toHaveBeenCalledTimes(3);
+  events = camera.mock.calls[2][1];
+  act(() => events.onFrame({ width: 640, height: 480 } as ImageBitmap, face));
+  expect(await screen.findByRole('radio', { name: 'Photo booth', checked: true })).toBeVisible();
+  expect(selfie).toHaveBeenCalledTimes(9);
+});
+
+test('every mask has a postcard', () => {
+  for (const mask of masks) expect(cards[mask.id].address.length).toBeLessThanOrEqual(4);
 });
 
 test('background is opt-in, follows the selected philosopher and previews without camera access', async () => {

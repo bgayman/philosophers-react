@@ -1,0 +1,47 @@
+// What each philosopher's postcard says: the front headline, the postmark, the
+// signature, and a note in their voice that the sender can keep or rewrite.
+type Card = { short: string; sign: string; headline: string; postmark: [string, string]; message: string;
+  // Who the card is addressed to, one entry per ruled line.
+  address: string[] };
+
+export const cards: Record<string, Card> = {
+  socrates: { short: 'Socrates', sign: 'Socrates', headline: 'THE AGORA', postmark: ['ATHENS', 'AGORA'],
+    message: 'Wish you were here. The view is fine, the olives are better, and nobody will give me a straight answer. I keep asking anyway.',
+    address: ['The Jury of 501', 'The People’s Court', 'Athens', '(no hard feelings)'] },
+  nietzsche: { short: 'Nietzsche', sign: 'Fritz', headline: 'LAKE SILS', postmark: ['SILS', 'MARIA'],
+    message: 'Walked six hours round the lake and had one good idea. Then the same idea came round again. And again. The thin air suits me.',
+    address: ['Whoever Finds This', 'Beyond Good & Evil', '6,000 Feet Above Everyone', '(return to sender, eternally)'] },
+  debeauvoir: { short: 'De Beauvoir', sign: 'Simone', headline: 'THE SALON', postmark: ['PARIS', 'SALON'],
+    message: 'Everyone here has an opinion on how I should live. I have taken notes and intend to ignore all of them. Come and argue.',
+    address: ['J-P Sartre', 'The Usual Table', 'Café de Flore, Paris', '(he owes me a reply)'] },
+  fanon: { short: 'Fanon', sign: 'Frantz', headline: 'FORT-DE-FRANCE', postmark: ['FORT-DE', 'FRANCE'],
+    message: 'The sea is warm and the town is wide awake. Nobody here is waiting for permission. Come and see for yourself.',
+    address: ['The Colonial Office', 'Wrong Side of History', 'Paris', '(postage due)'] },
+  goldman: { short: 'Goldman', sign: 'Emma', headline: 'THE LOWER EAST SIDE', postmark: ['NEW', 'YORK'],
+    message: 'Six flights up, no lift, and the meeting ran past midnight. We danced afterwards. Bring comfortable shoes.',
+    address: ['Mr J. Edgar Hoover', 'Bureau of Investigation', 'Washington, D.C.', '(he reads my mail anyway)'] },
+  sartre: { short: 'Sartre', sign: 'J-P', headline: 'THE LEFT BANK', postmark: ['PARIS', 'CAFÉ'],
+    message: 'Third coffee. The waiter is playing at being a waiter and I am playing at not noticing. You are free to join us.',
+    address: ['Other People', 'No Exit', 'Hell', '(you know who you are)'] },
+  plato: { short: 'Plato', sign: 'Plato', headline: 'THE ACADEMY', postmark: ['ATHENS', 'ACADEMY'],
+    message: 'The olive trees here are lovely, though only copies of a better one. Lessons begin after breakfast. Bring your geometry.',
+    address: ['The Prisoners', 'Back Row, Facing the Wall', 'The Cave', '(turn around)'] },
+  bentham: { short: 'Bentham', sign: 'Jeremy', headline: 'LONDON', postmark: ['LONDON', 'GARDEN'],
+    message: 'Counted the pleasures of the garden this morning. They beat the pains, mostly pigeons, by a clear margin. Do visit. It adds to the total.',
+    address: ['The Greatest Number', 'c/o My Preserved Remains', 'University College London', '(I’m in most days)'] },
+  foucault: { short: 'Foucault', sign: 'Michel', headline: 'THE LECTURE HALL', postmark: ['PARIS', 'COLLÈGE'],
+    message: 'Full house again. Everyone is watching the lecturer and the lecturer is watching everyone. Save me a seat near the door.',
+    address: ['The Occupant', 'Central Tower', 'The Panopticon', '(I know you’re in)'] },
+  descartes: { short: 'Descartes', sign: 'René', headline: 'THE FIRESIDE', postmark: ['BY THE', 'FIRE'],
+    message: 'Spent the day by the fire doubting everything: the fire, the chair, this postcard. One thing is still certain, and it is writing to you.',
+    address: ['The Evil Demon', 'Somewhere Behind My Senses', 'Possibly Nowhere', '(if you exist)'] },
+  mill: { short: 'Mill', sign: 'J. S. Mill', headline: 'WESTMINSTER', postmark: ['WEST-', 'MINSTER'],
+    message: 'The House sat late and I spoke my mind. Half of them disagreed, which is their right. I defended it for them.',
+    address: ['Anyone Who Disagrees', 'The Marketplace of Ideas', 'London', '(do write back)'] },
+  heidegger: { short: 'Heidegger', sign: 'Martin', headline: 'THE BLACK FOREST', postmark: ['BLACK', 'FOREST'],
+    message: 'Snow up to the door and nothing to do but think and chop wood. The hut is small. The questions are not.',
+    address: ['Being', 'Hidden in Plain Sight', 'Near Todtnauberg', '(always already delivered)'] },
+  hobbes: { short: 'Hobbes', sign: 'Thomas', headline: 'THE COMMONWEALTH', postmark: ['COMMON-', 'WEALTH'],
+    message: 'Quiet town. Everyone has agreed to behave, and there is a very large man on the hill making sure. I have never slept better.',
+    address: ['Messrs Nasty, Brutish & Short', '1 State of Nature Row', 'Outside the Commonwealth', '(do not visit)'] },
+};

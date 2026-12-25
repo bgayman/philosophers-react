@@ -145,6 +145,26 @@
   .face-filters .face-picker button {width:clamp(48px,16cqw,68px);}
 }
 
+/* The large view fills the window, like the gallery's 3D models. A fixed box
+   is otherwise held inside the page's size container. */
+.face-filters.is-wide {container-type:normal;}
+.gallery:has(.face-filters.is-wide) {overflow:hidden;}
+.face-filters.is-wide .face-view:not([hidden]) {
+  position:fixed;
+  inset:0;
+  z-index:10020;
+  max-height:none;
+  background:var(--bg);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.face-filters.is-wide .face-stage {flex:1;height:auto;min-height:0;border-radius:0;}
+.face-filters.is-wide .face-controls {padding:0 16px 14px;}
+@media (orientation:landscape) and (max-height:540px) {
+  .face-filters.is-wide .face-view:not([hidden]) {grid-template-rows:minmax(0,1fr);gap:0;}
+  .face-filters.is-wide .face-stage {height:100%;}
+  .face-filters.is-wide .face-controls {padding:10px 16px;}
+}
+
 .face-scenery .face-turn {
   color:white;
   background:#162035bd;
@@ -201,3 +221,109 @@
   .face-picker button {width:48px;}
   .face-actions {margin-top:6px;}
 }
+
+/* After the shutter: the style choices, and the note for a postcard. The
+   result can be taller than the screen, so it scrolls with the page. */
+.face-view.face-result:not([hidden]) {max-height:none;}
+.face-filters.is-wide .face-result:not([hidden]) {overflow-y:auto;}
+.face-filters.is-wide .face-result .face-stage {flex:1 0 46dvh;}
+.face-styles {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px;}
+.gallery .face-styles button {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  gap:5px;
+  min-height:58px;
+  padding:8px 4px 7px;
+  border:2px solid transparent;
+  border-radius:14px;
+  background:var(--bg-subtle);
+  color:var(--text-strong);
+  font-size:.9rem;
+  font-weight:650;
+  line-height:1.15;
+}
+.face-styles button:hover {background:var(--bg-hover);}
+.gallery .face-styles button[aria-checked=true] {border-color:var(--accent-strong);background:var(--bg-active);}
+.face-message {display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;margin-top:14px;}
+.face-message label {font-size:.92rem;font-weight:650;color:var(--text-strong);}
+.face-message > span, .face-message small {font-size:.82rem;color:var(--text-muted);}
+.face-message textarea {
+  grid-column:1 / -1;
+  box-sizing:border-box;
+  width:100%;
+  resize:none;
+  padding:10px 12px;
+  border:1.5px solid var(--text-muted);
+  border-radius:14px;
+  background:var(--bg-card);
+  color:var(--text-strong);
+  font:inherit;
+  font-size:1rem;
+  line-height:1.4;
+}
+.face-message small {grid-column:1 / -1;}
+.face-rewrite {grid-column:1 / -1;display:flex;justify-content:space-between;gap:10px;}
+.gallery .face-message button {min-height:44px;padding:0 6px;display:inline-flex;align-items:center;gap:7px;font-size:.9rem;font-weight:650;color:var(--accent-strong);}
+.gallery .face-message button:disabled {cursor:default;opacity:.45;}
+.face-actions [role=status] {min-height:46px;display:inline-flex;align-items:center;color:var(--text-muted);font-weight:600;}
+/* The photo booth's countdown, over the viewfinder. */
+.face-count {position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:white;}
+.face-count b {font-size:min(38cqw,190px);line-height:1;font-weight:800;text-shadow:0 4px 26px #0009;}
+.face-count span {position:absolute;bottom:14px;border-radius:20px;background:#1b2842d9;padding:9px 15px;font-size:.88em;font-weight:600;}
+@media (prefers-reduced-motion:no-preference) {
+  .face-flash {background:#fff;animation:face-flash .22s ease-out both;}
+}
+@keyframes face-flash {from {opacity:.95;} to {opacity:0;}}
+@container (max-width:405px) {
+  .gallery .face-styles button {font-size:.8rem;}
+}
+
+/* In the large view the camera fills the window and each control floats over
+   the bottom of it on its own piece of frosted glass. The strip is no wider than
+   all the philosophers side by side (--faces of them, 74px and a 9px gap each). */
+@media not all and (orientation:landscape) and (max-height:540px) {
+  .face-filters.is-wide .face-view:not(.face-result,[hidden]) {padding:0;}
+  .face-filters.is-wide .face-view:not(.face-result) .face-stage {position:absolute;inset:0;}
+  .face-filters.is-wide .face-view:not(.face-result) .face-controls {
+    --glass:color-mix(in srgb,var(--bg) 52%,transparent);
+    position:absolute;
+    inset:auto 0 0;
+    padding:0 max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+    pointer-events:none;
+  }
+  .face-filters.is-wide .face-view:not(.face-result) .face-controls > * {pointer-events:auto;}
+  .face-filters.is-wide .face-view:not(.face-result) :is(.face-name,.face-picker,.face-background) {
+    max-width:min(100%,calc(var(--faces) * 83px + 1px));
+    margin-inline:auto;
+  }
+  /* The name and the switch are as wide as the three buttons below them. */
+  .face-filters.is-wide .face-view:not(.face-result) :is(.face-name,.face-background) {max-width:min(100%,31.1rem);}
+  .face-filters.is-wide .face-view:not(.face-result) .face-picker {width:fit-content;}
+  .face-filters.is-wide .face-view:not(.face-result) :is(.face-name,.face-picker button,.face-background,.face-actions :is(a,button):not(.face-primary),.face-note) {
+    background:var(--glass);
+    -webkit-backdrop-filter:blur(20px) saturate(1.5);
+    backdrop-filter:blur(20px) saturate(1.5);
+  }
+  .face-filters.is-wide .face-view:not(.face-result) .face-picker button[aria-checked=true] {background:color-mix(in srgb,var(--bg) 78%,transparent);}
+  .face-filters.is-wide .face-view:not(.face-result) .face-name {border-radius:26px;margin-bottom:4px;}
+  .face-filters.is-wide .face-view:not(.face-result) .face-actions {margin-top:12px;}
+  .face-filters.is-wide .face-view:not(.face-result) .face-actions :is(a,button):not(.face-primary) {color:var(--text-strong);}
+  .face-filters.is-wide .face-view:not(.face-result) .face-note {
+    width:fit-content;
+    margin:8px auto 0;
+    padding:5px 14px;
+    border-radius:16px;
+    color:var(--text-strong);
+  }
+  /* Messages move to the top, clear of the controls. */
+  .face-filters.is-wide .face-view:not(.face-result) :is(.face-status,.face-turn,.face-count span) {
+    bottom:auto;
+    top:calc(18px + env(safe-area-inset-top));
+  }
+  .face-filters.is-wide .face-view:not(.face-result) .gallery-tools {margin-top:env(safe-area-inset-top);}
+}
+/* The photo's controls keep the same readable width in the large view. */
+.face-filters.is-wide .face-result :is(.face-styles,.face-message) {max-width:31.1rem;margin-inline:auto;}
+.face-styles svg {font-size:1.15rem;color:var(--accent-strong);}

@@ -6,6 +6,7 @@ import { useAccount } from '../account/AccountContext';
 import usePageTitle from '../usePageTitle';
 import { Turn, Voice, voiceCatalog, VOICES } from './voices';
 import { generate, Mode, Submission } from './requests';
+import { count } from '../count';
 import { PhilosophizeVoicesQuery } from '../gql/graphql';
 import OwlImage from '../OwlImage';
 import SegmentedControl from '../SegmentedControl';
@@ -97,6 +98,7 @@ export default function Philosophize() {
     active.current = controller;
     field.current?.blur();
     setResult({ submission, phase: 'loading', turns: [] });
+    count(submission.mode === 'rewrite' ? 'philosophize:rewrite' : 'philosophize:symposium');
     try {
       const turns = await generate(client, submission, controller.signal, session?.token);
       if (!controller.signal.aborted) setResult({ submission, phase: submission.mode === 'rewrite' ? 'revealing' : 'success', turns });

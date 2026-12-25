@@ -17,7 +17,7 @@ const settings = {
   descartes: ['fireside', 'By the fire'],
   mill: ['westminster', 'Westminster Bridge'],
   heidegger: ['forest', 'Black Forest hut'],
-  hobbes: ['leviathan', 'Town in Leviathan'],
+  hobbes: ['leviathan', 'The Commonwealth'],
 } as const;
 
 export const masks = Object.entries(settings).flatMap(([id, [background, place]]) => {

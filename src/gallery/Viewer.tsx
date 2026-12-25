@@ -32,6 +32,15 @@ function loadViewer() {
   return moduleReady;
 }
 
+// The viewer keeps one renderer for the page. If it starts without WebGL it never
+// recovers and throws while choosing an AR mode, so check before creating it.
+function canRender() {
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('webgl2') || canvas.getContext('webgl');
+  context?.getExtension('WEBGL_lose_context')?.loseContext();
+  return !!context;
+}
+
 function pointAt(el: Model, view: Shot, instant = false) {
   el.cameraTarget = view.target ? view.target.map(n => n / 100 + 'm').join(' ') : 'auto auto auto';
   // A view inside a room needs a fixed physical position across aspect ratios.
@@ -115,7 +124,7 @@ function Playback({model}: {model: Model}) {
 export default function Viewer({item}: {item: Exhibit}) {
   const stage = useRef<HTMLDivElement>(null);
   const model = useRef<Model>();
-  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [state, setState] = useState<'loading' | 'ready' | 'error' | 'unsupported'>('loading');
   const [active, setActive] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -129,6 +138,10 @@ export default function Viewer({item}: {item: Exhibit}) {
     if (!stage.current) return;
     const mount = stage.current;
     let alive = true;
+    if (!canRender()) {
+      setState('unsupported');
+      return;
+    }
     const timer = window.setTimeout(() => { if (alive) setState('error'); }, 30000);
     function failed() {
       window.clearTimeout(timer);
@@ -222,6 +235,9 @@ export default function Viewer({item}: {item: Exhibit}) {
         {state === 'loading' && <span className="gallery-status" role="status">Loading 3D…</span>}
         {state === 'error' && <div className="gallery-status" role="alert">3D view unavailable.{' '}
           <button onClick={() => {setState('loading'); setActive(0); setAttempt(n => n+1);}}>Try again</button>
+        </div>}
+        {state === 'unsupported' && <div className="gallery-status" role="alert">
+          3D rendering is unavailable. Reload this page or try a browser with WebGL enabled.
         </div>}
         <div className="gallery-tools">
           {ready && model.current && model.current.availableAnimations.length > 0 && <Playback model={model.current} />}

@@ -19,7 +19,19 @@ class ModelViewer extends HTMLElement {
 customElements.define('model-viewer', ModelViewer);
 
 const matchMedia = window.matchMedia;
+const webgl = jest.spyOn(HTMLCanvasElement.prototype, 'getContext');
+beforeEach(() => {
+  webgl.mockReturnValue({ getExtension: () => null } as unknown as ReturnType<HTMLCanvasElement['getContext']>);
+});
 afterEach(() => { window.matchMedia = matchMedia; });
+
+test('without WebGL the viewer explains instead of starting the 3D renderer', async () => {
+  webgl.mockReturnValue(null);
+  render(<Viewer item={catalog[0]} />);
+  expect(await screen.findByRole('alert')).toHaveTextContent('3D rendering is unavailable');
+  expect(document.querySelector('model-viewer')).toBeNull();
+  expect(screen.getByAltText(catalog[0].title)).toBeVisible();
+});
 
 async function loadScene(animated: boolean, reduce = false) {
   const motion = Object.assign(new EventTarget(), { matches: reduce });
