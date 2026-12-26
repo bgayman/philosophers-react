@@ -51,6 +51,7 @@ import { ReaderContentsDrawer } from './ReaderContentsDrawer';
 import { ReaderCoverPageView, ReaderPageView, TypesetLineRow } from './ReaderPageView';
 import { ReaderSettingsPopover } from './ReaderSettingsPopover';
 import usePageTitle from '../usePageTitle';
+import '../Hardback.css';
 
 const API_BASE = 'https://philosophersapi.com';
 const PROGRESS_STORAGE_KEY = 'philosophers_reader_progress_v1';
@@ -2121,6 +2122,7 @@ const BookReader: React.FC = () => {
                     }}
                   >
                     <div
+                      className="hardback"
                       style={{
                         width: `${scrollLayout.coverWidth}px`,
                         height: `${Math.round(scrollLayout.coverWidth * 1.5)}px`,

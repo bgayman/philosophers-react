@@ -65,7 +65,6 @@ const AppContent: React.FC = () => {
     navigate('/', { state: { composePostText: trimmed, composeNonce: `${Date.now()}` } });
   };
   const isReaderRoute = /^\/(read\/\d+|profile\/[^/]+\/ebooks\/\d+)\/?$/.test(location.pathname);
-  const isLibraryRoute = location.pathname === '/library' || location.pathname.startsWith('/library/');
   const isFilters = location.pathname.replace(/\/$/, '') === filtersPath;
   const shortLandscape = useMediaQuery({ query: '(orientation: landscape) and (max-height: 540px)' });
   const fullWidth = isReaderRoute || (isFilters && shortLandscape);
@@ -85,7 +84,7 @@ const AppContent: React.FC = () => {
         minWidth: 0,
         height: '100vh',
         width: '100%',
-        maxWidth: fullWidth ? 'none' : isLibraryRoute ? '860px' : '600px',
+        maxWidth: fullWidth ? 'none' : '600px',
       }}>
         <Routes location={state?.backgroundLocation || location}>
           <Route path="/" element={<ForYou />} />

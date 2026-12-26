@@ -28,7 +28,7 @@ import {
 } from './audiobook/gutenbergText';
 import usePageTitle from './usePageTitle';
 
-const AUDIOBOOK_QUERY = gql`
+export const AUDIOBOOK_QUERY = gql`
   query Audiobook($idString: String!) {
     philosopherByAudiobookID(idString: $idString) {
       philosopher {

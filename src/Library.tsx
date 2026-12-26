@@ -8,8 +8,9 @@ import {
   faMicrophoneLines,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
-import colors from './color';
-import theme from './theme';
+import SegmentedControl from './SegmentedControl';
+import './Library.css';
+import './Hardback.css';
 import LoadingBounce from './LoadingBounce';
 import usePageTitle from './usePageTitle';
 
@@ -47,6 +48,15 @@ interface LibraryIndexResponse {
 
 type FilterMode = 'all' | 'read-along' | 'narrated' | 'ebooks' | 'audiobooks';
 
+const filters: { id: FilterMode; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'read-along', label: 'Read-Along' },
+  // The app's own recordings, as against LibriVox's: every audiobook is narrated, so the word says nothing.
+  { id: 'narrated', label: 'Originals' },
+  { id: 'ebooks', label: 'Ebooks' },
+  { id: 'audiobooks', label: 'Audiobooks' },
+];
+
 function formatYear(year?: number | null): string | null {
   if (year === null || year === undefined) return null;
   return year < 0 ? `${Math.abs(year)} BCE` : String(year);
@@ -67,6 +77,25 @@ const Library: React.FC = () => {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<FilterMode>('all');
   const [visibleCount, setVisibleCount] = useState(48);
+  // The API's answer to the search in the box: slugs, best first, by what the titles are about. Null until it
+  // arrives, or when it has none to give, and the words in the box are then matched here as they always were.
+  const [found, setFound] = useState<{ query: string; slugs: string[] } | null>(null);
+  const needle = query.trim().toLowerCase();
+
+  useEffect(() => {
+    if (needle.length < 3) return;
+    const stop = new AbortController();
+    const wait = setTimeout(() => {
+      fetch(`${API_BASE}/api/library/search?limit=200&q=${encodeURIComponent(needle)}`,
+        { headers: { accept: 'application/json' }, signal: stop.signal })
+        .then(res => res.ok ? res.json() : null)
+        .then((payload: { semantic?: boolean; items?: { slug: string }[] } | null) => {
+          if (payload?.semantic && payload.items) setFound({ query: needle, slugs: payload.items.map(i => i.slug) });
+        })
+        .catch(() => undefined);
+    }, 300);
+    return () => { clearTimeout(wait); stop.abort(); };
+  }, [needle]);
 
   useEffect(() => {
     let cancelled = false;
@@ -94,12 +123,21 @@ const Library: React.FC = () => {
 
   const filtered = useMemo(() => {
     if (!data) return [];
-    const needle = query.trim().toLowerCase();
-    return data.items.filter((item) => {
+    const inSegment = (item: LibraryEditionSummary) => {
       if (filter === 'read-along' && !(item.hasEBook && item.hasAudio)) return false;
       if (filter === 'narrated' && !item.isNarrated) return false;
       if (filter === 'ebooks' && !item.hasEBook) return false;
       if (filter === 'audiobooks' && !item.hasAudio) return false;
+      return true;
+    };
+    // A search by meaning comes back in order of relevance, and keeps it.
+    if (needle && found?.query === needle) {
+      const bySlug = new Map(data.items.map(item => [item.slug, item]));
+      return found.slugs.map(slug => bySlug.get(slug))
+        .filter((item): item is LibraryEditionSummary => !!item && inSegment(item));
+    }
+    const kept = data.items.filter((item) => {
+      if (!inSegment(item)) return false;
       if (!needle) return true;
       return (
         item.title.toLowerCase().includes(needle) ||
@@ -107,326 +145,102 @@ const Library: React.FC = () => {
         item.subjects.some((s) => s.toLowerCase().includes(needle))
       );
     });
-  }, [data, filter, query]);
+    // The library opens with its narrated editions, and they belong to every segment: left first, every segment
+    // would open on the same covers. So Ebooks leads with the books that have no recording, and there and under
+    // Read-Along the narrated editions, which have a segment, go last. Audiobooks shows the recordings' own
+    // covers, so it reads differently as it is.
+    if (needle || filter === 'all' || filter === 'narrated' || filter === 'audiobooks') return kept;
+    const rank = (item: LibraryEditionSummary) =>
+      item.isNarrated ? 2 :
+      filter === 'ebooks' && item.hasAudio ? 1 : 0;
+    return kept.map((item, index) => ({ item, index }))
+      .sort((a, b) => rank(a.item) - rank(b.item) || a.index - b.index).map(({ item }) => item);
+  }, [data, filter, needle, found]);
+
+  // What the list holds now, so a change of segment or search shows even before the covers load.
+  const summary = !data ? '' : filter === 'all' && !needle ?
+    `${data.ebooksCount} ebooks · ${data.audiobooksCount} audiobooks` :
+    `${filtered.length} ${filtered.length === 1 ? 'title' : 'titles'}`;
 
   useEffect(() => {
     setVisibleCount(48);
   }, [filter, query]);
 
-  const filterPills: { id: FilterMode; label: string; count?: number }[] = [
-    { id: 'all', label: 'All', count: data?.items.length },
-    { id: 'read-along', label: 'Read-Along', count: data?.readAlongCount },
-    { id: 'narrated', label: 'Narrated Editions', count: data?.narratedCount },
-    { id: 'ebooks', label: 'Ebooks', count: data?.ebooksCount },
-    { id: 'audiobooks', label: 'Audiobooks', count: data?.audiobooksCount },
-  ];
-
   return (
-    <main style={{ minHeight: '100vh', backgroundColor: theme.bg, color: theme.textPrimary, paddingBottom: '96px' }}>
-      <header
-        style={{
-          position: 'sticky',
-          top: 0,
-          zIndex: 10,
-          backgroundColor: theme.bgFrosted,
-          backdropFilter: 'blur(12px)',
-          WebkitBackdropFilter: 'blur(12px)',
-          borderBottom: `1px solid ${theme.borderBar}`,
-          padding: '16px 20px 14px',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
-          <h1 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 800, color: theme.textStrong }}>
-            Philosophy Library
-          </h1>
-          {data && (
-            <span style={{ fontSize: '0.85rem', color: theme.textMuted }}>
-              {data.ebooksCount} free ebooks · {data.readAlongCount} word-synced read-along
-            </span>
-          )}
+    <main className="library">
+      <header className="library-bar">
+        <div className="library-title">
+          <h1>Library</h1>
+          {data && <span aria-live="polite">{summary}</span>}
         </div>
-
-        <p style={{ margin: '6px 0 12px', fontSize: '0.9rem', color: theme.textSecondary, lineHeight: 1.45 }}>
-          Classic philosophy books and audiobooks — free to read online, download as EPUB, or follow word-by-word with synced audio.
-        </p>
-
-        <div style={{ position: 'relative', marginBottom: '10px' }}>
-          <FontAwesomeIcon
-            icon={faMagnifyingGlass}
-            style={{
-              position: 'absolute',
-              left: '14px',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              color: theme.textMuted,
-              fontSize: '0.9rem',
-            }}
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by title, philosopher, or topic (e.g. Kant, Stoicism, Meditations)…"
-            aria-label="Search library"
-            style={{
-              width: '100%',
-              boxSizing: 'border-box',
-              padding: '10px 36px 10px 38px',
-              borderRadius: '22px',
-              border: `1px solid ${theme.borderInput}`,
-              backgroundColor: theme.bgInput,
-              color: theme.textPrimary,
-              fontSize: '0.92rem',
-              outline: 'none',
-            }}
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery('')}
-              aria-label="Clear search"
-              style={{
-                position: 'absolute',
-                right: '10px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                border: 'none',
-                background: 'transparent',
-                color: theme.textMuted,
-                cursor: 'pointer',
-                padding: '4px 6px',
-              }}
-            >
-              <FontAwesomeIcon icon={faXmark} />
-            </button>
-          )}
-        </div>
-
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          {filterPills.map((pill) => {
-            const active = filter === pill.id;
-            return (
-              <button
-                key={pill.id}
-                type="button"
-                onClick={() => setFilter(pill.id)}
-                style={{
-                  border: active ? `1px solid ${colors.darkBlue}` : `1px solid ${theme.borderSubtle}`,
-                  backgroundColor: active ? colors.darkBlue : theme.bgPill,
-                  color: active ? colors.white : theme.textSecondary,
-                  borderRadius: '999px',
-                  padding: '6px 12px',
-                  fontSize: '0.82rem',
-                  fontWeight: active ? 700 : 600,
-                  cursor: 'pointer',
-                  transition: 'background-color 0.15s ease',
-                }}
-              >
-                {pill.label}
-                {pill.count !== undefined ? ` (${pill.count})` : ''}
-              </button>
-            );
-          })}
-        </div>
+        <label className="library-search">
+          <FontAwesomeIcon icon={faMagnifyingGlass} />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
+            placeholder="Title, philosopher or topic" aria-label="Search library" />
+          {query && <button type="button" onClick={() => setQuery('')} aria-label="Clear search">
+            <FontAwesomeIcon icon={faXmark} />
+          </button>}
+        </label>
+        <SegmentedControl segments={filters.map(f => f.label)} defaultSelected={filters[0].label}
+          onSelect={label => setFilter(filters.find(f => f.label === label)?.id ?? 'all')} />
       </header>
 
-      <div style={{ padding: '18px 20px' }}>
+      <div className="library-content">
         {loading && <LoadingBounce />}
-        {error && (
-          <div style={{ padding: '20px', borderRadius: '14px', backgroundColor: theme.errorBg, color: theme.errorText }}>
-            Could not load library: {error}
-          </div>
-        )}
+        {error && <div className="library-error" role="alert">Could not load library: {error}</div>}
 
         {!loading && !error && (
           <>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(175px, 1fr))',
-                gap: '16px',
-              }}
-            >
+            <div className="library-grid">
               {filtered.slice(0, visibleCount).map((item) => {
                 const yearLabel = formatYear(item.year);
                 const wordLabel = formatWords(item.wordCount);
+                // A title is one entry for its book and its recordings, and its cover is the book's when it has
+                // one. Among the audiobooks it is the recording that is on offer, so it wears the recording's.
+                const asAudio = !item.hasEBook || (filter === 'audiobooks' && !!item.primaryAudiobookID);
+                const cover = filter === 'audiobooks' && item.primaryAudiobookID ?
+                  `${API_BASE}/Images/LibriVox/${item.primaryAudiobookID}.jpg` : item.thumbnailURL || item.coverURL;
+                // A badge says only what the cover and the segment don't already: the microphone marks one of the
+                // app's own recordings, the headphones a book that can also be listened to.
+                const badge =
+                  item.isNarrated ? (filter === 'narrated' ? null : 'Original recording') :
+                  !asAudio && item.hasAudio && (filter === 'all' || filter === 'ebooks') ? 'Read-Along' : null;
                 return (
-                  <Link
-                    key={item.slug}
-                    to={`/library/${item.slug}`}
-                    style={{
-                      textDecoration: 'none',
-                      color: 'inherit',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      backgroundColor: theme.bgCard,
-                      border: `1px solid ${theme.borderCard}`,
-                      borderRadius: '14px',
-                      overflow: 'hidden',
-                      boxShadow: theme.shadowCard,
-                      transition: 'transform 0.15s ease',
-                    }}
-                  >
-                    <div
-                      style={{
-                        position: 'relative',
-                        width: '100%',
-                        aspectRatio: item.hasEBook ? '2 / 3' : '1 / 1',
-                        backgroundColor: theme.bgSubtle,
-                        overflow: 'hidden',
-                      }}
-                    >
-                      {(item.thumbnailURL || item.coverURL) ? (
-                        <img
-                          src={item.thumbnailURL || item.coverURL || ''}
-                          alt={`Cover of ${item.title}`}
-                          loading="lazy"
-                          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                        />
-                      ) : (
-                        <div
-                          style={{
-                            width: '100%',
-                            height: '100%',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            color: theme.textMuted,
-                            fontSize: '2rem',
-                          }}
-                        >
-                          <FontAwesomeIcon icon={faBookOpen} />
-                        </div>
-                      )}
-                      {item.isNarrated ? (
-                        <span
-                          style={{
-                            position: 'absolute',
-                            top: '8px',
-                            left: '8px',
-                            backgroundColor: 'rgba(20, 28, 42, 0.86)',
-                            color: '#F7EAD4',
-                            fontSize: '0.68rem',
-                            fontWeight: 700,
-                            letterSpacing: '0.03em',
-                            padding: '3px 8px',
-                            borderRadius: '999px',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '5px',
-                          }}
-                        >
-                          <FontAwesomeIcon icon={faMicrophoneLines} />
-                          Narrated
-                        </span>
-                      ) : item.hasEBook && item.hasAudio ? (
-                        <span
-                          style={{
-                            position: 'absolute',
-                            top: '8px',
-                            left: '8px',
-                            backgroundColor: 'rgba(20, 28, 42, 0.82)',
-                            color: '#FFFFFF',
-                            fontSize: '0.68rem',
-                            fontWeight: 700,
-                            padding: '3px 8px',
-                            borderRadius: '999px',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '5px',
-                          }}
-                        >
-                          <FontAwesomeIcon icon={faHeadphones} />
-                          Read-Along
-                        </span>
-                      ) : null}
-                    </div>
-
-                    <div style={{ padding: '10px 12px 12px', display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 }}>
-                      <div
-                        style={{
-                          fontWeight: 700,
-                          fontSize: '0.9rem',
-                          lineHeight: 1.3,
-                          color: theme.textStrong,
-                          display: '-webkit-box',
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: 'vertical',
-                          overflow: 'hidden',
-                        }}
-                      >
-                        {item.title}
-                      </div>
-                      <div style={{ fontSize: '0.8rem', color: theme.textSecondary }}>
-                        {item.philosopher}
-                        {yearLabel ? ` · ${yearLabel}` : ''}
-                      </div>
-                      <div style={{ fontSize: '0.74rem', color: theme.textMuted, marginTop: 'auto', paddingTop: '4px' }}>
-                        {[item.audioDuration ? `🎧 ${item.audioDuration}` : null, wordLabel]
-                          .filter(Boolean)
-                          .join(' · ') || (item.hasEBook ? 'Free Ebook' : 'Free Audiobook')}
-                      </div>
-                    </div>
+                  <Link key={item.slug} to={`/library/${item.slug}`} className="library-card">
+                    <span className={'library-cover' + (asAudio ? ' is-square' : ' hardback')}>
+                      {cover ?
+                        <img src={cover} alt={`Cover of ${item.title}`} loading="lazy" /> :
+                        <FontAwesomeIcon icon={faBookOpen} />}
+                      {badge && <em role="img" aria-label={badge} title={badge}>
+                        <FontAwesomeIcon icon={item.isNarrated ? faMicrophoneLines : faHeadphones} />
+                      </em>}
+                    </span>
+                    <strong>{item.title}</strong>
+                    <small>{item.philosopher}{yearLabel ? ` · ${yearLabel}` : ''}</small>
+                    <small className="library-meta">
+                      {item.audioDuration && <><FontAwesomeIcon icon={faHeadphones} /> {item.audioDuration}</>}
+                      {item.audioDuration && wordLabel ? ' · ' : ''}
+                      {wordLabel}
+                      {!item.audioDuration && !wordLabel && (item.hasEBook ? 'Ebook' : 'Audiobook')}
+                    </small>
                   </Link>
                 );
               })}
             </div>
 
             {filtered.length === 0 && (
-              <div style={{ textAlign: 'center', padding: '48px 16px', color: theme.textMuted }}>
-                No books or audiobooks match “{query}”.
+              <div className="library-empty">
+                {query ? <>No books or audiobooks match “{query}”.</> : 'Nothing here yet.'}
               </div>
             )}
 
             {visibleCount < filtered.length && (
-              <div style={{ textAlign: 'center', marginTop: '24px' }}>
-                <button
-                  type="button"
-                  onClick={() => setVisibleCount((n) => n + 48)}
-                  style={{
-                    padding: '10px 22px',
-                    borderRadius: '999px',
-                    border: `1px solid ${theme.borderCard}`,
-                    backgroundColor: theme.bgCard,
-                    color: theme.textStrong,
-                    fontWeight: 700,
-                    fontSize: '0.9rem',
-                    cursor: 'pointer',
-                  }}
-                >
+              <div className="library-more">
+                <button type="button" onClick={() => setVisibleCount((n) => n + 48)}>
                   Show more ({filtered.length - visibleCount} remaining)
                 </button>
               </div>
             )}
-            <footer
-              style={{
-                marginTop: '32px',
-                paddingTop: '16px',
-                borderTop: `1px solid ${theme.borderSubtle}`,
-                textAlign: 'center',
-                fontSize: '0.82rem',
-                color: theme.textMuted,
-              }}
-            >
-              Powered by the free, no-key{' '}
-              <a
-                href="https://philosophersapi.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ color: colors.darkBlue, fontWeight: 600, textDecoration: 'none' }}
-              >
-                Philosophers API
-              </a>
-              {' · '}
-              <a
-                href="https://philosophersapi.com/mcp"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ color: colors.darkBlue, fontWeight: 600, textDecoration: 'none' }}
-              >
-                Remote MCP Server
-              </a>
-            </footer>
           </>
         )}
       </div>

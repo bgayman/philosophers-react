@@ -31,7 +31,7 @@ const SegmentedControl: React.FC<SegmentedControlProps> = ({
         <div style={{
             display: 'flex',
             justifyContent: 'space-around',
-            borderBottom: `1px solid ${theme.borderBar}`,
+            borderBottom: `4px solid ${theme.borderBar}`,
             position: 'relative',
             minWidth: 'max-content',
         }}>
@@ -64,9 +64,10 @@ const SegmentedControl: React.FC<SegmentedControlProps> = ({
                                 : theme.textFaint,
                         transition: 'all 0.3s ease',
                         borderBottom: selectedSegment === segment 
-                            ? `3px solid ${colors.blue}` 
-                            : '3px solid transparent',
-                        marginBottom: '-1px',
+                            ? `6px solid ${colors.blue}` 
+                            : '6px solid transparent',
+                        // The selected segment's line covers the bar's own and stands a little above it.
+                        marginBottom: '-4px',
                         userSelect: 'none',
                     }}
                 >

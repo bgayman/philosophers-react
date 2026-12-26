@@ -1,0 +1,40 @@
+/* A flat cover dressed as a hardback, as BookCoverView does in the iOS app: the spine edge and the hinge's groove
+   just in from it, light falling across the board from the top left, a bevel round the edge, square corners at
+   the spine and rounded ones at the fore edge, and two shadows (where the book meets the shelf, and the one it
+   casts). Put the class on the box that holds the cover image. --hinge scales the spine for small covers. */
+.hardback {
+  --hinge: 1px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 1px 4px 4px 1px !important;
+  box-shadow: 0 1.5px 2px rgba(0, 0, 0, .3), 0 8px 12px -4px rgba(0, 0, 0, .2) !important;
+}
+.hardback.is-small { --hinge: .6px; border-radius: 1px 3px 3px 1px !important; box-shadow: 0 1px 1.5px rgba(0, 0, 0, .3), 0 4px 7px -3px rgba(0, 0, 0, .2) !important; }
+.hardback::after, .hardback::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
+.hardback::after {
+  background:
+    linear-gradient(90deg,
+      rgba(0, 0, 0, .32) 0,
+      rgba(0, 0, 0, .06) calc(1.5 * var(--hinge)),
+      rgba(255, 255, 255, .2) calc(3 * var(--hinge)),
+      rgba(255, 255, 255, .04) calc(5 * var(--hinge)),
+      rgba(255, 255, 255, .28) calc(6.5 * var(--hinge)),
+      rgba(0, 0, 0, .3) calc(8 * var(--hinge)),
+      rgba(0, 0, 0, .1) calc(9.5 * var(--hinge)),
+      rgba(255, 255, 255, .18) calc(11 * var(--hinge)),
+      rgba(255, 255, 255, 0) calc(15 * var(--hinge)),
+      rgba(0, 0, 0, 0) calc(100% - 4 * var(--hinge)),
+      rgba(0, 0, 0, .14) 100%),
+    linear-gradient(to bottom right,
+      rgba(255, 255, 255, .16) 0, rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, .12) 100%);
+}
+/* The bevel: a hairline round the edge, light where it faces the light and dark where it doesn't. */
+.hardback::before {
+  z-index: 1;
+  padding: .75px;
+  background: linear-gradient(to bottom right,
+    rgba(255, 255, 255, .55) 0, rgba(255, 255, 255, .1) 35%, rgba(0, 0, 0, .25) 65%, rgba(0, 0, 0, .4) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}

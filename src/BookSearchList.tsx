@@ -6,6 +6,7 @@ import { faBook, faHeadphones } from '@fortawesome/free-solid-svg-icons';
 import LoadingBounce from './LoadingBounce';
 import colors from './color';
 import theme from './theme';
+import './Hardback.css';
 import { formatPublicationYear } from './bookShelf';
 
 const API_BASE = 'https://philosophersapi.com';
@@ -212,7 +213,7 @@ const BookCover: React.FC<{ src: string | null; title: string; isEbook: boolean 
   React.useEffect(() => setBroken(false), [src]);
 
   return (
-    <div style={{
+    <div className={isEbook ? 'hardback is-small' : undefined} style={{
       width: isEbook ? '54px' : '72px',
       height: isEbook ? '81px' : '72px',
       flexShrink: 0,

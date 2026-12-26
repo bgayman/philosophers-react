@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useQuery } from '@apollo/client';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -12,9 +13,16 @@ import {
 import colors from './color';
 import theme from './theme';
 import IconButton from './IconButton';
+import './Library.css';
+import './Hardback.css';
 import LoadingBounce from './LoadingBounce';
 import usePageTitle from './usePageTitle';
 import { LibraryEditionSummary } from './Library';
+import { AUDIOBOOK_QUERY } from './Audiobook';
+import { AudiobookQuery, AudiobookQueryVariables } from './gql/graphql';
+import { useAccount } from './account/AccountContext';
+import { useAudiobookPlayer } from './audiobook/AudiobookPlayerContext';
+import { ActiveAudiobookMeta, sortAudiobookSections } from './audiobook/gutenbergText';
 
 const API_BASE = 'https://philosophersapi.com';
 
@@ -84,6 +92,41 @@ const LibraryWork: React.FC = () => {
   const [notFound, setNotFound] = useState(false);
 
   usePageTitle(edition ? `${edition.title} — ${edition.philosopher}` : 'Library');
+
+  // "Read & Listen Along" has to start the recording inside the click, or the browser refuses to play it. The
+  // library's own listing has no audio addresses, so the recording is fetched as soon as the page knows it,
+  // ready for the click.
+  const player = useAudiobookPlayer();
+  const { library } = useAccount();
+  const recordingID = edition?.book ? edition.audiobooks[0]?.id : undefined;
+  const { data: recording } = useQuery<AudiobookQuery, AudiobookQueryVariables>(AUDIOBOOK_QUERY, {
+    variables: { idString: recordingID ?? '' },
+    skip: !recordingID,
+  });
+  const narration = useMemo(() => {
+    const { philosopher, audiobook } = recording?.philosopherByAudiobookID || {};
+    const bookID = edition?.book?.id;
+    if (!philosopher || !audiobook || bookID === undefined) return null;
+    const sections = sortAudiobookSections(audiobook.sections ?? []);
+    const meta: ActiveAudiobookMeta = {
+      id: audiobook.id,
+      title: audiobook.title,
+      language: audiobook.language,
+      totalTimeSecs: audiobook.totalTimeSecs,
+      sections,
+      gutenbergTexts: audiobook.gutenbergTexts ?? [],
+      philosopherName: philosopher.name,
+      philosopherUsername: philosopher.username,
+    };
+    // The run of sections that reads this book: from its first section to the next text's first, as the reader
+    // works it out for a recording that is already playing.
+    const texts = [...meta.gutenbergTexts].sort((a, b) => a.firstSection - b.firstSection);
+    const at = texts.findIndex(text => text.gutenbergID === bookID);
+    if (at < 0) return null;
+    const sectionStart = Math.max(0, texts[at].firstSection - 1);
+    const sectionEnd = at + 1 < texts.length ? Math.max(sectionStart, texts[at + 1].firstSection - 1) : sections.length;
+    return { audiobook: meta, sectionStart, sectionEnd };
+  }, [recording, edition?.book?.id]);
 
   useEffect(() => {
     if (!slug) return;
@@ -155,10 +198,25 @@ const LibraryWork: React.FC = () => {
       ? `/profile/${edition.philosopherHandle}/audiobooks/${primaryAudio.id}`
       : null;
 
-  const openReader = () => {
+  // `listen` starts the recording as well, from where the listener left it if that is inside this book.
+  const openReader = (listen = false) => {
     if (!edition.book || !readerUrl) return;
+    if (listen && narration) {
+      const { audiobook, sectionStart, sectionEnd } = narration;
+      if (player.audiobook?.id === audiobook.id) {
+        if (!player.isPlaying) player.togglePlayPause();
+      } else {
+        const saved = library.listeningProgress[audiobook.id];
+        const resume = saved && saved.sectionIndex >= sectionStart && saved.sectionIndex < sectionEnd;
+        const index = resume ? saved.sectionIndex : sectionStart;
+        if (audiobook.sections[index]?.listenURL) {
+          player.playAudiobookSection(audiobook, index, resume ? saved.secondsIn : 0, true);
+        }
+      }
+    }
     navigate(readerUrl, {
       state: {
+        ...(listen && narration ? { narration } : {}),
         book: {
           id: edition.book.id,
           title: edition.book.title,
@@ -177,55 +235,43 @@ const LibraryWork: React.FC = () => {
 
   return (
     <main style={{ minHeight: '100vh', backgroundColor: theme.bg, color: theme.textPrimary, paddingBottom: '96px' }}>
+      {/* The same bar as the app's other detail pages: back, the title, share. */}
       <header
         style={{
           position: 'sticky',
           top: 0,
           zIndex: 10,
+          height: '62px',
+          boxSizing: 'border-box',
           display: 'flex',
           alignItems: 'center',
-          gap: '10px',
-          padding: '10px 16px',
+          gap: '8px',
+          padding: '0 16px',
           backgroundColor: theme.bgFrosted,
-          backdropFilter: 'blur(12px)',
-          WebkitBackdropFilter: 'blur(12px)',
-          borderBottom: `1px solid ${theme.borderBar}`,
+          backdropFilter: 'blur(20px)',
+          WebkitBackdropFilter: 'blur(20px)',
+          borderBottom: `4px solid ${theme.borderBar}`,
         }}
       >
         <IconButton onClick={() => navigate(-1)} accessibilityLabel="Back">
-          <FontAwesomeIcon icon={faArrowLeft} />
+          <FontAwesomeIcon icon={faArrowLeft} size="lg" />
         </IconButton>
-        <nav
-          aria-label="Breadcrumb"
+        <div
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            fontSize: '0.86rem',
-            color: theme.textMuted,
-            overflow: 'hidden',
-            whiteSpace: 'nowrap',
-            textOverflow: 'ellipsis',
             flex: 1,
+            minWidth: 0,
+            fontSize: '1.4em',
+            fontWeight: 700,
+            color: theme.textPrimary,
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
           }}
         >
-          <Link to="/library" style={{ color: theme.textSecondary, textDecoration: 'none', fontWeight: 600 }}>
-            Library
-          </Link>
-          <span>›</span>
-          {edition.philosopherHandle ? (
-            <Link
-              to={`/profile/${edition.philosopherHandle}`}
-              style={{ color: theme.textSecondary, textDecoration: 'none', fontWeight: 600 }}
-            >
-              {edition.philosopher}
-            </Link>
-          ) : (
-            <span>{edition.philosopher}</span>
-          )}
-        </nav>
+          {edition.title}
+        </div>
         <IconButton onClick={handleShare} accessibilityLabel="Share">
-          <FontAwesomeIcon icon={faArrowUpFromBracket} />
+          <FontAwesomeIcon icon={faArrowUpFromBracket} size="lg" />
         </IconButton>
       </header>
 
@@ -241,18 +287,24 @@ const LibraryWork: React.FC = () => {
           }}
         >
           {edition.coverURL && (
-            <img
-              src={edition.coverURL}
-              alt={`Cover of ${edition.title}`}
+            <span
+              className={edition.hasEBook ? 'hardback' : undefined}
               style={{
+                display: 'block',
                 width: '185px',
                 maxWidth: '45vw',
                 borderRadius: '12px',
+                overflow: 'hidden',
                 boxShadow: '0 10px 28px rgba(0,0,0,0.18)',
-                objectFit: 'cover',
                 flexShrink: 0,
               }}
-            />
+            >
+              <img
+                src={edition.coverURL}
+                alt={`Cover of ${edition.title}`}
+                style={{ display: 'block', width: '100%', objectFit: 'cover' }}
+              />
+            </span>
           )}
 
           <div style={{ flex: '1 1 280px', minWidth: 0 }}>
@@ -260,8 +312,8 @@ const LibraryWork: React.FC = () => {
               {edition.isNarrated && (
                 <span
                   style={{
-                    backgroundColor: colors.darkBlue,
-                    color: '#F7EAD4',
+                    backgroundColor: theme.bgActive,
+                    color: theme.accentStrong,
                     fontSize: '0.75rem',
                     fontWeight: 700,
                     padding: '4px 10px',
@@ -272,15 +324,14 @@ const LibraryWork: React.FC = () => {
                   }}
                 >
                   <FontAwesomeIcon icon={faMicrophoneLines} />
-                  Narrated Edition
+                  Original Recording
                 </span>
               )}
               {edition.hasEBook && edition.hasAudio && (
                 <span
                   style={{
-                    backgroundColor: theme.bgPill,
-                    color: theme.textStrong,
-                    border: `1px solid ${theme.borderSubtle}`,
+                    backgroundColor: theme.bgActive,
+                    color: theme.accentStrong,
                     fontSize: '0.75rem',
                     fontWeight: 700,
                     padding: '4px 10px',
@@ -296,7 +347,7 @@ const LibraryWork: React.FC = () => {
               )}
             </div>
 
-            <h1 style={{ margin: '0 0 8px', fontSize: '1.65rem', lineHeight: 1.2, fontWeight: 800, color: theme.textStrong }}>
+            <h1 style={{ margin: '0 0 8px', fontSize: '1.4rem', lineHeight: 1.2, fontWeight: 700, color: theme.textPrimary }}>
               {edition.title}
             </h1>
 
@@ -304,12 +355,12 @@ const LibraryWork: React.FC = () => {
               {edition.philosopherHandle ? (
                 <Link
                   to={`/profile/${edition.philosopherHandle}`}
-                  style={{ color: theme.textStrong, fontWeight: 700, textDecoration: 'none' }}
+                  style={{ color: theme.textPrimary, fontWeight: 700, textDecoration: 'none' }}
                 >
                   {edition.philosopher}
                 </Link>
               ) : (
-                <strong style={{ color: theme.textStrong }}>{edition.philosopher}</strong>
+                <strong style={{ color: theme.textPrimary }}>{edition.philosopher}</strong>
               )}
               {yearLabel ? ` · ${yearLabel}` : ''}
             </div>
@@ -334,7 +385,7 @@ const LibraryWork: React.FC = () => {
               {readerUrl && (
                 <button
                   type="button"
-                  onClick={openReader}
+                  onClick={() => openReader(edition.hasAudio)}
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -363,9 +414,9 @@ const LibraryWork: React.FC = () => {
                     gap: '8px',
                     padding: '11px 18px',
                     borderRadius: '999px',
-                    border: `1px solid ${theme.borderCard}`,
-                    backgroundColor: theme.bgCard,
-                    color: theme.textStrong,
+                    border: 'none',
+                    backgroundColor: theme.bgSubtle,
+                    color: theme.accentStrong,
                     fontWeight: 700,
                     fontSize: '0.92rem',
                     textDecoration: 'none',
@@ -387,9 +438,9 @@ const LibraryWork: React.FC = () => {
                     gap: '8px',
                     padding: '11px 16px',
                     borderRadius: '999px',
-                    border: `1px solid ${theme.borderCard}`,
+                    border: 'none',
                     backgroundColor: theme.bgSubtle,
-                    color: theme.textSecondary,
+                    color: theme.accentStrong,
                     fontWeight: 600,
                     fontSize: '0.88rem',
                     textDecoration: 'none',
@@ -406,7 +457,7 @@ const LibraryWork: React.FC = () => {
         {/* About */}
         {edition.description && (
           <section style={{ marginBottom: '28px' }}>
-            <h2 style={{ fontSize: '1.1rem', fontWeight: 700, margin: '0 0 10px', color: theme.textStrong }}>
+            <h2 style={{ fontSize: '1.2rem', fontWeight: 750, margin: '0 0 14px', color: theme.textPrimary }}>
               About This Edition
             </h2>
             <p style={{ margin: 0, lineHeight: 1.65, color: theme.textSecondary, fontSize: '0.96rem' }}>
@@ -436,7 +487,7 @@ const LibraryWork: React.FC = () => {
         {/* Synced Audio Editions */}
         {edition.audiobooks.length > 0 && (
           <section style={{ marginBottom: '28px' }}>
-            <h2 style={{ fontSize: '1.1rem', fontWeight: 700, margin: '0 0 12px', color: theme.textStrong }}>
+            <h2 style={{ fontSize: '1.2rem', fontWeight: 750, margin: '0 0 14px', color: theme.textPrimary }}>
               {edition.audiobooks.length === 1 ? 'Synced Audiobook' : `Audio Recordings (${edition.audiobooks.length})`}
             </h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -464,7 +515,7 @@ const LibraryWork: React.FC = () => {
                       style={{ width: '54px', height: '54px', borderRadius: '8px', objectFit: 'cover', flexShrink: 0 }}
                     />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 700, fontSize: '0.94rem', color: theme.textStrong }}>{ab.title}</div>
+                      <div style={{ fontWeight: 700, fontSize: '0.94rem', color: theme.textPrimary }}>{ab.title}</div>
                       <div style={{ fontSize: '0.82rem', color: theme.textMuted }}>
                         {[
                           ab.totalTime || null,
@@ -481,9 +532,9 @@ const LibraryWork: React.FC = () => {
                         style={{
                           padding: '7px 14px',
                           borderRadius: '999px',
-                          backgroundColor: theme.bgPill,
-                          color: theme.textStrong,
-                          fontWeight: 700,
+                          backgroundColor: theme.bgSubtle,
+                          color: theme.accentStrong,
+                          fontWeight: 600,
                           fontSize: '0.82rem',
                           textDecoration: 'none',
                           flexShrink: 0,
@@ -502,7 +553,7 @@ const LibraryWork: React.FC = () => {
         {/* Table of Contents */}
         {edition.chapters.length > 0 && (
           <section style={{ marginBottom: '28px' }}>
-            <h2 style={{ fontSize: '1.1rem', fontWeight: 700, margin: '0 0 12px', color: theme.textStrong }}>
+            <h2 style={{ fontSize: '1.2rem', fontWeight: 750, margin: '0 0 14px', color: theme.textPrimary }}>
               Table of Contents ({edition.chapters.length})
             </h2>
             <ol
@@ -522,7 +573,7 @@ const LibraryWork: React.FC = () => {
                   {readerUrl ? (
                     <button
                       type="button"
-                      onClick={openReader}
+                      onClick={() => openReader()}
                       style={{
                         background: 'none',
                         border: 'none',
@@ -547,7 +598,7 @@ const LibraryWork: React.FC = () => {
         {/* Opening Excerpt */}
         {excerptParagraphs.length > 0 && (
           <section style={{ marginBottom: '32px' }}>
-            <h2 style={{ fontSize: '1.1rem', fontWeight: 700, margin: '0 0 12px', color: theme.textStrong }}>
+            <h2 style={{ fontSize: '1.2rem', fontWeight: 750, margin: '0 0 14px', color: theme.textPrimary }}>
               Opening Excerpt
             </h2>
             <div
@@ -571,7 +622,7 @@ const LibraryWork: React.FC = () => {
                 <div style={{ marginTop: '18px', fontFamily: 'inherit' }}>
                   <button
                     type="button"
-                    onClick={openReader}
+                    onClick={() => openReader()}
                     style={{
                       background: 'none',
                       border: 'none',
@@ -593,49 +644,22 @@ const LibraryWork: React.FC = () => {
         {/* Related works */}
         {edition.related.length > 0 && (
           <section>
-            <h2 style={{ fontSize: '1.1rem', fontWeight: 700, margin: '0 0 12px', color: theme.textStrong }}>
+            <h2 style={{ fontSize: '1.2rem', fontWeight: 750, margin: '0 0 14px', color: theme.textPrimary }}>
               More Works by {edition.philosopher}
             </h2>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
-                gap: '14px',
-              }}
-            >
-              {edition.related.map((rel) => (
-                <Link
-                  key={rel.slug}
-                  to={`/library/${rel.slug}`}
-                  style={{
-                    textDecoration: 'none',
-                    color: 'inherit',
-                    backgroundColor: theme.bgCard,
-                    border: `1px solid ${theme.borderCard}`,
-                    borderRadius: '12px',
-                    overflow: 'hidden',
-                    display: 'flex',
-                    flexDirection: 'column',
-                  }}
-                >
-                  {(rel.thumbnailURL || rel.coverURL) && (
-                    <img
-                      src={rel.thumbnailURL || rel.coverURL || ''}
-                      alt={rel.title}
-                      loading="lazy"
-                      style={{
-                        width: '100%',
-                        aspectRatio: rel.hasEBook ? '2 / 3' : '1 / 1',
-                        objectFit: 'cover',
-                        display: 'block',
-                      }}
-                    />
-                  )}
-                  <div style={{ padding: '8px 10px', fontSize: '0.84rem', fontWeight: 700, color: theme.textStrong }}>
-                    {rel.title}
-                  </div>
-                </Link>
-              ))}
+            {/* The same cards as the Library itself. */}
+            <div className="library-grid">
+              {edition.related.map((rel) => {
+                const cover = rel.thumbnailURL || rel.coverURL;
+                return (
+                  <Link key={rel.slug} to={`/library/${rel.slug}`} className="library-card">
+                    <span className={'library-cover' + (rel.hasEBook ? ' hardback' : ' is-square')}>
+                      {cover ? <img src={cover} alt={`Cover of ${rel.title}`} loading="lazy" /> : <FontAwesomeIcon icon={faBookOpen} />}
+                    </span>
+                    <strong>{rel.title}</strong>
+                  </Link>
+                );
+              })}
             </div>
           </section>
         )}

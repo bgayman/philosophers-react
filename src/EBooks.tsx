@@ -13,6 +13,7 @@ import {
 import { useParams, useNavigate } from 'react-router-dom';
 import colors from './color';
 import theme from './theme';
+import './Hardback.css';
 import IconButton from './IconButton';
 import { PhilosopherEBooksQuery } from './gql/graphql';
 import Spacer from './Spacer';
@@ -154,7 +155,7 @@ const EBooks = () => {
                     transition: 'background-color 0.15s ease',
                 }}
             >
-                <div style={{
+                <div className="hardback is-small" style={{
                     width: indented ? '48px' : '64px',
                     height: indented ? '64px' : '84px',
                     flexShrink: 0,
@@ -412,7 +413,7 @@ const EBooks = () => {
                                                     backgroundColor: theme.borderBar,
                                                     border: `1px solid ${theme.divider}`,
                                                 }} />
-                                                <div style={{
+                                                <div className="hardback is-small" style={{
                                                     position: 'relative',
                                                     width: '62px',
                                                     height: '82px',

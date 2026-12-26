@@ -1,0 +1,54 @@
+/* Same bones as the other tabs: a frosted bar with a plain title, underlined segments, and borderless cards. */
+.library { min-height: 100vh; padding-bottom: 96px; background: var(--bg); color: var(--text-primary); }
+.library-bar {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--bg-frosted); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+}
+.library-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 62px; padding: 0 20px; }
+.library-title h1 { margin: 0; font-size: 1.4em; font-weight: 700; }
+.library-title span { font-size: .85em; color: var(--text-muted); }
+.library-search {
+  display: flex; align-items: center; gap: 10px; height: 44px; margin: 0 20px; padding: 0 14px;
+  border-radius: 22px; border: 1px solid var(--border-input); background: var(--bg-input); color: var(--text-muted);
+}
+.library-search:focus-within { border-color: var(--accent); color: var(--accent-strong); }
+.library-search input {
+  flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+  font: inherit; color: var(--text-strong);
+}
+.library-search input::placeholder { color: var(--text-faint); }
+.library-search input::-webkit-search-cancel-button { display: none; }
+.library-search button { border: none; background: transparent; color: var(--text-muted); cursor: pointer; padding: 6px; font-size: 1em; }
+.library-content { padding: 20px; }
+.library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 24px 16px; }
+a.library-card { display: block; min-width: 0; color: var(--text-primary); text-decoration: none; }
+.library-cover {
+  position: relative; display: grid; place-items: center; aspect-ratio: 2 / 3; margin-bottom: 9px;
+  border-radius: 12px; overflow: hidden; background: var(--bg-subtle); color: var(--text-faint); font-size: 2rem;
+  box-shadow: var(--shadow-card);
+}
+.library-cover.is-square { aspect-ratio: 1; }
+.library-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.library-cover em {
+  position: absolute; top: 8px; left: 8px; display: grid; place-items: center; width: 26px; height: 26px;
+  border-radius: 50%; font-size: .75rem; font-style: normal;
+  color: var(--accent-strong); background: color-mix(in srgb, var(--bg-card) 86%, transparent);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.library-card strong, .library-card small { display: block; line-height: 1.24; }
+.library-card strong {
+  font-size: 1rem; font-weight: 670; letter-spacing: -.016em;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.library-card small { margin-top: 4px; font-size: .88rem; color: var(--text-muted); }
+.library-card .library-meta { font-size: .8rem; color: var(--text-faint); }
+.library-meta svg { font-size: .9em; }
+.library-card:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.library-empty { text-align: center; padding: 48px 16px; color: var(--text-muted); }
+.library-error { padding: 20px; border-radius: 14px; background: var(--error-bg); color: var(--error-text); }
+.library-more { text-align: center; margin-top: 28px; }
+.library-more button {
+  min-height: 44px; padding: 0 22px; border-radius: 22px; border: none; cursor: pointer;
+  font: inherit; font-weight: 600; color: var(--accent-strong); background: var(--bg-subtle);
+}
+.library-more button:hover { background: var(--bg-hover); }
