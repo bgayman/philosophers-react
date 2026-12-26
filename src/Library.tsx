@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faBookOpen,
+  faArrowLeft,
   faHeadphones,
+  faLayerGroup,
   faMagnifyingGlass,
   faMicrophoneLines,
   faXmark,
@@ -35,6 +37,16 @@ export interface LibraryEditionSummary {
   wordCount?: number | null;
   chapterCount: number;
   subjects: string[];
+  /** The work this is an edition, translation or volume of; its own when it stands alone. */
+  workID?: string;
+  workTitle?: string | null;
+  workEditionCount?: number;
+}
+
+/** What one cover in the grid stands for: a title, or a work with several editions behind it. */
+interface Card {
+  item: LibraryEditionSummary;
+  editions: number;
 }
 
 interface LibraryIndexResponse {
@@ -81,6 +93,9 @@ const Library: React.FC = () => {
   // arrives, or when it has none to give, and the words in the box are then matched here as they always were.
   const [found, setFound] = useState<{ query: string; slugs: string[] } | null>(null);
   const needle = query.trim().toLowerCase();
+  // `?work=` opens one work's editions: where a card that stands for several of them leads.
+  const [params, setParams] = useSearchParams();
+  const work = params.get('work');
 
   useEffect(() => {
     if (needle.length < 3) return;
@@ -130,6 +145,7 @@ const Library: React.FC = () => {
       if (filter === 'audiobooks' && !item.hasAudio) return false;
       return true;
     };
+    if (work) return data.items.filter(item => item.workID === work && inSegment(item));
     // A search by meaning comes back in order of relevance, and keeps it.
     if (needle && found?.query === needle) {
       const bySlug = new Map(data.items.map(item => [item.slug, item]));
@@ -155,16 +171,29 @@ const Library: React.FC = () => {
       filter === 'ebooks' && item.hasAudio ? 1 : 0;
     return kept.map((item, index) => ({ item, index }))
       .sort((a, b) => rank(a.item) - rank(b.item) || a.index - b.index).map(({ item }) => item);
-  }, [data, filter, needle, found]);
+  }, [data, filter, needle, found, work]);
+
+  // Nineteen volumes of Montaigne are one work, and one cover: the first of them the list comes to, which is
+  // the best match in a search. Inside a work every edition has its own.
+  const cards = useMemo(() => {
+    if (work) return filtered.map((item): Card => ({ item, editions: 1 }));
+    const byWork = new Map<string, Card>();
+    for (const item of filtered) {
+      const card = byWork.get(item.workID ?? item.slug);
+      if (card) card.editions += 1; else byWork.set(item.workID ?? item.slug, { item, editions: 1 });
+    }
+    return Array.from(byWork.values());
+  }, [filtered, work]);
+  const opened = work ? data?.items.find(item => item.workID === work) : undefined;
 
   // What the list holds now, so a change of segment or search shows even before the covers load.
-  const summary = !data ? '' : filter === 'all' && !needle ?
-    `${data.ebooksCount} ebooks · ${data.audiobooksCount} audiobooks` :
-    `${filtered.length} ${filtered.length === 1 ? 'title' : 'titles'}`;
+  const summary = !data ? '' : work ? `${cards.length} ${cards.length === 1 ? 'edition' : 'editions'}` :
+    filter === 'all' && !needle ? `${data.ebooksCount} ebooks · ${data.audiobooksCount} audiobooks` :
+    `${cards.length} ${cards.length === 1 ? 'title' : 'titles'}`;
 
   useEffect(() => {
     setVisibleCount(48);
-  }, [filter, query]);
+  }, [filter, query, work]);
 
   return (
     <main className="library">
@@ -175,7 +204,8 @@ const Library: React.FC = () => {
         </div>
         <label className="library-search">
           <FontAwesomeIcon icon={faMagnifyingGlass} />
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
+          <input type="search" value={query}
+            onChange={(e) => { setQuery(e.target.value); if (work) setParams({}); }}
             placeholder="Title, philosopher or topic" aria-label="Search library" />
           {query && <button type="button" onClick={() => setQuery('')} aria-label="Clear search">
             <FontAwesomeIcon icon={faXmark} />
@@ -191,8 +221,14 @@ const Library: React.FC = () => {
 
         {!loading && !error && (
           <>
+            {work && <div className="library-work">
+              <Link to="/library" aria-label="All titles"><FontAwesomeIcon icon={faArrowLeft} /></Link>
+              <strong>{opened?.workTitle ?? 'Editions'}</strong>
+              {opened && <span>{opened.philosopher}</span>}
+            </div>}
             <div className="library-grid">
-              {filtered.slice(0, visibleCount).map((item) => {
+              {cards.slice(0, visibleCount).map(({ item, editions }) => {
+                const several = editions > 1 && !!item.workID;
                 const yearLabel = formatYear(item.year);
                 const wordLabel = formatWords(item.wordCount);
                 // A title is one entry for its book and its recordings, and its cover is the book's when it has
@@ -206,7 +242,8 @@ const Library: React.FC = () => {
                   item.isNarrated ? (filter === 'narrated' ? null : 'Original recording') :
                   !asAudio && item.hasAudio && (filter === 'all' || filter === 'ebooks') ? 'Read-Along' : null;
                 return (
-                  <Link key={item.slug} to={`/library/${item.slug}`} className="library-card">
+                  <Link key={item.slug} className="library-card"
+                    to={several ? `/library?work=${encodeURIComponent(item.workID ?? '')}` : `/library/${item.slug}`}>
                     <span className={'library-cover' + (asAudio ? ' is-square' : ' hardback')}>
                       {cover ?
                         <img src={cover} alt={`Cover of ${item.title}`} loading="lazy" /> :
@@ -215,29 +252,31 @@ const Library: React.FC = () => {
                         <FontAwesomeIcon icon={item.isNarrated ? faMicrophoneLines : faHeadphones} />
                       </em>}
                     </span>
-                    <strong>{item.title}</strong>
+                    <strong>{several ? item.workTitle ?? item.title : item.title}</strong>
                     <small>{item.philosopher}{yearLabel ? ` · ${yearLabel}` : ''}</small>
-                    <small className="library-meta">
+                    {several ? <small className="library-meta">
+                      <FontAwesomeIcon icon={faLayerGroup} /> {editions} editions
+                    </small> : <small className="library-meta">
                       {item.audioDuration && <><FontAwesomeIcon icon={faHeadphones} /> {item.audioDuration}</>}
                       {item.audioDuration && wordLabel ? ' · ' : ''}
                       {wordLabel}
                       {!item.audioDuration && !wordLabel && (item.hasEBook ? 'Ebook' : 'Audiobook')}
-                    </small>
+                    </small>}
                   </Link>
                 );
               })}
             </div>
 
-            {filtered.length === 0 && (
+            {cards.length === 0 && (
               <div className="library-empty">
                 {query ? <>No books or audiobooks match “{query}”.</> : 'Nothing here yet.'}
               </div>
             )}
 
-            {visibleCount < filtered.length && (
+            {visibleCount < cards.length && (
               <div className="library-more">
                 <button type="button" onClick={() => setVisibleCount((n) => n + 48)}>
-                  Show more ({filtered.length - visibleCount} remaining)
+                  Show more ({cards.length - visibleCount} remaining)
                 </button>
               </div>
             )}

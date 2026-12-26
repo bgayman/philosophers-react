@@ -52,3 +52,10 @@ a.library-card { display: block; min-width: 0; color: var(--text-primary); text-
   font: inherit; font-weight: 600; color: var(--accent-strong); background: var(--bg-subtle);
 }
 .library-more button:hover { background: var(--bg-hover); }
+.library-work { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; color: var(--text-muted); }
+.library-work a {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  color: var(--accent-strong); background: var(--bg-subtle);
+}
+.library-work a:hover { background: var(--bg-hover); }
+.library-work strong { font-size: 1.1em; font-weight: 700; color: var(--text-primary); }
