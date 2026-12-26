@@ -613,6 +613,17 @@ const Audiobook = () => {
           }}
           onCyclePlaybackRate={player.cyclePlaybackRate}
           onViewText={matchingText ? handleViewText : undefined}
+          nowPlaying={{
+            cover: `https://philosophersapi.com/Images/LibriVox/${audiobook.id}.jpg`,
+            title: (isThisBookActive && player.currentSection?.title?.trim()) || audiobook.title || '',
+            detail: isThisBookActive
+              ? `${audiobook.title} · Part ${player.sectionIndex + 1} of ${sortedSections.length}`
+              : `${sortedSections.length} ${sortedSections.length === 1 ? 'part' : 'parts'}`,
+          }}
+          onPictureInPicture={
+            isThisBookActive && player.pictureInPicture.supported ? player.pictureInPicture.toggle : undefined
+          }
+          isPictureInPicture={player.pictureInPicture.active}
         />
       </div>
 

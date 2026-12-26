@@ -8,6 +8,7 @@ import {
   faPause,
   faPlay,
   faRotateRight,
+  faUpRightFromSquare,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import colors from '../color';
@@ -45,6 +46,9 @@ interface Props {
   onResync: () => void;
   onOpenAudiobook: () => void;
   onClose: () => void;
+  /** Given when the browser can float the cover and titles in their own window. */
+  onPictureInPicture?: () => void;
+  isPictureInPicture?: boolean;
 }
 
 const formatTime = (seconds: number): string => {
@@ -79,6 +83,8 @@ const ReaderNarrationBar: React.FC<Props> = ({
   onSkip,
   onSeek,
   onCycleRate,
+  onPictureInPicture,
+  isPictureInPicture = false,
   onSelectSection,
   onFollow,
   onResync,
@@ -509,6 +515,23 @@ const ReaderNarrationBar: React.FC<Props> = ({
               }}
             >
               {playbackRate}×
+            </button>
+          )}
+          {!isPhone && onPictureInPicture && (
+            <button
+              type="button"
+              onClick={onPictureInPicture}
+              aria-pressed={isPictureInPicture}
+              title={isPictureInPicture ? 'Close the floating window' : 'Picture in picture'}
+              aria-label="Picture in picture"
+              style={{
+                ...quietButton,
+                height: '30px',
+                width: '30px',
+                color: isPictureInPicture ? theme.accent : theme.mutedText,
+              }}
+            >
+              <FontAwesomeIcon icon={faUpRightFromSquare} size="sm" />
             </button>
           )}
           {!isPhone && (

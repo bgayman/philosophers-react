@@ -2228,6 +2228,10 @@ const BookReader: React.FC = () => {
           onSkip={player.skip}
           onSeek={player.seek}
           onCycleRate={player.cyclePlaybackRate}
+          onPictureInPicture={
+            narrationIsActive && player.pictureInPicture.supported ? player.pictureInPicture.toggle : undefined
+          }
+          isPictureInPicture={player.pictureInPicture.active}
           onSelectSection={(nextIdx) => {
             if (narrationIsActive) {
               player.selectSection(nextIdx, 0, player.isPlaying);

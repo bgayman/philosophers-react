@@ -1,6 +1,7 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useAccount } from '../account/AccountContext';
 import { ActiveAudiobookMeta, AudiobookSectionItem, sortAudiobookSections } from './gutenbergText';
+import { usePictureInPicture } from './pictureInPicture';
 
 export const PLAYBACK_RATES = [1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 
@@ -27,6 +28,8 @@ export interface AudiobookPlayerContextValue {
   cyclePlaybackRate: () => void;
   persistCurrentPosition: (force?: boolean) => void;
   stop: () => void;
+  /** The cover and titles in a floating window, where the browser can do it. */
+  pictureInPicture: { supported: boolean; active: boolean; toggle: () => void };
 }
 
 const AudiobookPlayerContext = createContext<AudiobookPlayerContextValue | null>(null);
@@ -263,6 +266,38 @@ export const AudiobookPlayerProvider: React.FC<{ children: React.ReactNode }> = 
 
   const currentSection = audiobook?.sections[sectionIndex] ?? null;
 
+  // Space plays and pauses, as in any player. Not while typing, not on a focused control (space presses it),
+  // and not in the reader, where space turns the page.
+  const loaded = Boolean(audiobook);
+  useEffect(() => {
+    if (!loaded) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== ' ' || event.repeat || event.defaultPrevented) return;
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      if (/^\/(read|profile\/[^/]+\/ebooks)\//.test(window.location.pathname)) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest?.('input, textarea, select, button, a, summary, [contenteditable], [role="button"], [role="radio"], [role="slider"], model-viewer')) return;
+      event.preventDefault();
+      togglePlayPause();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [loaded, togglePlayPause]);
+
+  const picture = usePictureInPicture({
+    audiobook,
+    sectionIndex,
+    isPlaying,
+    currentTime,
+    duration,
+    audioRef,
+    togglePlayPause,
+  });
+  const pictureInPicture = useMemo(
+    () => ({ supported: picture.supported, active: picture.active, toggle: picture.toggle }),
+    [picture.supported, picture.active, picture.toggle]
+  );
+
   // The system's Now Playing display (lock screen, Control Centre, the menu bar, media keys): show the cover,
   // title and section there, and let its buttons drive the player.
   const sectionTitle = currentSection?.title ?? null;
@@ -366,9 +401,22 @@ export const AudiobookPlayerProvider: React.FC<{ children: React.ReactNode }> = 
         cyclePlaybackRate,
         persistCurrentPosition,
         stop,
+        pictureInPicture,
       }}
     >
       {children}
+      {picture.supported && (
+        <video
+          ref={picture.videoRef}
+          muted
+          playsInline
+          width={720}
+          height={720}
+          aria-hidden="true"
+          tabIndex={-1}
+          style={{ position: 'fixed', left: 0, bottom: 0, width: 1, height: 1, opacity: 0, pointerEvents: 'none' }}
+        />
+      )}
       <audio
         ref={audioRef}
         onLoadedMetadata={() => {

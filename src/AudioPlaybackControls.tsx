@@ -16,6 +16,11 @@ interface AudioPlaybackControlsProps {
   onSkip: (deltaSeconds: number) => void;
   onCyclePlaybackRate: () => void;
   onViewText?: () => void;
+  /** The cover and titles shown along the top of the bar. */
+  nowPlaying?: { cover: string; title: string; detail: string };
+  /** Given when the browser can float the cover and titles in their own window. */
+  onPictureInPicture?: () => void;
+  isPictureInPicture?: boolean;
 }
 
 const formatTime = (seconds: number): string => {
@@ -32,6 +37,8 @@ const formatTime = (seconds: number): string => {
   return parts.join(' ');
 };
 
+const oneLine = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } as const;
+
 const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
   currentTime,
   duration,
@@ -42,6 +49,9 @@ const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
   onSkip,
   onCyclePlaybackRate,
   onViewText,
+  nowPlaying,
+  onPictureInPicture,
+  isPictureInPicture = false,
 }) => {
   const progressRef = useRef<HTMLDivElement>(null);
 
@@ -72,6 +82,57 @@ const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
       zIndex: 100,
       boxSizing: 'border-box',
     }}>
+      {/* What's playing, and the button that floats it in its own window */}
+      {nowPlaying && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '6px' }}>
+          <img
+            src={nowPlaying.cover}
+            alt=""
+            style={{
+              width: '44px',
+              height: '44px',
+              borderRadius: '6px',
+              objectFit: 'cover',
+              flexShrink: 0,
+              boxShadow: '0 1px 3px rgba(0,0,0,.25)',
+            }}
+          />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ ...oneLine, fontSize: '14px', fontWeight: 700, color: theme.textPrimary }}>
+              {nowPlaying.title}
+            </div>
+            <div style={{ ...oneLine, fontSize: '12px', color: theme.textMuted }}>{nowPlaying.detail}</div>
+          </div>
+          {onPictureInPicture && (
+            <button
+              type="button"
+              onClick={onPictureInPicture}
+              aria-label="Picture in picture"
+              aria-pressed={isPictureInPicture}
+              title={isPictureInPicture ? 'Close the floating window' : 'Show the cover and titles in a floating window'}
+              style={{
+                width: '36px',
+                height: '36px',
+                flexShrink: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                border: 'none',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                color: isPictureInPicture ? colors.white : theme.accentStrong,
+                backgroundColor: isPictureInPicture ? theme.accentStrong : theme.divider,
+              }}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M4 4h16a2 2 0 0 1 2 2v5h-2V6H4v12h6v2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
+                <rect x="12" y="13" width="10" height="8" rx="1.5" />
+              </svg>
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Progress bar */}
       <div 
         ref={progressRef}
@@ -102,11 +163,12 @@ const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
       <div style={{
         display: 'flex',
         justifyContent: 'space-between',
+        alignItems: 'center',
         fontSize: '12px',
         color: theme.textMuted,
       }}>
-        <span>{formatTime(currentTime)}</span>
-        <span>{formatTime(duration)}</span>
+        <span style={{ flex: 1 }}>{formatTime(currentTime)}</span>
+        <span style={{ flex: 1, textAlign: 'right' }}>{formatTime(duration)}</span>
       </div>
 
       {/* Controls */}
