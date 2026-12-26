@@ -33,6 +33,8 @@ import { filtersPath } from './gallery/faces/masks';
 
 const Gallery = React.lazy(() => import('./gallery/Gallery'));
 const Philosophize = React.lazy(() => import('./philosophize/Philosophize'));
+const Library = React.lazy(() => import('./Library'));
+const LibraryWork = React.lazy(() => import('./LibraryWork'));
 
 function App() {
   return (
@@ -63,6 +65,7 @@ const AppContent: React.FC = () => {
     navigate('/', { state: { composePostText: trimmed, composeNonce: `${Date.now()}` } });
   };
   const isReaderRoute = /^\/(read\/\d+|profile\/[^/]+\/ebooks\/\d+)\/?$/.test(location.pathname);
+  const isLibraryRoute = location.pathname === '/library' || location.pathname.startsWith('/library/');
   const isFilters = location.pathname.replace(/\/$/, '') === filtersPath;
   const shortLandscape = useMediaQuery({ query: '(orientation: landscape) and (max-height: 540px)' });
   const fullWidth = isReaderRoute || (isFilters && shortLandscape);
@@ -82,10 +85,20 @@ const AppContent: React.FC = () => {
         minWidth: 0,
         height: '100vh',
         width: '100%',
-        maxWidth: fullWidth ? 'none' : '600px',
+        maxWidth: fullWidth ? 'none' : isLibraryRoute ? '860px' : '600px',
       }}>
         <Routes location={state?.backgroundLocation || location}>
           <Route path="/" element={<ForYou />} />
+          <Route path="/library" element={
+            <React.Suspense fallback={<LoadingBounce />}>
+              <Library />
+            </React.Suspense>
+          } />
+          <Route path="/library/:slug" element={
+            <React.Suspense fallback={<LoadingBounce />}>
+              <LibraryWork />
+            </React.Suspense>
+          } />
           <Route path="/search/:searchTerm" element={<Search />} />
           <Route path="/search" element={<Search />} />
           <Route path="/map" element={<PhilosophersMap />} />

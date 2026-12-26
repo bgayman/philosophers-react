@@ -24,7 +24,7 @@ const DEFAULT_META = {
 };
 
 /** Pages whose preview comes from the API; other pages use staticMetaFor(). */
-const hasOwnMeta = (pathname) => /^\/(quote|profile|keyIdea|category|read)\/[^/]/.test(pathname);
+const hasOwnMeta = (pathname) => /^\/(quote|profile|keyIdea|category|read|library)\/[^/]/.test(pathname) || pathname === '/library';
 
 const escapeHtml = (value) =>
   String(value)
@@ -100,6 +100,7 @@ function gallerySlugs() {
 }
 
 const CORE_LINKS = [
+  ['Free Library & Read-Along', '/library'],
   ['Philosophy Timeline', '/timeline'],
   ['World Map of Philosophers', '/map'],
   ['3D Busts & Gallery', '/gallery'],
@@ -109,6 +110,28 @@ const CORE_LINKS = [
 ];
 
 const STATIC_ROUTES = {
+  '/library': {
+    title: 'Free Classic Philosophy Ebooks & Synced Audiobooks',
+    description: 'Read and listen to classic philosophy books and word-synced audiobooks free online — from Plato, Marcus Aurelius, and Kant to Nietzsche, Schopenhauer, and Bertrand Russell.',
+    canonical: `${SITE}/library`,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'Free Classic Philosophy Ebooks & Synced Audiobooks',
+      url: `${SITE}/library`,
+      description: 'Browse free classic philosophy ebooks and word-synced read-along audiobooks.',
+    },
+    bodyHTML: fallbackBody({
+      heading: 'Free Classic Philosophy Ebooks & Synced Audiobooks',
+      paragraphs: ['Read classic philosophy texts and listen along with word-level synced narration free in your browser.'],
+      links: [
+        ['Philosophy Timeline', '/timeline'],
+        ['World Map of Philosophers', '/map'],
+        ['3D Busts & Gallery', '/gallery'],
+        ['Explore Philosophers', '/'],
+      ],
+    }),
+  },
   '/': {
     title: 'Philosophers',
     description: 'Quotes, key ideas, free classic ebooks, and word-synced audiobooks from history’s great philosophers.',

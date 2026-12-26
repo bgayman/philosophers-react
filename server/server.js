@@ -186,6 +186,7 @@ function mergeGalleryUrls(xml) {
 function fallbackSitemapXml() {
   const urls = [
     SITE,
+    `${SITE}/library`,
     `${SITE}/timeline`,
     `${SITE}/map`,
     `${SITE}/philosophize`,

@@ -7,7 +7,7 @@ const html = '<head><title>Philosophers</title><meta name="page-meta" content="s
   '<meta name="page-meta" content="end"/><meta name="viewport" content="x"/></head>';
 
 test('only entity pages ask the API', () => {
-  for (const p of ['/quote/abc', '/profile/Stoa', '/profile/Stoa/ebooks/12', '/keyIdea/1', '/category/1', '/read/1497']) {
+  for (const p of ['/quote/abc', '/profile/Stoa', '/profile/Stoa/ebooks/12', '/keyIdea/1', '/category/1', '/read/1497', '/library', '/library/the-republic-plato']) {
     assert.ok(hasOwnMeta(p), p);
   }
   for (const p of ['/', '/timeline', '/search/kant', '/profile', '/profile/', '/quotes/1', '/static/js/main.js']) {
