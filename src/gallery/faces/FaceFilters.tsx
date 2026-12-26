@@ -2,17 +2,20 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { useSearchParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCameraRetro, faEnvelope, faFilm, faImage, faCamera, faCompress, faDownload, faExpand, faImages, faRotate, faRotateLeft, faShareFromSquare, faVideo, faVideoSlash, faWandMagicSparkles, faXmark } from '@fortawesome/free-solid-svg-icons';
-import { Mask, masks } from './masks';
+import { Mask, filtersPath, masks } from './masks';
 import { cards } from './postcards';
 import { count } from '../../count';
-import { Style, boothShots, compose, messageLimit, pace, rewriteLimit, styles, trim } from './styles';
+import { Style, boothShots, compose, messageLimit, pace, rewriteLimit, site, styles, trim } from './styles';
 import { useApolloClient } from '@apollo/client';
 import { REWRITE } from '../../philosophize/requests';
 import { PhilosophizeQuery } from '../../gql/graphql';
 import MaskPicker from './MaskPicker';
 import { createRenderer } from './renderer';
-import { selfie, startCamera } from './camera';
+import { Box, framed, selfie, startCamera } from './camera';
 import './FaceFilters.css';
+
+// Named apart from the photo booth's countdown, which is also called count below.
+const countCamera = () => count('faces:camera');
 
 type CameraState = 'off' | 'requesting' | 'loading' | 'switching' | 'searching' | 'tracking' | 'cropped';
 
@@ -25,8 +28,43 @@ function supportMessage() {
 }
 
 const styleIcons = { original: faImage, polaroid: faCameraRetro, booth: faFilm, postcard: faEnvelope };
-type Shots = { shots: Blob[]; style: Style };
+// `faces` says where the mask sits in each shot, where the renderer could tell.
+// `wide` is the first shot again with the camera's whole frame, and where the mask sits in it, for the postcard.
+type Shots = { shots: Blob[]; style: Style; wide?: { shot: Blob; face?: Box } };
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+// What a visitor arriving from a link wants to know. server/meta.js gives crawlers the same words.
+export const questions = [
+  ['Do I need an account?', 'No. Open the page and start the camera.'],
+  ['Is my camera or photo uploaded?', 'No. Face tracking runs in your browser, and photos stay on your device unless you share them.'],
+  ['Does it work on a phone?', 'Yes, in Safari and Chrome on recent phones, and on a laptop with a webcam.'],
+  ['Who can I become?', masks.map(mask => mask.name).join(', ') + '.'],
+] as const;
+
+function About() {
+  return <div className="face-about">
+    <p className="face-lede">Try on Socrates, Nietzsche, Simone de Beauvoir and {masks.length - 3} more, right in your browser. Your camera never leaves your device.</p>
+    <h2>What you can make</h2>
+    <div className="face-samples">
+      <figure><img src="/gallery/faces/landing/polaroid.webp" width="600" height="719" loading="lazy" alt="A Polaroid of someone wearing the Socrates mask above the Agora" />
+        <figcaption><b>Polaroid</b> Instant-film colour and a handwritten caption.</figcaption></figure>
+      <figure className="face-sample-strip"><img src="/gallery/faces/landing/booth.webp" width="300" height="1215" loading="lazy" alt="A photo booth strip of four Socrates photos" />
+        <figcaption><b>Strip</b> Four shots in a row.</figcaption></figure>
+      <figure className="face-sample-card"><img src="/gallery/faces/landing/postcard.webp" width="900" height="600" loading="lazy" alt="A postcard reading Greetings from the Agora" />
+        <figcaption><b>Postcard</b> Lettering for each philosopher, and a message on the back you can write or have them rewrite.</figcaption></figure>
+    </div>
+    <h2>How it works</h2>
+    <ol className="face-steps">
+      <li><b>Pick a philosopher</b> {masks.length} masks, each with their own setting.</li>
+      <li><b>Start your camera</b> The mask follows your face and expressions.</li>
+      <li><b>Take a photo</b> Save it plain, or as a Polaroid, strip or postcard.</li>
+    </ol>
+    <h2>Questions</h2>
+    <dl className="face-questions">
+      {questions.map(([question, answer]) => <div key={question}><dt>{question}</dt><dd>{answer}</dd></div>)}
+    </dl>
+  </div>;
+}
 
 function Photo({ taken, mask, strip, retake, done }: { taken: Shots; mask: Mask; strip(): void; retake(): void; done(): void }) {
   const [style, setStyle] = useState(taken.style);
@@ -42,7 +80,7 @@ function Photo({ taken, mask, strip, retake, done }: { taken: Shots; mask: Mask;
   const client = useApolloClient();
   const card = cards[mask.id];
   const message = written ?? card.message;
-  const { shots } = taken;
+  const { shots, wide } = taken;
 
   // Make the picture for the chosen style. Typing waits a moment first.
   useEffect(() => {
@@ -51,15 +89,17 @@ function Photo({ taken, mask, strip, retake, done }: { taken: Shots; mask: Mask;
       if (current) setFile(new File([image], mask.id + (style === 'original' ? '-selfie' : '-' + style) + '.jpg', { type: 'image/jpeg' }));
     };
     setError('');
+    // The plain photo is saved exactly as taken.
     if (style === 'original') {
       finish(shots[0]);
       return;
     }
-    const timer = setTimeout(() => compose(style, shots, mask, message).then(finish, () => {
+    const made = style === 'postcard' && wide ? compose(style, [wide.shot], mask, message, ...(wide.face ? [wide.face] : []) as [Box?]) : compose(style, shots, mask, message);
+    const timer = setTimeout(() => made.then(finish, () => {
       if (current) setError('Couldn’t make this style. Try another one.');
     }), style === 'postcard' && written !== undefined ? 300 : 0);
     return () => { current = false; clearTimeout(timer); };
-  }, [style, shots, mask, message, written]);
+  }, [style, shots, mask, message, written, wide]);
 
   useEffect(() => {
     if (!file) return;
@@ -77,7 +117,9 @@ function Photo({ taken, mask, strip, retake, done }: { taken: Shots; mask: Mask;
 
   async function share() {
     try {
-      await navigator.share({ files: [file!] });
+      // Say where it was made, where the share sheet takes words with a picture.
+      const signed = { files: [file!], text: 'Made with ' + site + filtersPath };
+      await navigator.share(navigator.canShare?.(signed) ? signed : { files: [file!] });
       tally();
     } catch (error) {
       if ((error as Error).name !== 'AbortError') setError('Sharing failed. You can still save your photo.');
@@ -336,6 +378,7 @@ export default function FaceFilters({ covered }: { covered: boolean }) {
     setPhoto(undefined);
     setError('');
     setCamera('requesting');
+    countCamera();
     const plate = background.current!;
     const ctx = plate.getContext('2d')!;
     session.current = startCamera(video.current!, {
@@ -361,14 +404,28 @@ export default function FaceFilters({ covered }: { covered: boolean }) {
     });
   }
 
+  // The whole camera frame as it is now, and where the mask is in it. Drawn at once, with the photo itself,
+  // while the picture is still on the canvas.
+  const whole = useCallback(async () => {
+    const box = renderer.current?.box?.();
+    const face = box && framed(box, canvas.current!, true);
+    const settings = frameSettings.current;
+    try {
+      return { shot: await selfie(canvas.current!, settings.withBackground ? undefined : background.current!, true), face };
+    } catch {
+      return undefined;
+    }
+  }, []);
+
   async function capture() {
     const active = session.current;
     if (!active || !ready || !detected || !renderer.current?.capture()) return;
     try {
+      const wide = whole();
       const image = await selfie(canvas.current!, withBackground ? undefined : background.current!);
       if (session.current !== active) return;
       stop();
-      setPhoto({ shots: [image], style: photo?.style === 'polaroid' || photo?.style === 'postcard' ? photo.style : 'original' });
+      setPhoto({ shots: [image], wide: await wide, style: photo?.style === 'polaroid' || photo?.style === 'postcard' ? photo.style : 'original' });
     } catch {
       if (session.current === active) setError('Couldn’t take the photo. Please try again.');
     }
@@ -381,6 +438,7 @@ export default function FaceFilters({ covered }: { covered: boolean }) {
     running.current = true;
     setArmed(false);
     const shots: Blob[] = [];
+    let wide: ReturnType<typeof whole> | undefined;
     try {
       for (let shot = 1; shot <= boothShots; shot++) {
         for (let left = 3; left > 0; left--) {
@@ -393,6 +451,7 @@ export default function FaceFilters({ covered }: { covered: boolean }) {
           await wait(100);
           if (session.current !== active) return;
         }
+        if (shot === 1) wide = whole();
         shots.push(await selfie(canvas.current!, frameSettings.current.withBackground ? undefined : background.current!));
         if (session.current !== active) return;
         setCount({ shot, left: 0 });
@@ -400,14 +459,14 @@ export default function FaceFilters({ covered }: { covered: boolean }) {
         if (session.current !== active) return;
       }
       stop();
-      setPhoto({ shots, style: 'booth' });
+      setPhoto({ shots, wide: await wide, style: 'booth' });
     } catch {
       if (session.current !== active) return;
       running.current = false;
       setCount(undefined);
       setError('Couldn’t take the photos. Please try again.');
     }
-  }, [stop]);
+  }, [stop, whole]);
 
   // Coming from the photo screen, the strip starts as soon as a face shows.
   useEffect(() => {
@@ -494,10 +553,11 @@ export default function FaceFilters({ covered }: { covered: boolean }) {
           {count ? 'Hold still, then change your pose for the next one.' :
             armed ? 'The photo booth starts when it sees your face.' :
             camera === 'cropped' ? 'Center your face or move back a little.' :
-            live ? 'Try a smile, a wink or a raised eyebrow.' : 'Your camera video stays on this device.'}
+            live ? 'Try a smile, a wink or a raised eyebrow.' : 'Free, no sign-up. Your camera video stays on this device.'}
         </p>}
       </div>
     </div>
+    {!photo && !wide && <About />}
     {photo && <Photo key={mask.id} taken={photo} mask={mask} done={() => setPhoto(undefined)} retake={() => start()} strip={() => start(true)} />}
   </section>;
 }

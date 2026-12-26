@@ -1,3 +1,4 @@
+import { samples } from './samples';
 import React from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MockedProvider, MockedResponse } from '@apollo/client/testing';
@@ -101,7 +102,9 @@ test('empty responses can be retried with the submitted text and voice after an 
   fireEvent.click(button('Plato'));
   fireEvent.click(retry);
   expect(await screen.findByText('“What is it to be without coffee?”')).toBeVisible();
-  expect(screen.getByText('— Martin Heidegger')).toBeVisible();
+  // The answer is headed by whoever wrote it, not by whoever is selected now, and is marked as AI.
+  expect(screen.getByText('Martin Heidegger', { selector: '.ph-by' })).toBeVisible();
+  expect(screen.getByText('AI rewrite')).toBeVisible();
   expect(screen.getByRole('textbox')).toHaveValue('Different text');
 });
 
@@ -149,4 +152,19 @@ test('the reveal pulses while waiting, unfolds from nine lines, and settles on t
       glow: 0, ether: 0, presence: 1, fold: 1, height: rows, done: true,
     });
   }
+});
+
+test('the lightbulb fills the box with an idea for the mode, and a different one each time', async () => {
+  await openPage();
+  fireEvent.click(button('Give me an idea'));
+  const first = (screen.getByRole('textbox') as HTMLTextAreaElement).value;
+  expect(samples.rewrite).toContain(first);
+  expect(button('Philosophize')).toBeEnabled();
+  const random = jest.spyOn(Math, 'random').mockReturnValue(samples.rewrite.indexOf(first) / samples.rewrite.length);
+  fireEvent.click(button('Give me an idea'));
+  expect(screen.getByRole('textbox')).not.toHaveValue(first);
+  random.mockRestore();
+  fireEvent.click(screen.getByText('Symposium'));
+  fireEvent.click(button('Give me an idea'));
+  expect(samples.symposium).toContain((screen.getByRole('textbox') as HTMLTextAreaElement).value);
 });

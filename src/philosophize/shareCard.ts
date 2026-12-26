@@ -1,6 +1,9 @@
 import { characters } from './text';
 import { Turn } from './voices';
 
+/** Where the card says it came from. */
+export const site = 'https://philosophers.app';
+
 export function shareText(turns: Turn[], input: string) {
   return turns.map(({ speaker, text }) => `“${text}”\n— ${speaker.name}`).join('\n\n') + `\n\n(on “${input}”)`;
 }
@@ -82,7 +85,9 @@ export async function renderCard(turns: Turn[], input: string): Promise<File> {
     label(`— ${speaker.name}`, 'bold 15px ui-serif, Georgia, serif', 19, 0.7);
     y += 24;
   }
-  label(`on “${input}” · Philosophers`, '500 12px system-ui, sans-serif', 16, 0.5);
+  label(`on “${input}”`, '500 12px system-ui, sans-serif', 16, 0.5);
+  y += 8;
+  label(site, '600 12px system-ui, sans-serif', 16, 0.6);
   // Limit the backing store on phones when a long dialogue spans several screens.
   const height = Math.ceil(y + 24);
   const scale = Math.min(3, 8192 / height);

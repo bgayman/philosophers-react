@@ -99,12 +99,20 @@ function gallerySlugs() {
     .filter(Boolean);
 }
 
+// The questions answered on the face filters page (src/gallery/faces/FaceFilters.tsx shows the same words).
+const FACE_QUESTIONS = [
+  ['Do I need an account?', 'No. Open the page and start the camera.'],
+  ['Is my camera or photo uploaded?', 'No. Face tracking runs in your browser, and photos stay on your device unless you share them.'],
+  ['Does it work on a phone?', 'Yes, in Safari and Chrome on recent phones, and on a laptop with a webcam.'],
+  ['Who can I become?', 'Socrates, Friedrich Nietzsche, Simone de Beauvoir, Frantz Fanon, Emma Goldman, Jean-Paul Sartre, Plato, Jeremy Bentham, Michel Foucault, René Descartes, John Stuart Mill, Martin Heidegger and Thomas Hobbes.'],
+];
+
 const CORE_LINKS = [
   ['Free Library & Read-Along', '/library'],
   ['Philosophy Timeline', '/timeline'],
   ['World Map of Philosophers', '/map'],
   ['3D Busts & Gallery', '/gallery'],
-  ['Philosopher Face Filters', '/gallery/face-filters'],
+  ['Philosopher Face Filters', '/face-filters'],
   ['Philosophize Debate', '/philosophize'],
   ['Search Library & Quotes', '/search'],
   ['Free Philosophy API (No Key)', 'https://philosophersapi.com'],
@@ -230,22 +238,44 @@ const STATIC_ROUTES = {
       links: CORE_LINKS,
     }),
   },
-  '/gallery/face-filters': {
-    title: 'Philosopher Face Filters — Turn Yourself Into a Marble Bust',
-    description: 'Try free live camera face filters to become Socrates, Nietzsche, Plato, Simone de Beauvoir, Sartre, Descartes, and more.',
-    canonical: `${SITE}/gallery/face-filters`,
-    jsonLd: {
-      '@context': 'https://schema.org',
-      '@type': 'WebApplication',
-      name: 'Philosopher Face Filters',
-      url: `${SITE}/gallery/face-filters`,
-      applicationCategory: 'MultimediaApplication',
-      isAccessibleForFree: true,
-      description: 'Live browser face filters transforming your portrait into classical philosophers.',
-    },
+  '/face-filters': {
+    title: 'Philosopher Face Filters — Try On Socrates, Nietzsche and 11 More',
+    description: 'Free live camera face filters in your browser, with no sign-up. Become Socrates, Nietzsche, Plato, Simone de Beauvoir, Sartre or Descartes, then save a Polaroid, photo booth strip or postcard.',
+    canonical: `${SITE}/face-filters`,
+    image: `${SITE}/gallery/faces/share.jpg`,
+    imageWidth: 1200,
+    imageHeight: 630,
+    imageAlt: 'A portrait beside the same portrait wearing the Socrates face filter above the Agora',
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: 'Philosopher Face Filters',
+        url: `${SITE}/face-filters`,
+        image: `${SITE}/gallery/faces/share.jpg`,
+        applicationCategory: 'MultimediaApplication',
+        operatingSystem: 'Any',
+        isAccessibleForFree: true,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        description: 'Live browser face filters that put a philosopher’s face over yours. Nothing is uploaded.',
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: FACE_QUESTIONS.map(([name, text]) => ({
+          '@type': 'Question',
+          name,
+          acceptedAnswer: { '@type': 'Answer', text },
+        })),
+      },
+    ],
     bodyHTML: fallbackBody({
       heading: 'Philosopher Face Filters',
-      paragraphs: ['Turn your camera portrait into Socrates, Nietzsche, Simone de Beauvoir, Plato, Descartes, and other philosophers right in the browser.'],
+      paragraphs: [
+        'Try on Socrates, Nietzsche, Simone de Beauvoir and 10 more, right in your browser. Free, with no sign-up. Your camera never leaves your device.',
+        'Pick a philosopher, start your camera, and take a photo. Save it plain, or as a Polaroid, a photo booth strip or a postcard.',
+        ...FACE_QUESTIONS.map(([question, answer]) => `${question} ${answer}`),
+      ],
       links: CORE_LINKS,
     }),
   },
@@ -287,7 +317,7 @@ function staticMetaFor(pathname) {
       const links = [
         ...(bareHandle ? [[`${item.person} profile`, `/profile/${bareHandle}`]] : []),
         ['All 3D Gallery Exhibits', '/gallery'],
-        ['Philosopher Face Filters', '/gallery/face-filters'],
+        ['Philosopher Face Filters', '/face-filters'],
       ];
       return {
         title,

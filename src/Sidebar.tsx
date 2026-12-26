@@ -63,7 +63,7 @@ const Sidebar: React.FC<SidebarProps> = ({ compact = false }) => {
                     height={compact ? "40px" : "80px"}
                 />
             </NavLink>
-            {navigation.map(({ path, label, end, icon, activeIcon }) => (
+            {navigation.map(({ path, label, end, icon, activeIcon, also }) => (
                 <NavLink
                     key={path}
                     to={path}
@@ -73,7 +73,7 @@ const Sidebar: React.FC<SidebarProps> = ({ compact = false }) => {
                     className="nav-link"
                     style={({ isActive }) => ({
                         ...navLinkStyle,
-                        ...(isActive ? activeStyle : {}),
+                        ...(isActive || (also && location.pathname.startsWith(also)) ? activeStyle : {}),
                         // Keep Post and account controls within reach on shorter screens.
                         margin: compact ? '8px 0' : 'clamp(0px, 5vh - 36px, 8px) 14px',
                         padding: compact ? '12px 6px' : '12px 16px',

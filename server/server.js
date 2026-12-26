@@ -191,7 +191,7 @@ function fallbackSitemapXml() {
     `${SITE}/map`,
     `${SITE}/philosophize`,
     `${SITE}/gallery`,
-    `${SITE}/gallery/face-filters`,
+    `${SITE}/face-filters`,
     `${SITE}/search`,
     ...gallerySlugs().map((slug) => `${SITE}/gallery/${encodeURIComponent(slug)}`),
   ];
@@ -236,6 +236,12 @@ async function handle(req, res) {
     return send(req, res, 405, { allow: 'GET, HEAD', 'content-type': 'text/plain' }, 'Method Not Allowed');
   }
   const pathname = (req.url || '/').split('?')[0].split('#')[0] || '/';
+
+  // The face filters moved out from under the gallery; keep old links and their ?mask= working.
+  if (pathname.replace(/\/$/, '') === '/gallery/face-filters') {
+    const query = (req.url || '').split('#')[0].split('?').slice(1).join('?');
+    return send(req, res, 301, { location: '/face-filters' + (query ? '?' + query : ''), 'content-type': 'text/plain' }, 'Moved');
+  }
 
   if (pathname === '/sitemap.xml') {
     const xml = await fetchSitemap();

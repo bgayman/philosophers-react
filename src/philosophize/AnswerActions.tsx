@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faDownload } from '@fortawesome/free-solid-svg-icons';
+import { faArrowUpFromBracket, faCheck, faCopy, faDownload, faRotateRight } from '@fortawesome/free-solid-svg-icons';
 import { renderCard, shareText } from './shareCard';
 import { Turn } from './voices';
 
@@ -37,9 +37,9 @@ export default function AnswerActions({ turns, input, onRetry }: Props) {
   async function share() {
     try {
       if (native) {
-        const data: ShareData = { text };
-        if (image && navigator.canShare?.({ files: [image.file] })) data.files = [image.file];
-        await navigator.share(data);
+        // The picture carries the words, so it goes alone: sent with the text, apps show both, one above the other.
+        const picture = image && navigator.canShare?.({ files: [image.file] });
+        await navigator.share(picture ? { files: [image.file] } : { text });
       } else {
         await navigator.clipboard.writeText(text);
         setCopied(true);
@@ -53,10 +53,13 @@ export default function AnswerActions({ turns, input, onRetry }: Props) {
 
   return <>
     <div className="ph-actions">
-      <button type="button" onClick={share}>{native ? 'Share' : copied ? 'Copied' : 'Copy text'}</button>
-      <button type="button" onClick={onRetry}>Try again</button>
+      <button type="button" onClick={share}>
+        <FontAwesomeIcon icon={native ? faArrowUpFromBracket : copied ? faCheck : faCopy} />
+        {native ? 'Share' : copied ? 'Copied' : 'Copy text'}
+      </button>
+      <button type="button" onClick={onRetry}><FontAwesomeIcon icon={faRotateRight} />Try again</button>
       {image && <a href={image.url} download={image.file.name} aria-label="Save image" title="Save image">
-        <FontAwesomeIcon icon={faDownload} />
+        <FontAwesomeIcon icon={faDownload} />Save
       </a>}
     </div>
     {manual && <textarea readOnly autoFocus aria-label="Select and copy the answer" rows={4}

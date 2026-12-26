@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Face filters share image</title>
+<!-- The picture shown when /face-filters is linked on Reddit, X, iMessage and the like.
+     Rendered to public/gallery/faces/share.jpg by ./render.sh. The "before" is a Midjourney
+     portrait (not a real person); the "after" is that portrait run through the real filter. -->
+<style>
+  body { margin: 0; width: 1200px; height: 630px; position: relative; overflow: hidden; background: #10141C; color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  .half { position: absolute; top: 0; width: 600px; height: 486px; object-fit: cover; object-position: 50% 62%; }
+  .tag { position: absolute; top: 24px; padding: 7px 14px; border-radius: 9px; background: rgba(16,20,28,.62); font-size: 20px; font-weight: 700; }
+  .rule { position: absolute; left: 598px; top: 0; width: 4px; height: 486px; background: #fff; }
+  .arrow { position: absolute; left: 566px; top: 209px; width: 68px; height: 68px; border-radius: 50%; background: #fff; color: #1F2637;
+    display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 800; box-shadow: 0 2px 10px rgba(0,0,0,.3); }
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; height: 144px; box-sizing: border-box; padding: 0 40px;
+    display: flex; align-items: center; justify-content: space-between; }
+  h1 { margin: 0; font-size: 52px; line-height: 1; font-weight: 800; }
+  p { margin: 10px 0 0; font-size: 24px; opacity: .88; }
+  .masks { display: flex; }
+  .masks img { width: 70px; height: 70px; margin-left: -12px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
+</style>
+<img class="half" style="left: 0" src="../../../public/gallery/faces/landing/before.webp" alt="">
+<img class="half" style="left: 600px" src="../../../public/gallery/faces/landing/after.webp" alt="">
+<div class="rule"></div>
+<div class="arrow">→</div>
+<div class="tag" style="left: 24px">You</div>
+<div class="tag" style="right: 24px">You as Socrates</div>
+<div class="foot">
+  <div><h1>Philosopher face filters</h1><p>Free in your browser · No sign-up · philosophers.app/face-filters</p></div>
+  <div class="masks">
+    <img src="../../../public/gallery/faces/nietzsche.webp" alt=""><img src="../../../public/gallery/faces/debeauvoir.webp" alt=""><img src="../../../public/gallery/faces/plato.webp" alt=""><img src="../../../public/gallery/faces/fanon.webp" alt=""><img src="../../../public/gallery/faces/sartre.webp" alt="">
+  </div>
+</div>

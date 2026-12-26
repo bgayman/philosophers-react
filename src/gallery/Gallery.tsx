@@ -83,8 +83,10 @@ function Detail({item}: {item: Exhibit}) {
   </article>;
 }
 
-export default function Gallery({ covered = false }: { covered?: boolean }) {
-  const { slug } = useParams<{slug: string}>();
+export default function Gallery({ covered = false, filters = false }: { covered?: boolean; filters?: boolean }) {
+  const params = useParams<{slug: string}>();
+  // The face filters are mounted at their own address, outside /gallery/:slug.
+  const slug = filters ? filtersSlug : params.slug;
   const isFilters = slug === filtersSlug;
   const item = catalog.find(x => x.slug===slug);
   const container = useRef<HTMLElement>(null);

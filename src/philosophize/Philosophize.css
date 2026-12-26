@@ -40,21 +40,31 @@
 .ph-title button { font-size: .9em; min-height: 34px; }
 .ph-title button:enabled:hover, .ph-actions button:hover { text-decoration: underline; }
 .ph-content { padding: 24px 20px calc(100px + env(safe-area-inset-bottom)); }
-.ph-input label, .ph-suggestions h2 {
+.ph-card {
+  padding: 14px 16px 10px; border-radius: 18px;
+  background: var(--bg-card); border: 1px solid var(--border-card);
+}
+.ph-card:focus-within { border-color: var(--accent); }
+.ph-suggestions h2 {
   margin: 0; font-size: 1.2em; font-weight: 700; color: var(--text-primary); opacity: .85;
+}
+.ph-input label {
+  display: block; margin: 0; font-size: .78em; font-weight: 700; letter-spacing: .05em;
+  text-transform: uppercase; color: var(--text-muted);
 }
 .ph-input small {
   display: block; text-align: end; color: var(--text-muted); font-variant-numeric: tabular-nums;
 }
-.ph-compose { margin-top: 16px; align-items: flex-start; }
+.ph-compose { margin-top: 10px; align-items: flex-start; }
 .ph-input textarea {
   width: 100%; min-width: 0; padding: 10px 0; font: inherit; font-size: 1.2em;
   line-height: 1.5; color: var(--text-strong); border: none; background: transparent;
   resize: none; overflow: hidden; outline: none;
 }
-.ph-input:focus-within label { color: var(--accent-strong); opacity: 1; }
+.ph-input:focus-within label { color: var(--accent-strong); }
 .ph-controls {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 18px; margin-top: 8px;
+  display: flex; flex-direction: column; align-items: flex-start;
+  margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--divider);
 }
 .ph-controls .ph-voice, .ph-pair .ph-seat {
   display: flex; align-items: center; gap: 10px; text-align: left; min-width: 0;
@@ -71,12 +81,29 @@
 .ph-voice > svg, .ph-seat > svg { font-size: .8em; color: var(--accent-strong); }
 .ph-avatar { width: 50px; aspect-ratio: 1; display: block; flex: none; border-radius: 50%; overflow: hidden; }
 .ph-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.ph-controls .ph-submit {
-  width: 100%; min-height: 54px; padding: 10px 18px; border-radius: 16px;
+.philosophize .ph-submit {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; min-height: 54px; margin-top: 14px; padding: 10px 18px; border-radius: 16px;
   font-size: 17px; font-weight: 700;
-  background: var(--accent); color: var(--text-on-accent);
+  background: var(--accent-strong); color: #fff;
 }
-.ph-controls .ph-submit:disabled { opacity: 1; background: var(--bg-active); }
+.philosophize .ph-submit:disabled { opacity: 1; background: var(--bg-active); color: var(--text-muted); }
+.ph-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.philosophize .ph-idea {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 36px; margin-left: -10px; padding: 0 10px;
+  border-radius: 18px; font-size: .9em;
+}
+.philosophize .ph-idea:enabled:hover { background: var(--bg-hover); }
+.ph-ai {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 12px;
+  font-size: 12px; font-weight: 700; color: var(--accent-strong); background: var(--bg-active);
+}
+.ph-ai svg { font-size: 11px; }
+.ph-byline { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.ph-byline .ph-avatar { width: 38px; }
+.ph-byline strong { font-size: 1em; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.ph-byline .ph-ai { margin-left: auto; flex: none; }
+.ph-results > .ph-ai { margin-bottom: 16px; }
 .ph-submit:enabled:hover { filter: brightness(.95); }
 .ph-pair { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); }
 .ph-pair .ph-seat { justify-self: start; margin-left: -8px; max-width: 100%; }
@@ -146,15 +173,20 @@
 .ph-rewrite {
   --answer-inset: 18px;
   margin-top: 24px; padding: var(--answer-inset); border-radius: 20px;
-  background: var(--bg-subtle); overflow: hidden;
+  background: var(--bg-card); border: 1px solid var(--border-card); overflow: hidden;
 }
-.ph-rewrite:has(.ph-actions) { padding-bottom: 8px; }
+.ph-rewrite:has(.ph-actions) { padding-bottom: 14px; }
 .ph-turn strong { gap: 10px; margin-bottom: 8px; font-weight: 800; font-size: 1.1em; }
 .ph-turn .ph-avatar { width: 44px; }
 .ph-turn + .ph-turn { margin-top: 24px; }
 .ph-reveal { position: relative; }
 .ph-reveal blockquote { opacity: 0; pointer-events: none; user-select: none; }
-.ph-reveal canvas { position: absolute; pointer-events: none; }
+/* The glow is cut off where the canvas ends, under the byline; fade it in over the canvas's empty top margin. */
+.ph-reveal canvas {
+  position: absolute; pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 28px);
+  mask-image: linear-gradient(transparent, #000 28px);
+}
 .ph-reveal .ph-skip { position: absolute; inset: calc(-1 * var(--answer-inset)); border-radius: 20px; }
 .ph-reveal .ph-skip:focus-visible { outline-offset: -3px; }
 .ph-dots { display: flex; align-items: center; height: 42px; gap: 5px; }
@@ -164,19 +196,21 @@
 .ph-dialogue-loading > div { display: flex; justify-content: center; gap: 12px; margin-bottom: 12px; }
 .ph-dialogue-loading .ph-avatar { width: 40px; }
 .ph-turn blockquote { font-size: 17px; }
-.ph-actions { gap: 24px; margin-top: 10px; }
-.ph-actions button { min-height: 44px; font-size: .95em; }
-.ph-actions a {
-  margin-left: auto; display: grid; place-items: center; width: 44px; height: 44px;
-  color: var(--accent-strong); border-radius: 10px;
+.ph-actions { gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.philosophize .ph-actions button, .ph-actions a {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 15px;
+  border-radius: 20px; font-size: .92em; font-weight: 600; text-decoration: none;
+  color: var(--accent-strong); background: var(--bg-subtle);
 }
-.ph-actions a:hover { background: var(--bg-hover); }
+.ph-actions svg { font-size: .9em; }
+.ph-actions a { margin-left: auto; }
+.philosophize .ph-actions button:hover, .ph-actions a:hover { background: var(--bg-hover); text-decoration: none; }
 .ph-actions + textarea { width: 100%; color: inherit; background: var(--bg-card); border: none; }
 @keyframes ph-pulse { from { opacity: .3; } to { opacity: 1; } }
 @keyframes ph-arrive { from { opacity: 0; transform: translateY(8px); } }
 @keyframes ph-show-actions {
   from { max-height: 0; opacity: 0; }
-  to { max-height: 44px; opacity: 1; }
+  to { max-height: 56px; opacity: 1; }
 }
 @media (hover: hover) and (pointer: fine) {
   .ph-rail .ph-arrow { display: grid; flex: 0 0 28px; place-items: center; }

@@ -188,6 +188,13 @@ export function createRenderer(canvas: HTMLCanvasElement, plate: HTMLCanvasEleme
   }
 
   return { select, background, preview, track,
+    /** Where the mask sits in the picture while tracking, as fractions of its width and height from the top left. */
+    box() {
+      if (!tracking) return undefined;
+      const w = camera.right - camera.left, h = camera.top - camera.bottom;
+      return { left: (bounds.min.x - camera.left) / w, right: (bounds.max.x - camera.left) / w,
+        top: (camera.top - bounds.max.y) / h, bottom: (camera.top - bounds.min.y) / h };
+    },
     capture() {
       // WebGL may have discarded the drawing buffer since the last frame.
       if (!tracking) return false;

@@ -67,9 +67,14 @@ test('top-level feature routes and gallery slugs get dedicated titles, canonical
   assert.ok(tl.jsonLd && tl.bodyHTML);
   assert.match(tl.bodyHTML, /https:\/\/philosophersapi\.com\/mcp/);
 
-  const filters = staticMetaFor('/gallery/face-filters');
+  const filters = staticMetaFor('/face-filters');
   assert.match(filters.title, /Face Filters/);
-  assert.strictEqual(filters.canonical, 'https://philosophers.app/gallery/face-filters');
+  assert.strictEqual(filters.canonical, 'https://philosophers.app/face-filters');
+  assert.strictEqual(filters.image, 'https://philosophers.app/gallery/faces/share.jpg');
+  assert.ok(filters.jsonLd.some((entry) => entry['@type'] === 'FAQPage' && entry.mainEntity.length === 4));
+  assert.match(filters.bodyHTML, /Do I need an account\?/);
+  // The masks are cartoon heads, not marble busts.
+  assert.doesNotMatch(JSON.stringify(filters), /marble/i);
 
   const slugs = gallerySlugs();
   assert.ok(slugs.length > 0);

@@ -1,7 +1,7 @@
 import { API_BASE } from './account/passkeyApi';
 
 export type Counter = 'photo:original' | 'photo:polaroid' | 'photo:booth' | 'photo:postcard'
-  | 'postcard:philosophize' | 'philosophize:rewrite' | 'philosophize:symposium';
+  | 'faces:camera' | 'postcard:philosophize' | 'philosophize:rewrite' | 'philosophize:symposium';
 
 /** Add one to an anonymous running count on the API's metrics page. The
     request carries the name and nothing else, and a failure is ignored. */

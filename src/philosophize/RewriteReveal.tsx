@@ -19,6 +19,25 @@ function rasterize(quote: HTMLElement) {
   image.height = Math.ceil(height * scale);
   const node = quote.firstChild;
   if (node instanceof Text) {
+    // Safari takes a canvas's font smoothing from the canvas element's own style, and a canvas outside the page
+    // has none: its text comes out heavier than the page's, so the answer would seem to go from bold to regular
+    // when the real text takes over. Draw with the canvas in the page, beside the text it copies.
+    image.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;width:0;height:0';
+    quote.parentElement?.appendChild(image);
+    try {
+      write(image, node, { quote, bounds, style, lineHeight, lines, width, height });
+    } finally {
+      image.remove();
+    }
+  }
+  return { image, width, height, lines, lineHeight };
+}
+
+type Layout = { quote: HTMLElement; bounds: DOMRect; style: CSSStyleDeclaration; lineHeight: number; lines: number;
+  width: number; height: number };
+
+function write(image: HTMLCanvasElement, node: Text, { bounds, style, lineHeight, lines, width, height }: Layout) {
+  {
     const ctx = image.getContext('2d');
     if (!ctx || !lines) throw new Error('Cannot rasterize answer');
     ctx.scale(image.width / width, image.height / height);
@@ -42,7 +61,6 @@ function rasterize(quote: HTMLElement) {
     }
     rows.forEach((row, i) => ctx.fillText(row, PADDING, baseline + lineHeight * i));
   }
-  return { image, width, height, lines, lineHeight };
 }
 
 type Props = { text?: string; onFinish: () => void };

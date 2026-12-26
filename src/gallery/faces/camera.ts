@@ -152,11 +152,23 @@ export function startCamera(video: HTMLVideoElement, callbacks: Callbacks) {
   return stop;
 }
 
+const all = (overlay: HTMLCanvasElement) => ({ x: 0, y: 0, w: overlay.width, h: overlay.height });
+
+export type Box = { left: number; right: number; top: number; bottom: number };
+
+/** Where a box in the model canvas lands in the photo `selfie` makes of it: cropped to what shows, and mirrored. */
+export function framed(box: Box, overlay: HTMLCanvasElement, whole = false): Box {
+  const { x, y, w, h } = whole ? all(overlay) : crop(overlay.width, overlay.height, overlay);
+  const across = (at: number) => (at * overlay.width - x) / w, down = (at: number) => (at * overlay.height - y) / h;
+  return { left: 1 - across(box.right), right: 1 - across(box.left), top: down(box.top), bottom: down(box.bottom) };
+}
+
 // With a virtual background the model canvas already includes the person.
 // Crop to the visible canvas in case the phone rotated before the shutter.
-export function selfie(overlay: HTMLCanvasElement, camera?: HTMLCanvasElement) {
+// `whole` keeps the camera's full frame instead: a postcard is wider than most viewfinders and can use the rest.
+export function selfie(overlay: HTMLCanvasElement, camera?: HTMLCanvasElement, whole = false) {
   const canvas = document.createElement('canvas');
-  const { x, y, w, h } = crop(overlay.width, overlay.height, overlay);
+  const { x, y, w, h } = whole ? all(overlay) : crop(overlay.width, overlay.height, overlay);
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d')!;

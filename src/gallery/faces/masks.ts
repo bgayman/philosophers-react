@@ -1,7 +1,9 @@
 import catalog from '../catalog.json';
 
 export const filtersSlug = 'face-filters';
-export const filtersPath = '/gallery/' + filtersSlug;
+// The filters have their own short address. They used to live under the gallery; that address redirects.
+export const filtersPath = '/' + filtersSlug;
+export const oldFiltersPath = '/gallery/' + filtersSlug;
 
 // Keep the app's picker order. Every mask has its own set and label.
 const settings = {

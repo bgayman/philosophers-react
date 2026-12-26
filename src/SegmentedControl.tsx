@@ -64,8 +64,8 @@ const SegmentedControl: React.FC<SegmentedControlProps> = ({
                                 : theme.textFaint,
                         transition: 'all 0.3s ease',
                         borderBottom: selectedSegment === segment 
-                            ? `2px solid ${colors.blue}` 
-                            : '2px solid transparent',
+                            ? `3px solid ${colors.blue}` 
+                            : '3px solid transparent',
                         marginBottom: '-1px',
                         userSelect: 'none',
                     }}

@@ -3,7 +3,7 @@ import { ApolloProvider } from '@apollo/client';
 import client from './ApolloClient'; // Import the Apollo client you just created
 import './App.css';
 import ForYou from './ForYou';
-import { BrowserRouter as Router, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { BrowserRouter as Router, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Inspector from './Inspector';
 import Search from './Search';
@@ -29,7 +29,7 @@ import Auth from './Auth';
 import { AccountProvider } from './account/AccountContext';
 import { AudiobookPlayerProvider } from './audiobook/AudiobookPlayerContext';
 import MyProfile from './account/MyProfile';
-import { filtersPath } from './gallery/faces/masks';
+import { filtersPath, oldFiltersPath } from './gallery/faces/masks';
 
 const Gallery = React.lazy(() => import('./gallery/Gallery'));
 const Philosophize = React.lazy(() => import('./philosophize/Philosophize'));
@@ -105,6 +105,12 @@ const AppContent: React.FC = () => {
           <Route path="/philosophize" element={
             <React.Suspense fallback={<LoadingBounce />}>
               <Philosophize />
+            </React.Suspense>
+          } />
+          <Route path={oldFiltersPath} element={<Navigate to={filtersPath + location.search} replace />} />
+          <Route path={filtersPath} element={
+            <React.Suspense fallback={<LoadingBounce />}>
+              <Gallery filters covered={!!state?.backgroundLocation} />
             </React.Suspense>
           } />
           <Route path="/gallery/:slug?" element={

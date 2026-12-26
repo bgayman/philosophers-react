@@ -1,4 +1,5 @@
 import type { Mask } from './masks';
+import type { Box } from './camera';
 import { cards } from './postcards';
 import { letter, lettering } from './lettering';
 
@@ -111,9 +112,31 @@ function cover(ctx: CanvasRenderingContext2D, image: Picture, x: number, y: numb
   ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) * high, sw, sh, x, y, w, h);
 }
 
-function toned(image: Picture, w: number, h: number, steps: Step[], grain = 0, high = .5) {
+/** How much of a postcard's height is clear of its lettering, from the top. */
+const clear = .6;
+
+/** Where to draw a photo so it fills a postcard with the mask, from the top of its head down, as clear of the
+    lettering as the photo allows. */
+export function seat(iw: number, ih: number, w: number, h: number, focus: Box) {
+  const scale = Math.max(w / iw, h / ih);
+  const dw = iw * scale, dh = ih * scale;
+  const top = focus.top * dh, tall = (focus.bottom - focus.top) * dh * .78;
+  // Centre head-to-mouth in the clear part when it fits there; otherwise start from the top of the head.
+  const wanted = tall < clear * h ? (clear * h - tall) / 2 - top : .03 * h - top;
+  const y = Math.min(0, Math.max(h - dh, wanted));
+  const x = Math.min(0, Math.max(w - dw, w / 2 - (focus.left + focus.right) / 2 * dw));
+  return { x, y, dw, dh };
+}
+
+function seated(ctx: CanvasRenderingContext2D, image: Picture, w: number, h: number, focus: Box) {
+  const { x, y, dw, dh } = seat(image.width, image.height, w, h, focus);
+  ctx.drawImage(image, x, y, dw, dh);
+}
+
+function toned(image: Picture, w: number, h: number, steps: Step[], grain = 0, high = .5, focus?: Box) {
   const [canvas, ctx] = sheet(w, h);
-  cover(ctx, image, 0, 0, w, h, high);
+  if (focus) seated(ctx, image, w, h, focus);
+  else cover(ctx, image, 0, 0, w, h, high);
   const data = ctx.getImageData(0, 0, w, h);
   tone(data.data, steps, grain);
   ctx.putImageData(data, 0, 0);
@@ -180,9 +203,14 @@ function polaroid(image: Picture, mask: Mask) {
   ctx.fillText(mask.place + ' with ' + cards[mask.id].short, canvas.width / 2, edge + size + 150);
   ctx.fillStyle = '#5A6072';
   ctx.font = '500 64px Caveat, cursive';
-  ctx.fillText(today('long'), canvas.width / 2, edge + size + 232);
+  ctx.fillText(today('long'), canvas.width / 2, edge + size + 226);
+  ctx.fillStyle = '#415779';
+  ctx.font = '700 26px ' + sans;
+  ctx.fillText(site, canvas.width / 2, edge + size + 278);
   return canvas;
 }
+
+export const site = 'https://philosophers.app';
 
 function booth(images: Picture[], mask: Mask) {
   const edge = 54, size = 692, gap = 42;
@@ -204,18 +232,18 @@ function booth(images: Picture[], mask: Mask) {
   ctx.fillText(mask.place + ' · ' + today('short'), canvas.width / 2, foot + 106);
   ctx.fillStyle = '#415779';
   ctx.font = '700 38px ' + sans;
-  ctx.fillText('https://philosophers.app', canvas.width / 2, foot + 176);
+  ctx.fillText(site, canvas.width / 2, foot + 176);
   return canvas;
 }
 
 const cream = '#F6EFE0', inkBlue = '#2B3550', rule = '#B9AE98', print = '#5A4A3C';
 
-function front(image: Picture, mask: Mask) {
+function front(image: Picture, mask: Mask, focus?: Box) {
   const w = 1800, h = 1200, edge = 36, card = cards[mask.id];
   const [canvas, ctx] = sheet(w, h);
   ctx.fillStyle = cream;
   ctx.fillRect(0, 0, w, h);
-  const [photo] = toned(image, w - 2 * edge, h - 2 * edge, postcardTone, 0, .3);
+  const [photo] = toned(image, w - 2 * edge, h - 2 * edge, postcardTone, 0, .3, focus);
   ctx.drawImage(photo, edge, edge);
   letter(ctx, mask.id, edge, edge, w - 2 * edge, card.headline, mask.place, card.short);
   return canvas;
@@ -301,7 +329,7 @@ function back(mask: Mask, message: string, stamp?: Picture) {
   spaced(ctx, (mask.place + ' · ' + card.short + ' face filter').toUpperCase(), left, h - 54, 3.8);
   ctx.font = '700 26px ' + sans;
   ctx.textAlign = 'right';
-  ctx.fillText('https://philosophers.app', w - left, h - 54);
+  ctx.fillText(site, w - left, h - 54);
   return canvas;
 }
 
@@ -318,7 +346,8 @@ async function stampFor(mask: Mask) {
 
 /** One finished picture in the chosen style. The postcard shows its front
     above its back. */
-export async function compose(style: Exclude<Style, 'original'>, shots: Blob[], mask: Mask, message: string) {
+/** `focus` is where the mask sits in the first shot, when known; a postcard frames its photo around it. */
+export async function compose(style: Exclude<Style, 'original'>, shots: Blob[], mask: Mask, message: string, focus?: Box) {
   const [images, stamp] = await Promise.all([
     Promise.all(shots.slice(0, style === 'booth' ? boothShots : 1).map(shot => createImageBitmap(shot))),
     style === 'postcard' ? stampFor(mask) : undefined,
@@ -328,7 +357,7 @@ export async function compose(style: Exclude<Style, 'original'>, shots: Blob[], 
   if (style === 'polaroid') canvas = polaroid(images[0], mask);
   else if (style === 'booth') canvas = booth(images, mask);
   else {
-    const sides = [front(images[0], mask), back(mask, message, stamp)];
+    const sides = [front(images[0], mask, focus), back(mask, message, stamp)];
     const [both, ctx] = sheet(1800, 2460);
     ctx.fillStyle = '#E4E1DC';
     ctx.fillRect(0, 0, both.width, both.height);

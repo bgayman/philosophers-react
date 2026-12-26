@@ -49,3 +49,10 @@ for (const [ext, type] of [['task', 'application/octet-stream'], ['tflite', 'app
     assert.equal(await raw.text(), content);
   });
 }
+
+test('the old face filters address redirects to the new one and keeps the chosen mask', async () => {
+  const moved = await fetch(base + '/gallery/face-filters?mask=nietzsche', { redirect: 'manual' });
+  assert.equal(moved.status, 301);
+  assert.equal(moved.headers.get('location'), '/face-filters?mask=nietzsche');
+  assert.equal((await fetch(base + '/gallery/face-filters/', { redirect: 'manual' })).headers.get('location'), '/face-filters');
+});

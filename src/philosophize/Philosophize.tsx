@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useApolloClient, useQuery } from '@apollo/client';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowRightArrowLeft } from '@fortawesome/free-solid-svg-icons';
+import { faArrowRightArrowLeft, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons';
+import { faLightbulb } from '@fortawesome/free-regular-svg-icons';
+import { another } from './samples';
 import { useAccount } from '../account/AccountContext';
 import usePageTitle from '../usePageTitle';
 import { Turn, Voice, voiceCatalog, VOICES } from './voices';
@@ -22,6 +24,11 @@ const limit = 280;
 
 type Seat = 'voice' | 'first' | 'second';
 type Result = { submission: Submission; phase: 'loading' | 'failure' | 'revealing' | 'success'; turns: Turn[] };
+
+// Marks generated text as generated, wherever it appears.
+function AiTag({ children }: { children: React.ReactNode }) {
+  return <span className="ph-ai"><FontAwesomeIcon icon={faWandMagicSparkles} />{children}</span>;
+}
 
 export default function Philosophize() {
   usePageTitle('Philosophize');
@@ -123,6 +130,7 @@ export default function Philosophize() {
           }} />
       </header>
       <div className="ph-content">
+        <div className="ph-card">
         <div className="ph-input">
           <label htmlFor="ph-input">{rewrite ? 'Say something ordinary' : 'Pose a question'}</label>
           <div className="ph-compose">
@@ -132,7 +140,12 @@ export default function Philosophize() {
               onChange={e => setInput(characters(e.target.value, limit).join(''))}
               aria-describedby="ph-count" />
           </div>
-          <small id="ph-count">{characters(input).length}/{limit}</small>
+          <div className="ph-foot">
+            <button type="button" className="ph-idea" disabled={busy} onClick={() => setInput(another(mode, input))}>
+              <FontAwesomeIcon icon={faLightbulb} />Give me an idea
+            </button>
+            <small id="ph-count">{characters(input).length}/{limit}</small>
+          </div>
         </div>
         <div className="ph-controls">
           {loading ? <div role="status">Loading philosophers…</div> :
@@ -147,11 +160,12 @@ export default function Philosophize() {
                 }}><FontAwesomeIcon icon={faArrowRightArrowLeft} /></button>
                 <PhilosopherPicker seat="second" voices={voices} selected={second} onChoose={v => choose('second', v)} />
               </div>}
-          <button className="ph-submit" type="button" disabled={!ready} onClick={() =>
-            submit({ mode, text: input.trim(), speakers: rewrite ? [voice] : [first, second] })}>
-            {rewrite ? 'Philosophize' : 'Begin Symposium'}
-          </button>
         </div>
+        </div>
+        <button className="ph-submit" type="button" disabled={!ready} onClick={() =>
+          submit({ mode, text: input.trim(), speakers: rewrite ? [voice] : [first, second] })}>
+          <FontAwesomeIcon icon={faWandMagicSparkles} />{rewrite ? 'Philosophize' : 'Begin Symposium'}
+        </button>
         {!rewrite && suggestions.length > 0 && <div className="ph-suggestions">
           <h2>Suggested pairings</h2>
           <ChoiceStrip label="Suggested pairings">
@@ -165,6 +179,12 @@ export default function Philosophize() {
           </ChoiceStrip>
         </div>}
         {result && <section ref={card} className={rewrite ? 'ph-results ph-rewrite' : 'ph-results'} aria-live="polite">
+          {rewrite && result.phase !== 'failure' && <header className="ph-byline">
+            <Avatar voice={result.turns[0]?.speaker ?? result.submission.speakers[0]} />
+            <strong className="ph-by">{(result.turns[0]?.speaker ?? result.submission.speakers[0]).name}</strong>
+            <AiTag>AI rewrite</AiTag>
+          </header>}
+          {!rewrite && result.phase === 'success' && <AiTag>AI dialogue</AiTag>}
           {busy && (rewrite ?
             <RewriteReveal text={result.turns[0]?.text} onFinish={onFinish} /> :
             <div role="status" className="ph-dialogue-loading">
@@ -178,7 +198,6 @@ export default function Philosophize() {
           {result.phase === 'success' && <>
             {rewrite ? <div className="ph-answer">
               <blockquote>“{result.turns[0].text}”</blockquote>
-              {result.turns[0].speaker.name !== voice?.name && <small>— {result.turns[0].speaker.name}</small>}
             </div> : result.turns.map(({ speaker, text }, index) =>
               <div className="ph-turn" key={index} style={{ animationDelay: (index * 0.14) + 's' }}>
                 <strong><Avatar voice={speaker} /> {speaker.name}</strong>

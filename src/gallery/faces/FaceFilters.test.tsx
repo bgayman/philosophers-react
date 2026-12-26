@@ -33,7 +33,7 @@ beforeEach(() => {
   } as unknown as ReturnType<HTMLCanvasElement['getContext']>);
   jest.mocked(createRenderer).mockReturnValue({
     background: jest.fn().mockResolvedValue(undefined),
-    select: jest.fn().mockResolvedValue(undefined), preview: jest.fn(), track: jest.fn(), capture: jest.fn(), dispose: jest.fn(),
+    select: jest.fn().mockResolvedValue(undefined), preview: jest.fn(), track: jest.fn(), box: jest.fn(), capture: jest.fn(), dispose: jest.fn(),
   });
   camera.mockReturnValue(stop);
   jest.mocked(selfie).mockImplementation(async () => new Blob(['shot']));
@@ -53,7 +53,7 @@ function page(covered = false) {
   return <MemoryRouter initialEntries={['/profile/@overman']}>
     <Routes>
       <Route path="/profile/:username" element={<GalleryLinks username="@overman" />} />
-      <Route path="/gallery/face-filters" element={<FaceFilters covered={covered} />} />
+      <Route path="/face-filters" element={<FaceFilters covered={covered} />} />
     </Routes>
   </MemoryRouter>;
 }
@@ -169,7 +169,7 @@ test('the photo booth takes four photos, and choosing it after one photo goes ba
   await live();
   fireEvent.click(screen.getByRole('button', { name: 'Photo booth' }));
   expect(await screen.findByRole('radio', { name: 'Photo booth', checked: true })).toBeVisible();
-  expect(selfie).toHaveBeenCalledTimes(4);
+  expect(selfie).toHaveBeenCalledTimes(5);
   expect(stop).toHaveBeenCalledTimes(1);
   await waitFor(() => expect(compose).toHaveBeenCalledWith('booth', expect.objectContaining({ length: 4 }), expect.anything(), expect.any(String)));
   // Retake a single photo, then ask for the strip from the photo screen.
@@ -182,7 +182,7 @@ test('the photo booth takes four photos, and choosing it after one photo goes ba
   events = camera.mock.calls[2][1];
   act(() => events.onFrame({ width: 640, height: 480 } as ImageBitmap, face));
   expect(await screen.findByRole('radio', { name: 'Photo booth', checked: true })).toBeVisible();
-  expect(selfie).toHaveBeenCalledTimes(9);
+  expect(selfie).toHaveBeenCalledTimes(12);
 });
 
 test('every mask has a postcard', () => {
@@ -253,4 +253,18 @@ test('missing scene cancels live capture and lets the user retry without the bac
   expect(stop).toHaveBeenCalledTimes(1);
   expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'false');
   expect(screen.getByRole('button', { name: 'Start camera' })).toBeEnabled();
+});
+
+test('the page says what it is and answers a visitor’s questions, until there is a photo', async () => {
+  await live();
+  expect(screen.getByRole('heading', { name: 'What you can make' })).toBeVisible();
+  expect(screen.getByText('Is my camera or photo uploaded?')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Take photo' }));
+  await screen.findByRole('radio', { name: 'Original' });
+  expect(screen.queryByRole('heading', { name: 'What you can make' })).toBeNull();
+});
+
+test('before the camera starts, the page says it is free and private', async () => {
+  open();
+  expect(await screen.findByText('Free, no sign-up. Your camera video stays on this device.')).toBeVisible();
 });
