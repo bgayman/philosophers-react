@@ -26,6 +26,7 @@ ENV NODE_ENV=production
 ENV PORT=80
 
 COPY server ./server
+COPY src/gallery/catalog.json ./server/gallery-catalog.json
 COPY --from=build /app/build ./build
 
 # Expose port 80 for HTTP traffic

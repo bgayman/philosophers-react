@@ -45,27 +45,6 @@
       work correctly both with client-side routing and a non-root public URL.
       Learn how to configure a non-root public URL by running `npm run build`.
     -->
-  <script src="https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.js"></script>
-  <script>
-    mapkit.init({
-      authorizationCallback: function (done) {
-        fetch('/mapkit-token')
-          .then(function (res) {
-            if (!res.ok) throw new Error('MapKit token fetch failed: ' + res.status);
-            return res.text();
-          })
-          .then(function (token) {
-            var trimmed = token.trim();
-            if (trimmed) {
-              done(trimmed);
-            }
-          })
-          .catch(function (err) {
-            console.error(err);
-          });
-      },
-    });
-  </script>
 </head>
 
 <body>

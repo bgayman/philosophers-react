@@ -7,3 +7,5 @@ Disallow: /
 
 User-agent: *
 Disallow:
+
+Sitemap: https://philosophers.app/sitemap.xml

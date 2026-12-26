@@ -6,13 +6,16 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const { hasOwnMeta, inject } = require('./meta');
+const { SITE, hasOwnMeta, staticMetaFor, gallerySlugs, inject } = require('./meta');
 
 const PORT = Number(process.env.PORT || 80);
 const ROOT = path.resolve(process.env.STATIC_ROOT || path.join(__dirname, '..', 'build'));
 const META_API = process.env.META_API || 'https://philosophersapi.com/api/meta';
+const SITEMAP_API = process.env.SITEMAP_API || 'https://philosophersapi.com/api/sitemap/app.xml';
 const META_TIMEOUT_MS = 1500;
+const SITEMAP_TIMEOUT_MS = 5000;
 const META_TTL_MS = 10 * 60 * 1000;
+const SITEMAP_TTL_MS = 60 * 60 * 1000;
 const META_CACHE_MAX = 5000;
 
 const TYPES = {
@@ -158,12 +161,72 @@ function serveFile(req, res, pathname, { file, stat }) {
   fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
 }
 
+// ---- sitemap ----
+let sitemapCache = null; // { at, xml }
+
+const escapeXml = (s) =>
+  String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+
+function mergeGalleryUrls(xml) {
+  const slugs = gallerySlugs();
+  const galleryEntries = slugs
+    .map((slug) => `${SITE}/gallery/${encodeURIComponent(slug)}`)
+    .filter((url) => !xml.includes(`<loc>${escapeXml(url)}</loc>`))
+    .map((url) => `  <url><loc>${escapeXml(url)}</loc></url>`)
+    .join('\n');
+  if (!galleryEntries) return xml;
+  return xml.replace(/<\/urlset>\s*$/, `${galleryEntries}\n</urlset>\n`);
+}
+
+function fallbackSitemapXml() {
+  const urls = [
+    SITE,
+    `${SITE}/timeline`,
+    `${SITE}/map`,
+    `${SITE}/philosophize`,
+    `${SITE}/gallery`,
+    `${SITE}/gallery/face-filters`,
+    `${SITE}/search`,
+    ...gallerySlugs().map((slug) => `${SITE}/gallery/${encodeURIComponent(slug)}`),
+  ];
+  return (
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    urls.map((u) => `  <url><loc>${escapeXml(u)}</loc></url>`).join('\n') +
+    '\n</urlset>\n'
+  );
+}
+
+async function fetchSitemap() {
+  if (sitemapCache && Date.now() - sitemapCache.at < SITEMAP_TTL_MS) return sitemapCache.xml;
+  try {
+    const response = await fetch(SITEMAP_API, {
+      signal: AbortSignal.timeout(SITEMAP_TIMEOUT_MS),
+      headers: { accept: 'application/xml' },
+    });
+    if (response.ok) {
+      const raw = await response.text();
+      if (raw.includes('</urlset>')) {
+        const xml = mergeGalleryUrls(raw);
+        sitemapCache = { at: Date.now(), xml };
+        return xml;
+      }
+    }
+  } catch {
+    // Fall back to cached or static sitemap below.
+  }
+  return sitemapCache ? sitemapCache.xml : fallbackSitemapXml();
+}
+
 async function serveApp(req, res, pathname) {
   let html = readIndex();
-  if (hasOwnMeta(pathname)) {
-    const meta = await fetchMeta(pathname);
-    if (meta) html = inject(html, meta, pathname);
-  }
+  const meta = hasOwnMeta(pathname) ? (await fetchMeta(pathname)) || staticMetaFor(pathname) : staticMetaFor(pathname);
+  if (meta) html = inject(html, meta, pathname);
   sendCompressed(req, res, 200, { 'content-type': TYPES['.html'], 'cache-control': 'no-cache' }, html);
 }
 
@@ -172,6 +235,11 @@ async function handle(req, res) {
     return send(req, res, 405, { allow: 'GET, HEAD', 'content-type': 'text/plain' }, 'Method Not Allowed');
   }
   const pathname = (req.url || '/').split('?')[0].split('#')[0] || '/';
+
+  if (pathname === '/sitemap.xml') {
+    const xml = await fetchSitemap();
+    return sendCompressed(req, res, 200, { 'content-type': TYPES['.xml'], 'cache-control': 'public, max-age=3600' }, xml);
+  }
 
   if (pathname === '/mapkit-token') {
     const host = (req.headers.host || '').split(':')[0].toLowerCase();

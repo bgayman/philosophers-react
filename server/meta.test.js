@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const { hasOwnMeta, escapeHtml, normalize, renderTags, inject, DEFAULT_META } = require('./meta');
+const { hasOwnMeta, staticMetaFor, gallerySlugs, escapeHtml, normalize, renderTags, inject, DEFAULT_META } = require('./meta');
 
 const html = '<head><title>Philosophers</title><meta name="page-meta" content="start"/><meta name="description" content="old"/>' +
   '<meta name="page-meta" content="end"/><meta name="viewport" content="x"/></head>';
@@ -58,4 +58,40 @@ test('a post page names its card and links its activity object', () => {
   assert.match(post, /<link rel="alternate" type="application\/activity\+json" href="https:\/\/api\.example\/activity\/1" \/>/);
   const plain = renderTags({ card: 'huge', activity: 'javascript:alert(1)' });
   assert.doesNotMatch(plain, /activity\+json|huge/);
+});
+
+test('top-level feature routes and gallery slugs get dedicated titles, canonicals, JSON-LD, and fallback HTML', () => {
+  const tl = staticMetaFor('/timeline');
+  assert.match(tl.title, /Timeline/);
+  assert.strictEqual(tl.canonical, 'https://philosophers.app/timeline');
+  assert.ok(tl.jsonLd && tl.bodyHTML);
+
+  const filters = staticMetaFor('/gallery/face-filters');
+  assert.match(filters.title, /Face Filters/);
+  assert.strictEqual(filters.canonical, 'https://philosophers.app/gallery/face-filters');
+
+  const slugs = gallerySlugs();
+  assert.ok(slugs.length > 0);
+  const item = staticMetaFor(`/gallery/${slugs[0]}`);
+  assert.strictEqual(item.canonical, `https://philosophers.app/gallery/${encodeURIComponent(slugs[0])}`);
+  assert.strictEqual(item.jsonLd['@type'], 'VisualArtwork');
+});
+
+test('inject embeds JSON-LD safely and populates crawler fallback inside #root', () => {
+  const fullHtml = html + '<body><div id="root"></div></body>';
+  const out = inject(
+    fullHtml,
+    {
+      title: 'The Republic — Plato',
+      description: 'Read The Republic by Plato.',
+      canonical: 'https://philosophers.app/read/1497',
+      jsonLd: JSON.stringify({ '@context': 'https://schema.org', '@type': 'Book', name: '</script><alert>' }),
+      bodyHTML: '<main><h1>The Republic</h1></main>',
+    },
+    '/read/1497'
+  );
+  assert.match(out, /<script type="application\/ld\+json">/);
+  assert.doesNotMatch(out, /<\/script><alert>/);
+  assert.match(out, /\\u003c\/script>/);
+  assert.match(out, /<div id="root"><main><h1>The Republic<\/h1><\/main><\/div>/);
 });

@@ -1,11 +1,16 @@
 'use strict';
-// The tags a link preview reads. The website is a client-side app, and preview crawlers don't run scripts, so
-// the server writes each page's own title, description and image into index.html before sending it.
+// The tags a link preview and search crawler read. The website is a client-side app, so the server writes
+// each page's own title, description, canonical URL, Open Graph tags, Schema.org JSON-LD, and minimal
+// semantic fallback HTML into index.html before sending it.
+
+const fs = require('fs');
+const path = require('path');
 
 const SITE = 'https://philosophers.app';
 // Marker tags around the replaceable block in index.html (tags, because the build strips comments).
 const START = /<meta name="page-meta" content="start"\s*\/?>/;
 const END = /<meta name="page-meta" content="end"\s*\/?>/;
+const ROOT_DIV = /<div id="root"><\/div>/;
 
 const DEFAULT_META = {
   title: 'Philosophers',
@@ -18,7 +23,7 @@ const DEFAULT_META = {
   canonical: SITE,
 };
 
-/** Pages whose preview comes from the API; every other page keeps the defaults in index.html. */
+/** Pages whose preview comes from the API; other pages use staticMetaFor(). */
 const hasOwnMeta = (pathname) => /^\/(quote|profile|keyIdea|category|read)\/[^/]/.test(pathname);
 
 const escapeHtml = (value) =>
@@ -31,6 +36,257 @@ const escapeHtml = (value) =>
 
 const isHttpUrl = (value) => typeof value === 'string' && /^https?:\/\/[^\s"'<>]+$/.test(value);
 
+function safeJsonLd(value) {
+  if (!value) return null;
+  let str;
+  if (typeof value === 'string') {
+    try {
+      JSON.parse(value);
+      str = value;
+    } catch {
+      return null;
+    }
+  } else if (typeof value === 'object') {
+    str = JSON.stringify(value);
+  } else {
+    return null;
+  }
+  // Escape "<" so embedded JSON-LD can never break out of a <script> tag.
+  return str.replace(/</g, '\\u003c');
+}
+
+function fallbackBody({ heading, paragraphs = [], links = [] }) {
+  const parts = [`<main><article><h1>${escapeHtml(heading)}</h1>`];
+  for (const p of paragraphs) {
+    if (typeof p === 'string' && p.trim()) parts.push(`<p>${escapeHtml(p.trim())}</p>`);
+  }
+  if (links.length) {
+    parts.push(
+      '<nav><ul>' +
+        links.map(([label, href]) => `<li><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></li>`).join('') +
+        '</ul></nav>'
+    );
+  }
+  parts.push('</article></main>');
+  return parts.join('');
+}
+
+// Load gallery catalog once for per-item metadata and sitemap generation.
+let galleryItems = null;
+function loadGalleryCatalog() {
+  if (galleryItems !== null) return galleryItems;
+  for (const candidate of [
+    path.join(__dirname, 'gallery-catalog.json'),
+    path.join(__dirname, '..', 'src', 'gallery', 'catalog.json'),
+  ]) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(candidate, 'utf8'));
+      if (Array.isArray(parsed)) {
+        galleryItems = parsed;
+        return galleryItems;
+      }
+    } catch {
+      // Try next location.
+    }
+  }
+  galleryItems = [];
+  return galleryItems;
+}
+
+function gallerySlugs() {
+  return loadGalleryCatalog()
+    .map((item) => item && typeof item.slug === 'string' ? item.slug.trim() : '')
+    .filter(Boolean);
+}
+
+const CORE_LINKS = [
+  ['Philosophy Timeline', '/timeline'],
+  ['World Map of Philosophers', '/map'],
+  ['3D Busts & Gallery', '/gallery'],
+  ['Philosopher Face Filters', '/gallery/face-filters'],
+  ['Philosophize Debate', '/philosophize'],
+  ['Search Library & Quotes', '/search'],
+];
+
+const STATIC_ROUTES = {
+  '/': {
+    title: 'Philosophers',
+    description: 'Quotes, key ideas, free classic ebooks, and word-synced audiobooks from history’s great philosophers.',
+    canonical: SITE,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'Philosophers',
+      url: SITE,
+      description: 'Quotes, key ideas, free classic ebooks, and word-synced audiobooks from history’s great philosophers.',
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${SITE}/search/{search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
+    },
+    bodyHTML: fallbackBody({
+      heading: 'Philosophers — Quotes, Key Ideas, Free Ebooks & Synced Audiobooks',
+      paragraphs: [
+        'Explore history’s great thinkers through primary quotes, concise key ideas, free public-domain ebooks, and 350+ audiobooks with word-level read-along highlighting.',
+      ],
+      links: CORE_LINKS,
+    }),
+  },
+  '/timeline': {
+    title: 'Philosophy Timeline',
+    description: 'Explore history’s great philosophers chronologically from Ancient Greece to modern philosophy.',
+    canonical: `${SITE}/timeline`,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'Philosophy Timeline',
+      url: `${SITE}/timeline`,
+      description: 'Chronological timeline of philosophers from antiquity to the modern era.',
+    },
+    bodyHTML: fallbackBody({
+      heading: 'Philosophy Timeline',
+      paragraphs: ['Browse philosophers chronologically from Pre-Socratic Greece through Enlightenment and modern thought.'],
+      links: CORE_LINKS,
+    }),
+  },
+  '/map': {
+    title: 'World Map of Philosophers',
+    description: 'Interactive world map showing the birthplaces and intellectual centers of history’s philosophers.',
+    canonical: `${SITE}/map`,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: 'World Map of Philosophers',
+      url: `${SITE}/map`,
+      description: 'Interactive world map of philosophers by birthplace.',
+    },
+    bodyHTML: fallbackBody({
+      heading: 'World Map of Philosophers',
+      paragraphs: ['Explore where history’s great thinkers were born and worked across the globe.'],
+      links: CORE_LINKS,
+    }),
+  },
+  '/philosophize': {
+    title: 'Philosophize — Debate Any Question with Great Thinkers',
+    description: 'Ask any question and watch history’s philosophers debate it from their own traditions and writings.',
+    canonical: `${SITE}/philosophize`,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: 'Philosophize',
+      url: `${SITE}/philosophize`,
+      applicationCategory: 'EducationalApplication',
+      isAccessibleForFree: true,
+      description: 'Stage a philosophical dialogue between great thinkers on any question.',
+    },
+    bodyHTML: fallbackBody({
+      heading: 'Philosophize',
+      paragraphs: ['Pose a question and read an interactive dialogue grounded in the works of history’s philosophers.'],
+      links: CORE_LINKS,
+    }),
+  },
+  '/gallery': {
+    title: '3D Philosophy Busts & Interactive Gallery',
+    description: 'Inspect interactive 3D busts and historical artifacts of Socrates, Plato, Nietzsche, Kant, Simone de Beauvoir, and more.',
+    canonical: `${SITE}/gallery`,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: '3D Philosophy Busts & Interactive Gallery',
+      url: `${SITE}/gallery`,
+      description: 'Interactive 3D gallery of philosopher portraits, busts, and artifacts.',
+    },
+    bodyHTML: fallbackBody({
+      heading: '3D Philosophy Busts & Interactive Gallery',
+      paragraphs: ['Rotate and inspect 3D busts, portraits, and iconic philosophical objects in your browser.'],
+      links: CORE_LINKS,
+    }),
+  },
+  '/gallery/face-filters': {
+    title: 'Philosopher Face Filters — Turn Yourself Into a Marble Bust',
+    description: 'Try free live camera face filters to become Socrates, Nietzsche, Plato, Simone de Beauvoir, Sartre, Descartes, and more.',
+    canonical: `${SITE}/gallery/face-filters`,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: 'Philosopher Face Filters',
+      url: `${SITE}/gallery/face-filters`,
+      applicationCategory: 'MultimediaApplication',
+      isAccessibleForFree: true,
+      description: 'Live browser face filters transforming your portrait into classical philosophers.',
+    },
+    bodyHTML: fallbackBody({
+      heading: 'Philosopher Face Filters',
+      paragraphs: ['Turn your camera portrait into Socrates, Nietzsche, Simone de Beauvoir, Plato, Descartes, and other philosophers right in the browser.'],
+      links: CORE_LINKS,
+    }),
+  },
+  '/search': {
+    title: 'Search Philosophers, Quotes, Ebooks & Audiobooks',
+    description: 'Search across philosophers, primary quotes, key ideas, free ebooks, and word-synced audiobooks.',
+    canonical: `${SITE}/search`,
+    bodyHTML: fallbackBody({
+      heading: 'Search Philosophers',
+      paragraphs: ['Find philosophers, quotes, key ideas, free classic ebooks, and synced audiobooks.'],
+      links: CORE_LINKS,
+    }),
+  },
+};
+
+function cleanPath(pathname) {
+  let clean = (pathname || '/').split('?')[0].split('#')[0] || '/';
+  if (!clean.startsWith('/')) clean = '/' + clean;
+  while (clean.length > 1 && clean.endsWith('/')) clean = clean.slice(0, -1);
+  return clean;
+}
+
+/** Returns dedicated SEO metadata for static app routes and /gallery/:slug items. */
+function staticMetaFor(pathname) {
+  const clean = cleanPath(pathname);
+  if (STATIC_ROUTES[clean]) return STATIC_ROUTES[clean];
+
+  const galleryMatch = /^\/gallery\/([^/]+)$/.exec(clean);
+  if (galleryMatch) {
+    const slug = decodeURIComponent(galleryMatch[1]);
+    const item = loadGalleryCatalog().find((entry) => entry && entry.slug === slug);
+    if (item) {
+      const title = item.person && item.title && !item.title.includes(item.person)
+        ? `${item.title} — ${item.person} (3D Gallery)`
+        : `${item.title || item.person} (3D Gallery)`;
+      const desc = (item.description || `Interactive 3D view of ${item.title || item.person}.`).replace(/\s+/g, ' ').trim();
+      const canonical = `${SITE}/gallery/${encodeURIComponent(slug)}`;
+      const bareHandle = typeof item.handle === 'string' ? item.handle.replace(/^@/, '') : '';
+      const links = [
+        ...(bareHandle ? [[`${item.person} profile`, `/profile/${bareHandle}`]] : []),
+        ['All 3D Gallery Exhibits', '/gallery'],
+        ['Philosopher Face Filters', '/gallery/face-filters'],
+      ];
+      return {
+        title,
+        description: desc.length > 300 ? desc.slice(0, 297).replace(/\s+\S*$/, '') + '…' : desc,
+        canonical,
+        type: 'article',
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@type': 'VisualArtwork',
+          name: item.title || item.person,
+          description: desc,
+          url: canonical,
+          about: item.person ? { '@type': 'Person', name: item.person } : undefined,
+        },
+        bodyHTML: fallbackBody({
+          heading: item.title || item.person,
+          paragraphs: [desc],
+          links,
+        }),
+      };
+    }
+  }
+
+  return { ...DEFAULT_META, canonical: SITE + (clean === '/' ? '' : clean) };
+}
+
 /** Fills gaps in what the API sent with the site defaults, and drops anything that isn't the expected shape. */
 function normalize(meta, pathname) {
   const source = meta && typeof meta === 'object' ? meta : {};
@@ -38,6 +294,7 @@ function normalize(meta, pathname) {
   const number = (value) => (Number.isInteger(value) && value > 0 ? value : null);
   const image = isHttpUrl(source.image) ? source.image : DEFAULT_META.image;
   const ownImage = image === source.image;
+  const clean = cleanPath(pathname);
   return {
     title: text(source.title, DEFAULT_META.title),
     description: text(source.description, DEFAULT_META.description),
@@ -46,9 +303,11 @@ function normalize(meta, pathname) {
     imageHeight: ownImage ? number(source.imageHeight) : DEFAULT_META.imageHeight,
     imageAlt: text(source.imageAlt, DEFAULT_META.imageAlt),
     type: /^[a-z.]+$/.test(source.type || '') ? source.type : DEFAULT_META.type,
-    canonical: isHttpUrl(source.canonical) ? source.canonical : SITE + (pathname === '/' ? '' : pathname),
+    canonical: isHttpUrl(source.canonical) ? source.canonical : SITE + (clean === '/' ? '' : clean),
     card: source.card === 'summary' || source.card === 'summary_large_image' ? source.card : null,
     activity: isHttpUrl(source.activity) ? source.activity : null,
+    jsonLd: safeJsonLd(source.jsonLd),
+    bodyHTML: typeof source.bodyHTML === 'string' && source.bodyHTML.trim() ? source.bodyHTML.trim() : null,
   };
 }
 
@@ -79,11 +338,12 @@ function renderTags(meta) {
     `<meta name="twitter:image:alt" content="${e(m.imageAlt)}" />`,
     // Messages shows a page with this link as a post, with the description as its text (Apple TN3156).
     m.activity ? `<link rel="alternate" type="application/activity+json" href="${e(m.activity)}" />` : null,
+    m.jsonLd ? `<script type="application/ld+json">${m.jsonLd}</script>` : null,
   ];
   return lines.filter(Boolean).join('');
 }
 
-/** index.html with a page's tags and title in place of the defaults. Returns the html unchanged if it has no markers. */
+/** index.html with a page's tags, title, JSON-LD, and crawler fallback body in place of the defaults. */
 function inject(html, meta, pathname) {
   const start = START.exec(html);
   const end = END.exec(html);
@@ -92,7 +352,23 @@ function inject(html, meta, pathname) {
   const title = m.title === DEFAULT_META.title ? m.title : `${m.title} — Philosophers`;
   const withTags = html.slice(0, start.index + start[0].length) + renderTags(m) + html.slice(end.index);
   // A function, so "$" in a title is not read as a replacement pattern.
-  return withTags.replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`);
+  let out = withTags.replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`);
+  if (m.bodyHTML && ROOT_DIV.test(out)) {
+    out = out.replace(ROOT_DIV, () => `<div id="root">${m.bodyHTML}</div>`);
+  }
+  return out;
 }
 
-module.exports = { SITE, START, END, DEFAULT_META, hasOwnMeta, escapeHtml, normalize, renderTags, inject };
+module.exports = {
+  SITE,
+  START,
+  END,
+  DEFAULT_META,
+  hasOwnMeta,
+  staticMetaFor,
+  gallerySlugs,
+  escapeHtml,
+  normalize,
+  renderTags,
+  inject,
+};

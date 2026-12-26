@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import LoadingBounce from './LoadingBounce';
 import { getColorForUUID } from './colorForUUID';
 import { usePrefersDarkMode } from './theme';
+import { loadMapKit } from './loadMapKit';
 
 interface Location {
     name: string;
@@ -43,20 +44,27 @@ const Map: React.FC<MapProps> = ({
     const isDark = usePrefersDarkMode();
 
     useEffect(() => {
+        let cancelled = false;
         const initializeMap = async () => {
-            if (!mapRef.current || mapInstanceRef.current) return;
+            try {
+                const mk = await loadMapKit();
+                if (cancelled || !mapRef.current || mapInstanceRef.current) return;
 
-            const map = new mapkit.Map(mapRef.current, {
-                center: new mapkit.Coordinate(initialRegion.latitude, initialRegion.longitude),
-                colorScheme: isDark ? mapkit.Map.ColorSchemes.Dark : mapkit.Map.ColorSchemes.Light,
-            });
-            mapInstanceRef.current = map;
-            setIsLoading(false);
+                const map = new mk.Map(mapRef.current, {
+                    center: new mk.Coordinate(initialRegion.latitude, initialRegion.longitude),
+                    colorScheme: isDark ? mk.Map.ColorSchemes.Dark : mk.Map.ColorSchemes.Light,
+                });
+                mapInstanceRef.current = map;
+                setIsLoading(false);
+            } catch (err) {
+                console.error(err);
+            }
         };
 
         initializeMap();
 
         return () => {
+            cancelled = true;
             if (mapInstanceRef.current) {
                 mapInstanceRef.current.destroy();
                 mapInstanceRef.current = null;
