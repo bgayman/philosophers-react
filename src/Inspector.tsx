@@ -125,25 +125,47 @@ const Inspector: React.FC = () => {
                             </span>
                         </span>
                     </a>
-                    <a
-                        href="https://philosophersapi.com"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title="Developers — Philosophers API"
+                    <div
                         style={{
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: '5px',
+                            gap: '8px',
                             fontSize: '11.5px',
                             fontWeight: 500,
                             color: theme.textMuted,
-                            textDecoration: 'none',
-                            opacity: 0.85,
+                            opacity: 0.9,
                         }}
                     >
-                        <FontAwesomeIcon icon={faTerminal} style={{ fontSize: '10px' }} />
-                        <span>Developers</span>
-                    </a>
+                        <a
+                            href="https://philosophersapi.com"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Free Philosophy REST & GraphQL API — No Key Required"
+                            style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '5px',
+                                color: theme.textMuted,
+                                textDecoration: 'none',
+                            }}
+                        >
+                            <FontAwesomeIcon icon={faTerminal} style={{ fontSize: '10px' }} />
+                            <span>Free API</span>
+                        </a>
+                        <span aria-hidden="true" style={{ opacity: 0.5 }}>·</span>
+                        <a
+                            href="https://philosophersapi.com/mcp"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Remote MCP Server for Claude, Cursor & AI Agents"
+                            style={{
+                                color: theme.textMuted,
+                                textDecoration: 'none',
+                            }}
+                        >
+                            MCP
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>

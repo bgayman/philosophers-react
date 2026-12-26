@@ -107,6 +107,8 @@ const CORE_LINKS = [
   ['Philosopher Face Filters', '/gallery/face-filters'],
   ['Philosophize Debate', '/philosophize'],
   ['Search Library & Quotes', '/search'],
+  ['Free Philosophy API (No Key)', 'https://philosophersapi.com'],
+  ['Remote MCP Server', 'https://philosophersapi.com/mcp'],
 ];
 
 const STATIC_ROUTES = {
@@ -129,6 +131,8 @@ const STATIC_ROUTES = {
         ['World Map of Philosophers', '/map'],
         ['3D Busts & Gallery', '/gallery'],
         ['Explore Philosophers', '/'],
+        ['Free Philosophy API (No Key)', 'https://philosophersapi.com'],
+        ['Remote MCP Server', 'https://philosophersapi.com/mcp'],
       ],
     }),
   },

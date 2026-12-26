@@ -65,6 +65,7 @@ test('top-level feature routes and gallery slugs get dedicated titles, canonical
   assert.match(tl.title, /Timeline/);
   assert.strictEqual(tl.canonical, 'https://philosophers.app/timeline');
   assert.ok(tl.jsonLd && tl.bodyHTML);
+  assert.match(tl.bodyHTML, /https:\/\/philosophersapi\.com\/mcp/);
 
   const filters = staticMetaFor('/gallery/face-filters');
   assert.match(filters.title, /Face Filters/);

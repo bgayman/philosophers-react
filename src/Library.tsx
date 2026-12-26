@@ -398,6 +398,35 @@ const Library: React.FC = () => {
                 </button>
               </div>
             )}
+            <footer
+              style={{
+                marginTop: '32px',
+                paddingTop: '16px',
+                borderTop: `1px solid ${theme.borderSubtle}`,
+                textAlign: 'center',
+                fontSize: '0.82rem',
+                color: theme.textMuted,
+              }}
+            >
+              Powered by the free, no-key{' '}
+              <a
+                href="https://philosophersapi.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: colors.darkBlue, fontWeight: 600, textDecoration: 'none' }}
+              >
+                Philosophers API
+              </a>
+              {' · '}
+              <a
+                href="https://philosophersapi.com/mcp"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: colors.darkBlue, fontWeight: 600, textDecoration: 'none' }}
+              >
+                Remote MCP Server
+              </a>
+            </footer>
           </>
         )}
       </div>
