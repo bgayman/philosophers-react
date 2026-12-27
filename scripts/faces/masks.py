@@ -92,7 +92,7 @@ def stroke(name, color, points, origin, closed=False, normal=(0, 0, 1)):
         side = tangent.cross(Vector(normal)).normalized()
         up = side.cross(tangent)
         rings.append([Vector((x, y, z)) + r * (side * cos(a) + up * sin(a)) for a in angles(8)])
-    loft(name, color, origin, rings, closed)
+    return loft(name, color, origin, rings, closed)
 
 
 def lip_or_brow(name, color, origin, width, radius, slope=0, bend=0, curve=0):
@@ -177,7 +177,7 @@ def features(rawls):
     if rawls:
         oval("nose", CORAL, (0, -8, 8), 19, 39, 20, 0.31)
         lip_or_brow("mouth", (0.913, 0.338, 0.228), (0, -72, 4.8), 64, 5.8, bend=-1.5)
-        stroke(
+        folds = stroke(
             "smileLine",
             (0.902, 0.393, 0.292),
             [
@@ -187,11 +187,13 @@ def features(rawls):
                 (44, -78, -3.1, 2.8),
                 (35, -90, -7.4, 0.35),
             ],
-            (43, -66, 0),
+            (0, -66, 0),
         )
+        # Mirror around the center of the face so both folds share one expression pivot.
+        folds.modifiers.new("Both cheeks", "MIRROR")
     else:
         oval("nose", CORAL, (0, -10, 7.7), 13.6, 42, 17.8, 0.38)
-        lip_or_brow("mouth", CORAL, (0, -76, 2.6), 54, 5.5, slope=1.7, bend=3.6, curve=2.1)
+        lip_or_brow("mouth", CORAL, (0, -76, 2.6), 54, 5.5, curve=2.1)
 
 
 def interpolate(points, x):
@@ -325,9 +327,10 @@ def glasses():
 
 
 def puff_cheeks(obj):
-    """Move the cheeks and the smile line together, leaving the scalp and ears alone."""
+    """Move the cheeks and both folds together, leaving the scalp and ears alone."""
     bpy.context.view_layer.objects.active = obj
-    bpy.ops.object.modifier_apply(modifier="Round")
+    for modifier in list(obj.modifiers):
+        bpy.ops.object.modifier_apply(modifier=modifier.name)
     obj.shape_key_add(name="Basis")
     cheek = obj.shape_key_add(name="cheekPuff")
     cheek.value = 0

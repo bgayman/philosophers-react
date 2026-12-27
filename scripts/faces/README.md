@@ -95,7 +95,7 @@ for id in machiavelli rawls; do
 done
 ```
 
-Keep the `cheekPuff` shape key on the face and Rawls’s smile line. The rig
+Keep the `cheekPuff` shape key on the face and Rawls’s paired folds (`smileLine`). The rig
 uses it to puff the cheeks while keeping the close-fitting hair in place.
 The optional `face.extras.fitScale` adjusts coverage around the wearer’s
 temples in camera mode. The preview always uses the neutral proportions.
