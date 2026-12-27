@@ -5,7 +5,7 @@ export const filtersSlug = 'face-filters';
 export const filtersPath = '/' + filtersSlug;
 export const oldFiltersPath = '/gallery/' + filtersSlug;
 
-// Keep the app's picker order. Every mask has its own set and label.
+// Keep the app's picker order. Supply the profile here for masks without a gallery portrait.
 const settings = {
   socrates: ['athens', 'Above the Agora'],
   nietzsche: ['alps', 'Lake Sils'],
@@ -20,11 +20,13 @@ const settings = {
   mill: ['westminster', 'Westminster Bridge'],
   heidegger: ['forest', 'Black Forest hut'],
   hobbes: ['leviathan', 'The Commonwealth'],
+  machiavelli: ['florence', 'Florentine terrace', { person: 'Niccolò Machiavelli', handle: '@MachSpeed' }],
+  rawls: ['harvard', 'Harvard Yard', { person: 'John Rawls', handle: '@veil_of_ignorance' }],
 } as const;
 
-export const masks = Object.entries(settings).flatMap(([id, [background, place]]) => {
+export const masks = Object.entries(settings).flatMap(([id, [background, place, profile]]) => {
   const slug = id === 'bentham' ? 'auto-icon' : id + '-portrait';
-  const entry = catalog.find(item => item.slug === slug);
+  const entry = profile ?? catalog.find(item => item.slug === slug);
   if (!entry) return [];
   return { id, name: entry.person, handle: entry.handle, thumbnail: '/gallery/faces/' + id + '.webp',
     background, place };

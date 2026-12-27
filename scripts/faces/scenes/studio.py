@@ -8,7 +8,7 @@ from pathlib import Path
 
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 work = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
 scene = bpy.context.scene
@@ -26,6 +26,14 @@ def layer(name):
         yield _layer
     finally:
         _layer = parent
+
+
+def turn(group, x, y, radians):
+    """Turn the unparented pieces of a layer around a common vertical axis."""
+    pivot = Matrix.Translation((x, y, 0))
+    rotation = pivot @ Matrix.Rotation(radians, 4, "Z") @ pivot.inverted()
+    for ob in group.objects:
+        ob.matrix_world = rotation @ ob.matrix_basis
 
 
 def rgb(code):

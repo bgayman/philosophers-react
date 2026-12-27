@@ -44,4 +44,10 @@ export const cards: Record<string, Card> = {
   hobbes: { short: 'Hobbes', sign: 'Thomas', headline: 'THE COMMONWEALTH', postmark: ['COMMON-', 'WEALTH'],
     message: 'Quiet town. Everyone has agreed to behave, and there is a very large man on the hill making sure. I have never slept better.',
     address: ['Messrs Nasty, Brutish & Short', '1 State of Nature Row', 'Outside the Commonwealth', '(do not visit)'] },
+  machiavelli: { short: 'Machiavelli', sign: 'Niccolò', headline: 'FLORENCE', postmark: ['FIRENZE', 'ITALIA'],
+    message: 'I sent the fox ahead to spot the traps and the lion to frighten off the wolves. Neither remembered to buy a stamp.',
+    address: ['His Highness the Prince', 'Palazzo Vecchio', 'Florence', '(by discreet messenger)'] },
+  rawls: { short: 'Rawls', sign: 'John', headline: 'HARVARD YARD', postmark: ['CAMB.', 'MASS.'],
+    message: 'We decided that whoever cuts the cake gets the last slice. You’ve never seen such careful work with a knife.',
+    address: ['Whoever I Turn Out to Be', 'The Original Position', 'Behind the Veil of Ignorance', '(please forward)'] },
 };

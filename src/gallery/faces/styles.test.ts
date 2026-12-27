@@ -1,6 +1,23 @@
+import { createHash } from 'crypto';
+import { readFileSync } from 'fs';
+import { lettering } from './lettering';
+import { masks } from './masks';
+import { cards } from './postcards';
 import { seat, tone, wrap } from './styles';
 
 const width = (text: string) => text.length;
+
+test('each filter has its own postcard, lettering and stamp', () => {
+  const stamps = new Set<string>();
+  for (const { id } of masks) {
+    expect(cards[id].headline).toBeTruthy();
+    expect(lettering[id].draw).toBeInstanceOf(Function);
+    const stamp = readFileSync('public/gallery/faces/stamps/' + id + '.webp');
+    expect(stamp.toString('ascii', 8, 12)).toBe('WEBP');
+    stamps.add(createHash('sha256').update(stamp).digest('hex'));
+  }
+  expect(stamps.size).toBe(masks.length);
+});
 
 test('lines fill the width and the last word is never left alone', () => {
   expect(wrap(width, 'one two three four five', 14)).toEqual(['one two three', 'four five']);

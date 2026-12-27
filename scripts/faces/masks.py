@@ -1,0 +1,378 @@
+"""Build the two web masks from the app's sticker designs. Run with Blender (see README)."""
+
+import sys
+from functools import lru_cache
+from itertools import pairwise
+from math import cos, exp, pi, sin, tau
+from pathlib import Path
+
+import bmesh
+import bpy
+from mathutils import Vector
+
+# Same linear colors and satin finish as the SceneKit heads.
+SKIN = (0.9560, 0.5271, 0.4179)
+CORAL = (0.9131, 0.2705, 0.1559)
+EYE = (0.1095, 0.0130, 0.0048)
+WALNUT = (0.1384, 0.0931, 0.0595)
+CHESTNUT = (0.0823, 0.0482, 0.0262)
+BLUE = (0.0356, 0.0887, 0.1812)
+
+
+@lru_cache(None)
+def material(color):
+    mat = bpy.data.materials.new("Porcelain")
+    mat.use_nodes = True
+    mat.use_backface_culling = True
+    mat.diffuse_color = (*color, 1)
+    shader = mat.node_tree.nodes["Principled BSDF"]
+    shader.inputs["Base Color"].default_value = mat.diffuse_color
+    shader.inputs["Roughness"].default_value = 0.64
+    return mat
+
+
+def xyz(point):
+    # Work in glTF coordinates, in mm from the midpoint between the two eyes.
+    x, y, z = point
+    return Vector((x, -z, y)) * 0.001
+
+
+def loft(name, color, origin, rings, closed=False):
+    """Smooth a cage of cross-sections, keeping each part's pivot for the face rig."""
+    n = len(rings[0])
+    count = len(rings) * n
+    faces = []
+    for i in range(0, count if closed else count - n, n):
+        for j in range(n):
+            a, b = i + j, i + (j + 1) % n
+            faces.append((a, b, (b + n) % count, (a + n) % count))
+    if not closed:
+        faces.extend([list(range(n)), list(range(count - n, count))])
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata([xyz(p) - xyz(origin) for ring in rings for p in ring], [], faces)
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    bm.to_mesh(mesh)
+    bm.free()
+    for face in mesh.polygons:
+        face.use_smooth = True
+    mesh.materials.append(material(color))
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    obj.location = xyz(origin)
+    smooth = obj.modifiers.new("Round", "SUBSURF")
+    smooth.levels = smooth.render_levels = 1
+    return obj
+
+
+def angles(n):
+    return [tau * i / n for i in range(n)]
+
+
+def oval(name, color, origin, width, height, depth, taper=0):
+    x, y, z = origin
+    rings = []
+    for i in range(-4, 5):
+        t = i * pi / 9
+        r = cos(t) * (1 - taper * sin(t))
+        rings.append(
+            [(x + width * r * sin(a), y + height * sin(t), z + depth * r * cos(a)) for a in angles(12)]
+        )
+    loft(name, color, origin, rings)
+
+
+def stroke(name, color, points, origin, closed=False, normal=(0, 0, 1)):
+    """A tube with a round cross-section and variable weight."""
+    rings = []
+    for i, (x, y, z, r) in enumerate(points):
+        before = i - 1 if i or closed else i
+        after = (i + 1) % len(points) if closed else min(i + 1, len(points) - 1)
+        tangent = (Vector(points[after][:3]) - Vector(points[before][:3])).normalized()
+        side = tangent.cross(Vector(normal)).normalized()
+        up = side.cross(tangent)
+        rings.append([Vector((x, y, z)) + r * (side * cos(a) + up * sin(a)) for a in angles(8)])
+    loft(name, color, origin, rings, closed)
+
+
+def lip_or_brow(name, color, origin, width, radius, slope=0, bend=0, curve=0):
+    x, y, z = origin
+    ends = [(1, 0.32), (0.98, 0.74), (0.9, 1), (0.73, 1), (0.38, 1)]
+    points = [(-t, r) for t, r in ends] + [(0, 1)] + ends[::-1]
+    stroke(
+        name,
+        color,
+        [(x + t * width / 2, y + slope * t + bend * t * t, z - curve * t * t, r * radius) for t, r in points],
+        origin,
+    )
+
+
+def signed_power(v, p):
+    return (-1 if v < 0 else 1) * abs(v) ** p
+
+
+def contour(a, y, rx, front, back):
+    return (
+        rx * signed_power(sin(a), 0.72),
+        y,
+        (front + back) / 2 + (front - back) / 2 * signed_power(cos(a), 0.66),
+    )
+
+
+def head(rawls):
+    # The jaw narrows into a high little chin on Machiavelli. Rawls has wider,
+    # squarer cheeks. Both share the softly flattened planes of the app's faces.
+    jaw = (
+        [
+            (-115, 26, -22, -111),
+            (-111, 51, -11, -136),
+            (-94, 73, 0, -153),
+            (-70, 84, 5, -163),
+            (-38, 86, 6, -168),
+        ]
+        if rawls
+        else [
+            (-119, 15, -24, -98),
+            (-115, 34, -10, -119),
+            (-98, 56, -2, -143),
+            (-75, 69, 3, -157),
+            (-37, 78, 6, -165),
+        ]
+    )
+    profile = jaw + [
+        (-5, 86 if rawls else 82, 6, -169),
+        (35, 86, 6, -170),
+        (75, 86, 5, -168),
+        (101, 81, 0, -162),
+        (121, 66, -13, -149),
+        (134, 42, -33, -129),
+        (137, 17, -61, -103),
+    ]
+    face = loft("face", SKIN, (0, 0, -81), [[contour(a, *row) for a in angles(24)] for row in profile])
+    face["metresPerUnit"] = 0.26
+    # The close-cropped hair needs more clearance around the wearer's temples.
+    face["fitScale"] = 1.065 if rawls else 1.135
+
+
+def features(rawls):
+    brown = CHESTNUT if rawls else WALNUT
+    for sign, side in [(-1, "Right"), (1, "Left")]:
+        center = sign * (39 if rawls else 38)
+        oval("ear" + side, CORAL, (sign * (86 if rawls else 83), -7, -64), 13.4, 26, 15)
+        oval("eye" + side, EYE, (center, 0, 0), 10.7, 11.2, 10.7)
+        lift = 0 if rawls else (2.5 if sign > 0 else -0.6)
+        lip_or_brow(
+            "eyebrow" + side,
+            brown,
+            (center, 33 + lift, 4.8),
+            46,
+            7.2,
+            0.3 * sign if rawls else 1.6 * sign,
+            -0.7,
+            2,
+        )
+        oval(
+            "nostril" + side, CORAL, (sign * (19.3 if rawls else 14.7), -29, 7), 7.1 if rawls else 5.8, 10.4, 8
+        )
+    if rawls:
+        oval("nose", CORAL, (0, -8, 8), 19, 39, 20, 0.31)
+        lip_or_brow("mouth", (0.913, 0.338, 0.228), (0, -72, 4.8), 64, 5.8, bend=-1.5)
+        stroke(
+            "smileLine",
+            (0.902, 0.393, 0.292),
+            [
+                (36, -48, 2.8, 0.4),
+                (43, -55, 1.1, 2),
+                (46, -65, -0.9, 2.8),
+                (44, -78, -3.1, 2.8),
+                (35, -90, -7.4, 0.35),
+            ],
+            (43, -66, 0),
+        )
+    else:
+        oval("nose", CORAL, (0, -10, 7.7), 13.6, 42, 17.8, 0.38)
+        lip_or_brow("mouth", CORAL, (0, -76, 2.6), 54, 5.5, slope=1.7, bend=3.6, curve=2.1)
+
+
+def interpolate(points, x):
+    for (a, start), (b, end) in pairwise(points):
+        if x <= b:
+            return start + (end - start) * (x - a) / (b - a)
+    return points[-1][1]
+
+
+def hair(rawls):
+    # Follow the temples around the ears into the nape. Wrap the rim under
+    # the scalp so there is no open edge when viewed from the side.
+    if rawls:
+        hairline = [
+            (0, 108),
+            (0.36, 104),
+            (0.62, 98),
+            (0.95, 76),
+            (1.07, 51),
+            (1.12, -7),
+            (1.24, -15),
+            (1.35, -10),
+            (1.47, 9),
+            (1.83, 5),
+            (2.1, -47),
+            (2.6, -63),
+            (pi, -64),
+        ]
+    else:
+        hairline = [
+            (0, 101),
+            (0.24, 103),
+            (0.53, 111),
+            (0.7, 118),
+            (0.9, 112),
+            (1.12, 92),
+            (1.29, 58),
+            (1.36, 12),
+            (1.48, 6),
+            (1.65, 12),
+            (2.02, -26),
+            (2.55, -44),
+            (pi, -49),
+        ]
+    # Rounded crown, separate from the brow so it can move with expressions.
+    profile = [
+        (-80, 81),
+        (-25, 85),
+        (60, 86),
+        (80, 85),
+        (97, 81),
+        (108, 75),
+        (119, 66),
+        (128, 53),
+        (133, 41),
+        (137, 16),
+    ]
+
+    def point(a, t, thickness):
+        start = interpolate(hairline, abs(a))
+        sweep = exp(-(((a + 0.65) / 0.72) ** 2)) if rawls else 0
+        if rawls:
+            start += 7 * exp(-(((a - 0.48) / 0.32) ** 2)) - 23 * sweep
+        y = start + (137 - start) * t
+        radius = interpolate(profile, y)
+        x, _, z = contour(a, y, radius, radius - 81, -81 - radius)
+        # Extra volume beyond the temples on the long side of Rawls's part.
+        rise = max(0, (y - 78) / 59)
+        offset = thickness * (1 + sweep * (1 - rise**4) * 0.95)
+        x += offset * (1 - rise**3) * sin(a)
+        z += offset * (1 - rise**3) * cos(a)
+        y += offset * rise**2
+        if rawls:
+            # Combed over the left temple with a low, rounded crest.
+            x -= 13 * rise**3 + 10 * rise * max(0, -sin(a)) ** 2 * (1 - rise**6)
+            y += (4 - 0.115 * x) * rise**2
+        return (x, y, z)
+
+    depth = 10 if rawls else 6
+    sections = [(0.08, -18), (0, -5), (0, depth * 0.65), (0.028, depth), (0.07, depth)]
+    sections += [(t, depth) for t in (0.14, 0.25, 0.37, 0.49, 0.6, 0.7, 0.8, 0.88, 0.94, 0.98, 1)]
+    loft(
+        "hairtop",
+        CHESTNUT if rawls else WALNUT,
+        (0, 0, -81),
+        [[point(a - pi, t, thickness) for a in angles(64)] for t, thickness in sections],
+    )
+
+
+def glasses():
+    for sign, side in [(-1, "Right"), (1, "Left")]:
+        # Soft square acetate frames. A little heavier above the lenses.
+        rim = []
+        for i, (dx, dy) in enumerate([(17, 12), (-17, 12), (-17, -12), (17, -12)]):
+            for j in range(5):
+                a = (i + j / 4) * pi / 2
+                x, y = dx + 10 * cos(a), dy + 10 * sin(a)
+                rim.append((sign * 39 + x, y, 20 - sign * x * 0.09, 3.3 + 0.026 * y))
+        stroke("frame" + side, BLUE, rim, (sign * 39, 0, 20), closed=True)
+        arm = [
+            (64, 11, 17.5, 3),
+            (69, 12, 17, 3.2),
+            (80, 13, 10, 3),
+            (91, 15, -6, 2.7),
+            (99, 18, -35, 2.7),
+            (100, 19, -55, 2.7),
+            (100, 17, -70, 3),
+            (96, 8, -82, 3),
+        ]
+        stroke(
+            "temple" + side,
+            BLUE,
+            [(sign * x, y, z, r) for x, y, z, r in arm],
+            (sign * 86, 16, -20),
+            normal=(0, 1, 0),
+        )
+    stroke(
+        "bridge",
+        BLUE,
+        [
+            (-15, 19, 21.7, 2.9),
+            (-12, 19, 22.5, 2.9),
+            (-8, 20, 24, 2.8),
+            (0, 20.5, 25, 2.8),
+            (8, 20, 24, 2.8),
+            (12, 19, 22.5, 2.9),
+            (15, 19, 21.7, 2.9),
+        ],
+        (0, 20, 25),
+    )
+
+
+def puff_cheeks(obj):
+    """Move the cheeks and the smile line together, leaving the scalp and ears alone."""
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.modifier_apply(modifier="Round")
+    obj.shape_key_add(name="Basis")
+    cheek = obj.shape_key_add(name="cheekPuff")
+    cheek.value = 0
+    for point in cheek.data:
+        x, y, z = point.co + obj.location
+        amount = exp(-(((z + 0.047) / 0.034) ** 2) - ((y - 0.019) / 0.049) ** 2)
+        point.co.x += x * 0.184 * amount
+
+
+def build(folder, name):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    material.cache_clear()
+    rawls = name == "rawls"
+    head(rawls)
+    hair(rawls)
+    features(rawls)
+    puff_cheeks(bpy.data.objects["face"])
+    if rawls:
+        puff_cheeks(bpy.data.objects["smileLine"])
+        glasses()
+    for area in bpy.context.screen.areas:
+        if area.type == "VIEW_3D":
+            view = area.spaces.active
+            view.region_3d.view_perspective = "ORTHO"
+            view.region_3d.view_rotation = (0.7071, 0.7071, 0, 0)
+            view.region_3d.view_distance = 0.57
+            view.overlay.show_overlays = False
+            view.shading.color_type = "MATERIAL"
+    bpy.ops.wm.save_as_mainfile(filepath=str(folder / (name + ".blend")), compress=True)
+    # Applying modifiers in the exporter discards shape keys. Apply only
+    # the remaining subdivision cages here, after saving the editable file.
+    for obj in bpy.context.scene.objects:
+        if obj.modifiers:
+            bpy.context.view_layer.objects.active = obj
+            bpy.ops.object.modifier_apply(modifier="Round")
+    bpy.ops.export_scene.gltf(
+        filepath=str(folder / (name + ".glb")),
+        export_format="GLB",
+        export_extras=True,
+        export_yup=True,
+        export_animations=False,
+    )
+
+
+work = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
+work.mkdir(parents=True, exist_ok=True)
+for mask in ("machiavelli", "rawls"):
+    build(work, mask)

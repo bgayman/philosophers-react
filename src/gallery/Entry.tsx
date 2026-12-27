@@ -31,7 +31,7 @@ export function GalleryEntry() {
 export function GalleryLinks({ username }: { username: string }) {
   const items = catalog.filter(item => item.handle === username);
   const mask = masks.find(mask => mask.handle === username);
-  return items.length ? <div style={{ margin: '8px 0', display: 'flex', gap: '6px 16px', flexWrap: 'wrap' }}>
+  return items.length || mask ? <div style={{ margin: '8px 0', display: 'flex', gap: '6px 16px', flexWrap: 'wrap' }}>
     {items.map(item => <Link key={item.slug} to={'/gallery/' + item.slug}
       style={{ color:'var(--accent-strong)', fontWeight: 650, textDecoration:'none', padding: '4px 0' }}>
       <ARIcon /> {item.kind === 'statue' ? 'Portrait' : item.title} in 3D

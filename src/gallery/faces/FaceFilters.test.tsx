@@ -49,10 +49,10 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-function page(covered = false) {
-  return <MemoryRouter initialEntries={['/profile/@overman']}>
+function page(covered = false, handle = '@overman') {
+  return <MemoryRouter initialEntries={['/profile/' + handle]}>
     <Routes>
-      <Route path="/profile/:username" element={<GalleryLinks username="@overman" />} />
+      <Route path="/profile/:username" element={<GalleryLinks username={handle} />} />
       <Route path="/face-filters" element={<FaceFilters covered={covered} />} />
     </Routes>
   </MemoryRouter>;
@@ -67,12 +67,25 @@ async function open() {
 
 test('a profile opens its own mask and keyboard navigation never requests the camera', async () => {
   await open();
-  expect(screen.getAllByRole('radio')).toHaveLength(13);
+  expect(screen.getAllByRole('radio')).toHaveLength(15);
   const choice = screen.getByRole('radio', { name: 'Friedrich Nietzsche', checked: true });
   choice.focus();
   fireEvent.keyDown(choice, { key: 'Home' });
   expect(await screen.findByRole('slider', { name: /Socrates/ })).toBeVisible();
   expect(screen.getByRole('radio', { name: 'Socrates', checked: true })).toHaveFocus();
+  expect(camera).not.toHaveBeenCalled();
+});
+
+test.each([
+  ['@MachSpeed', 'machiavelli', 'Niccolò Machiavelli', 'Florentine terrace'],
+  ['@veil_of_ignorance', 'rawls', 'John Rawls', 'Harvard Yard'],
+])('%s opens a face filter directly, even without a gallery portrait', async (handle, id, name, place) => {
+  render(page(false, handle));
+  const link = screen.getByRole('link', { name: 'Try face filter' });
+  expect(link).toHaveAttribute('href', '/face-filters?mask=' + id);
+  fireEvent.click(link);
+  expect(await screen.findByRole('radio', { name, checked: true })).toBeVisible();
+  expect(screen.getByRole('switch', { name: 'Background' })).toHaveAccessibleDescription(place);
   expect(camera).not.toHaveBeenCalled();
 });
 

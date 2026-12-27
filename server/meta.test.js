@@ -73,6 +73,7 @@ test('top-level feature routes and gallery slugs get dedicated titles, canonical
   assert.strictEqual(filters.image, 'https://philosophers.app/gallery/faces/share.jpg');
   assert.ok(filters.jsonLd.some((entry) => entry['@type'] === 'FAQPage' && entry.mainEntity.length === 4));
   assert.match(filters.bodyHTML, /Do I need an account\?/);
+  assert.match(filters.bodyHTML, /Niccolò Machiavelli and John Rawls/);
   // The masks are cartoon heads, not marble busts.
   assert.doesNotMatch(JSON.stringify(filters), /marble/i);
 

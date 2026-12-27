@@ -1,8 +1,15 @@
 # Stamps for the postcard photo style
 
-Each postcard back carries a stamp of the philosopher whose mask was used. The art is made in Midjourney and bundled with the site. The site adds the perforated edge, the name under the portrait and the postmark over it, so the art must have no lettering and no perforations of its own.
+Each postcard back carries a stamp of the philosopher whose mask was used. The original 13 engravings were made in Midjourney. Machiavelli and Rawls use ImageGen. The site adds the perforated edge, name and postmark over the art. Keep the source free of lettering and perforations.
 
-## How to roll them
+## ImageGen engravings
+
+Use the app’s portrait as the likeness reference and an existing stamp for the engraving style. Ask for a single portrait in a tall oval with fine copperplate crosshatching, printed in one ink on ivory paper. The paper should fill the frame. Export the result to `public/gallery/faces/stamps/<id>.webp` at 496 × 600.
+
+- **Niccolò Machiavelli** (`machiavelli`) uses the Descartes stamp as a reference. A lean, clean-shaven Florentine in a dark high-collared robe, looking slightly right with a wry smile. Cranberry ink, Florentine lilies and Renaissance scrollwork.
+- **John Rawls** (`rawls`) uses the Foucault stamp as a reference. A middle-aged academic with swept hair, square glasses, a tweed jacket and tie, looking slightly left. Prussian blue ink and a fine triple-rule border.
+
+## Midjourney engravings
 
 1. Run the Socrates prompt first and pick the result that looks most like a real engraved stamp.
 2. Use that image as the style reference for the other twelve by adding `--sref <its URL>` to each prompt. This keeps the engraving and paper the same across the set while the ink colour changes.
