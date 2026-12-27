@@ -98,8 +98,9 @@ def inscription(text, width, h, depth, z, front, radius=0, space=1.26):
     name = "Gilding    /    " + text.title()
     f = bpy.data.curves.new(name, "FONT")
     path = "/System/Library/Fonts/Supplemental/Georgia.ttf"
-    if os.path.exists(path):
-        f.font = bpy.data.fonts.load(path)
+    font = bpy.data.fonts.load(path, check_existing=False) if os.path.exists(path) else None
+    if font:
+        f.font = font
     f.body = text
     f.align_x = "CENTER"
     f.align_y = "CENTER"
@@ -114,6 +115,9 @@ def inscription(text, width, h, depth, z, front, radius=0, space=1.26):
     bpy.data.objects.remove(ob, do_unlink=True)
     if f.users == 0:
         bpy.data.curves.remove(f)
+    # The inscription is now geometry. Leave no machine-specific font reference.
+    if font:
+        bpy.data.fonts.remove(font)
     v = np.array([a.co[:] for a in mesh.vertices])
     v = (v - 0.5 * (v.min(0) + v.max(0))) / (v.max(0) - v.min(0)) * [width, h, depth]
     for a, (x, y, l) in zip(mesh.vertices, v):

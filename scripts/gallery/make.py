@@ -51,7 +51,9 @@ if args.from_blend:
     if not root or root.type != "EMPTY":
         p.error(f"Expected the root object {title!r} in {args.from_blend}")
     c.scene = bpy.context.scene
-    c.scale_m = c.scene.unit_settings.scale_length
+    # Blender stores the two nominal unit scales (0.027 and 0.025) as float32.
+    # Recover their decimal values for the same coordinates after a save and reload.
+    c.scale_m = round(c.scene.unit_settings.scale_length, 8)
     c.FPS = c.scene.render.fps / c.scene.render.fps_base
     c.fc = c.scene.collection
 else:
