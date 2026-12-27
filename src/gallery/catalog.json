@@ -485,6 +485,194 @@
     ]
   },
   {
+    "file": "blackSwan",
+    "version": "08aec3cfd469",
+    "slug": "black-swan",
+    "title": "The Black Swan",
+    "person": "David Hume",
+    "handle": "@DHume",
+    "people": [
+      {
+        "name": "David Hume",
+        "handle": "@DHume"
+      },
+      {
+        "name": "John Stuart Mill",
+        "handle": "@jsm"
+      },
+      {
+        "name": "Karl Popper",
+        "handle": "@karlpopper2"
+      }
+    ],
+    "kind": "object",
+    "height": 20.3,
+    "description": "A naturalist has made three marks in his ledger, one for each white swan. He lifts his quill as a black swan glides past the landing.\n\nHow many white swans would it take to prove that all swans are white? David Hume asked what justifies the leap from what we have observed to what we have yet to see. John Stuart Mill used the swans to illustrate how easily that leap can lead us astray.\n\nKarl Popper drew attention to an asymmetry. A thousand white swans cannot prove the rule. One black swan can overturn it.",
+    "views": [
+      {
+        "label": "Overview",
+        "az": 0,
+        "el": 30,
+        "zoom": 1.06,
+        "target": [
+          0,
+          7.45,
+          0
+        ]
+      },
+      {
+        "label": "The black swan",
+        "az": 4,
+        "el": 31,
+        "zoom": 2.57,
+        "target": [
+          -1.4,
+          7.1,
+          7.2
+        ]
+      },
+      {
+        "label": "The ripples",
+        "az": 9,
+        "el": 26,
+        "zoom": 3.52,
+        "target": [
+          -8.6,
+          4.87,
+          0.21
+        ]
+      },
+      {
+        "label": "The observer",
+        "az": -27,
+        "el": 16,
+        "zoom": 2.52,
+        "target": [
+          10.5,
+          10.2,
+          3.1
+        ]
+      },
+      {
+        "label": "The ledger",
+        "az": 68,
+        "el": 49,
+        "zoom": 4.6,
+        "target": [
+          9.5,
+          10.6,
+          4.6
+        ]
+      },
+      {
+        "label": "From above",
+        "az": 0,
+        "el": 58,
+        "zoom": 1.03,
+        "target": [
+          0,
+          6.6,
+          0
+        ]
+      }
+    ],
+    "alt": "A black swan glides past three white swans. Beneath a willow, a naturalist pauses with his quill above three tally marks in an open book."
+  },
+  {
+    "file": "trolleyProblem",
+    "version": "e46de759e20a",
+    "slug": "trolley-problem",
+    "title": "The Trolley Problem",
+    "person": "Jeremy Bentham",
+    "handle": "@panopticon",
+    "people": [
+      {
+        "name": "Jeremy Bentham",
+        "handle": "@panopticon"
+      },
+      {
+        "name": "John Stuart Mill",
+        "handle": "@jsm"
+      },
+      {
+        "name": "Immanuel Kant",
+        "handle": "@immaculateImmanuel"
+      }
+    ],
+    "kind": "object",
+    "height": 18.6,
+    "description": "A runaway trolley is heading toward five people tied to the track. You can pull a lever to divert it onto a siding where one person is tied down. Would you pull?\n\nIn Philippa Foot’s original puzzle, the driver faces the choice. Judith Jarvis Thomson put a bystander at the switch. Now imagine you are on the footbridge. The only way to stop the trolley is to push a large stranger into its path. Would you push?\n\nIn either case, you could save five lives at the cost of one. The utilitarian tradition of Jeremy Bentham and John Stuart Mill asks us to weigh the consequences for everyone. Immanuel Kant’s principle that we must never treat someone merely as a means raises a different question. Does pushing the stranger use him in a way that pulling the lever does not?\n\nOne hand reaches for the lever. Two hands rise on the bridge. The trolley slows, and the moment begins again.",
+    "views": [
+      {
+        "label": "Overview",
+        "az": -2.44,
+        "el": 27.2,
+        "zoom": 1.066,
+        "target": [
+          0,
+          6.75,
+          0
+        ]
+      },
+      {
+        "label": "The trolley",
+        "az": -23,
+        "el": 14,
+        "zoom": 2.68,
+        "target": [
+          -11.48,
+          7.97,
+          -0.94
+        ]
+      },
+      {
+        "label": "The lever",
+        "az": 1,
+        "el": 11,
+        "zoom": 4.62,
+        "target": [
+          4.26,
+          6.55,
+          -4.21
+        ]
+      },
+      {
+        "label": "The footbridge",
+        "az": -46,
+        "el": 12,
+        "zoom": 4.21,
+        "target": [
+          -3.105,
+          15.68,
+          0.14
+        ]
+      },
+      {
+        "label": "Five and one",
+        "az": 12,
+        "el": 43,
+        "zoom": 2.48,
+        "target": [
+          12.31,
+          5.59,
+          2.37
+        ]
+      },
+      {
+        "label": "From above",
+        "az": 0,
+        "el": 79,
+        "zoom": 1.101,
+        "target": [
+          0,
+          5.9,
+          0
+        ]
+      }
+    ],
+    "alt": "A red trolley approaches a switch. Five people lie on the main line and one on the siding. One bystander reaches for the lever while another stands behind a stranger on the footbridge."
+  },
+  {
     "file": "nietzscheBust",
     "version": "48e3d9406013",
     "slug": "nietzsche-portrait",

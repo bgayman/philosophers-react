@@ -308,14 +308,17 @@ function staticMetaFor(pathname) {
     const slug = decodeURIComponent(galleryMatch[1]);
     const item = loadGalleryCatalog().find((entry) => entry && entry.slug === slug);
     if (item) {
-      const title = item.person && item.title && !item.title.includes(item.person)
+      const title = !item.people && item.person && item.title && !item.title.includes(item.person)
         ? `${item.title} — ${item.person} (3D Gallery)`
         : `${item.title || item.person} (3D Gallery)`;
       const desc = (item.description || `Interactive 3D view of ${item.title || item.person}.`).replace(/\s+/g, ' ').trim();
       const canonical = `${SITE}/gallery/${encodeURIComponent(slug)}`;
       const bareHandle = typeof item.handle === 'string' ? item.handle.replace(/^@/, '') : '';
+      const people = item.people ?? [{ name: item.person, handle: bareHandle }];
+      const subjects = people.filter(p => p.name).map(p => ({ '@type': 'Person', name: p.name }));
+      const image = item.alt ? `${SITE}/gallery/posters/${item.file}.webp?v=${item.version}` : undefined;
       const links = [
-        ...(bareHandle ? [[`${item.person} profile`, `/profile/${bareHandle}`]] : []),
+        ...people.filter(p => p.handle).map(p => [`${p.name} profile`, `/profile/${p.handle}`]),
         ['All 3D Gallery Exhibits', '/gallery'],
         ['Philosopher Face Filters', '/face-filters'],
       ];
@@ -323,6 +326,7 @@ function staticMetaFor(pathname) {
         title,
         description: desc.length > 300 ? desc.slice(0, 297).replace(/\s+\S*$/, '') + '…' : desc,
         canonical,
+        ...(image && { image, imageAlt: item.alt, imageWidth: 740, imageHeight: 740 }),
         type: 'article',
         jsonLd: {
           '@context': 'https://schema.org',
@@ -330,7 +334,8 @@ function staticMetaFor(pathname) {
           name: item.title || item.person,
           description: desc,
           url: canonical,
-          about: item.person ? { '@type': 'Person', name: item.person } : undefined,
+          image,
+          about: subjects.length > 1 ? subjects : subjects[0],
         },
         bodyHTML: fallbackBody({
           heading: item.title || item.person,

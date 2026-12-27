@@ -1,0 +1,49 @@
+# The Black Swan and The Trolley Problem
+
+Both exhibits are built from editable geometry in Blender. The concept studies guide the sculptures, colors and lighting. Every visible object is three-dimensional, including the lettering, the ledger marks and the rails.
+
+| Scene | Loop at 24 fps | Approximate width × depth × height |
+| --- | --- | --- |
+| `blackSwan` | 24 seconds | 33.0 × 32.6 × 20.3 cm |
+| `trolleyProblem` | 14 seconds | 38.5 × 23.5 × 18.6 cm |
+
+## Build
+
+Run these commands from the directory containing `build.zsh` on a Mac with Blender 5, Python 3, `usdzip`, `usdchecker` and `cwebp`. Set `BLENDER` to override the application path. Use a new output directory to protect hand edits.
+
+```sh
+work="$(mktemp -d)"
+./build.zsh blackSwan "$work"
+./build.zsh trolleyProblem "$work"
+open "$work"
+```
+
+Each build writes a Blender project to `Models`, a Cycles render to `Previews`, and GLB, USDZ and WebP files to `Delivery`. Logs and Apple validation results go to `QA`. The default cover is 2160 pixels square. For a fast draft use `SIZE=740 SAMPLES=6 RAYS=8 ./build.zsh blackSwan "$work"`. Set `CPU=1` to render on the CPU. If Blender aborts or segfaults during a GPU render, the script keeps the first attempt’s log and retries once on the CPU.
+
+To install an existing build in a local website checkout, run the following. Providing the checkout as the last argument to `build.zsh` does this automatically.
+
+```sh
+python3 install.py blackSwan "$work" /path/to/philosophers-react
+python3 install.py trolleyProblem "$work" /path/to/philosophers-react
+```
+
+The installer validates the AR file, copies the three delivery assets and updates the exhibit’s version in `src/gallery/catalog.json`. The version is the first 12 hex digits of the SHA-256 digest of GLB, USDZ and WebP bytes concatenated in that order. If you change the dimensions, update the physical height and camera targets in the catalog as well. Targets use centimeters with Y pointing up.
+
+## Work in Blender
+
+Open the project, press Space to play, and use the timeline markers to find the main poses. The studio collection holds the camera and lighting. The top-level empty under collection 00 is the root of the sculpture. Keep geometry parented beneath it.
+
+To export a saved edit, supply the project path. The original Blender file stays untouched.
+
+```sh
+PROJECT="$work/Models/blackSwan.blend" ./build.zsh blackSwan "$work/revision"
+```
+
+The exporter reads mesh data and samples object transforms at each frame. Apply geometry modifiers before exporting. Retain the named pivots, the frame range starting at zero and the material custom properties `pigment` (six hex digits) and `kind` (a finish in `clay.KIND`). Edit the Blender material color and its pigment together. The pool also uses a point color attribute named `Pool`. The web and AR exports omit the studio floor and lights.
+
+## Source map
+
+- `lagoon.py` builds the pond, willow, landing and four birds. The drinking swan sends out two rings at each dip.
+- `railway.py` lays the track, builds the tram and bridge, and synchronizes wheel rotation and the gestures. The carriage winds back before it reaches the switch.
+- `figures.py`, `botany.py`, `clay.py` and `bench.py` provide the people, planting, modeling tools, cases and studio.
+- `make.py` assembles a scene, saves it and renders camera views. `delivery.py` bakes lighting, groups rigid parts, and writes the same motion hierarchy to glTF and USD. Only the web model uses 16-bit local mesh indices and normalized 16-bit texture coordinates.

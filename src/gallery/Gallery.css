@@ -30,7 +30,7 @@
 .gallery-card:hover strong,.gallery-heading a:hover {text-decoration:underline;text-underline-offset:3px;}
 .gallery-heading { margin:4px 0 17px;}
 .gallery-heading h2 {font-size:1.68rem;line-height:1.16;letter-spacing:-.03em;margin:0 0 5px;color:var(--text-strong);}
-.gallery-heading a {font-weight:600;}
+.gallery-heading a {font-weight:600;display:inline-block;margin-right:16px;}
 .gallery-heading a svg {font-size:.75rem; transform:rotate(-38deg);}
 .gallery-stage {position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1.07;max-height:min(65dvh,580px);min-height:275px; background:radial-gradient(ellipse at 56% 42%,#eceae8,#cfcdc9);overflow:hidden; border-radius:18px;}
 .gallery-stage[data-piece="sisyphus"] {background:#ca5b34 url('./kiln-sky.svg') center / cover no-repeat;}

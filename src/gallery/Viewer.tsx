@@ -152,7 +152,7 @@ export default function Viewer({item}: {item: Exhibit}) {
       const el = document.createElement('model-viewer') as Model;
       model.current = el;
       const attributes: Record<string, string> = {
-        alt: item.file === 'sisyphus' ? 'A dark figure traced in copper braces both hands against a boulder on a steep slope.' : item.title + ', interactive 3D model',
+        alt: item.alt ?? (item.file === 'sisyphus' ? 'A dark figure traced in copper braces both hands against a boulder on a steep slope.' : item.title + ', interactive 3D model'),
         'camera-controls': '', 'touch-action': 'pan-y', 'interaction-prompt': 'none',
         'min-camera-orbit': 'auto 0deg 15%', 'max-camera-orbit': 'auto 175deg 210%',
         'min-field-of-view': '4deg', 'max-field-of-view': '48deg',
@@ -231,7 +231,7 @@ export default function Viewer({item}: {item: Exhibit}) {
       role={expanded ? 'dialog' : 'group'} aria-modal={expanded || undefined} aria-label={item.title}>
       <div className="gallery-stage" data-piece={item.file}>
         <div className="gallery-mount" ref={stage} />
-        {!ready && <img className="gallery-poster" src={poster(item)} alt={item.title} />}
+        {!ready && <img className="gallery-poster" src={poster(item)} alt={item.alt ?? item.title} />}
         {state === 'loading' && <span className="gallery-status" role="status">Loading 3D…</span>}
         {state === 'error' && <div className="gallery-status" role="alert">3D view unavailable.{' '}
           <button onClick={() => {setState('loading'); setActive(0); setAttempt(n => n+1);}}>Try again</button>
