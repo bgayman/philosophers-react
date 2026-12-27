@@ -50,4 +50,7 @@ export const cards: Record<string, Card> = {
   rawls: { short: 'Rawls', sign: 'John', headline: 'HARVARD YARD', postmark: ['CAMB.', 'MASS.'],
     message: 'We decided that whoever cuts the cake gets the last slice. You’ve never seen such careful work with a knife.',
     address: ['Whoever I Turn Out to Be', 'The Original Position', 'Behind the Veil of Ignorance', '(please forward)'] },
+  rousseau: { short: 'Rousseau', sign: 'Jean-Jacques', headline: 'ÎLE SAINT-PIERRE', postmark: ['BIENNE', 'SUISSE'],
+    message: 'I took the boat out to think about society. I lay on my back and let the current carry me. Society can wait.',
+    address: ['Émile', 'Under the Willow', 'Île Saint-Pierre', '(let him finish his walk)'] },
 };

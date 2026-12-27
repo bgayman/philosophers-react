@@ -104,7 +104,7 @@ const FACE_QUESTIONS = [
   ['Do I need an account?', 'No. Open the page and start the camera.'],
   ['Is my camera or photo uploaded?', 'No. Face tracking runs in your browser, and photos stay on your device unless you share them.'],
   ['Does it work on a phone?', 'Yes, in Safari and Chrome on recent phones, and on a laptop with a webcam.'],
-  ['Who can I become?', 'Socrates, Friedrich Nietzsche, Simone de Beauvoir, Frantz Fanon, Emma Goldman, Jean-Paul Sartre, Plato, Jeremy Bentham, Michel Foucault, René Descartes, John Stuart Mill, Martin Heidegger, Thomas Hobbes, Niccolò Machiavelli and John Rawls.'],
+  ['Who can I become?', 'Socrates, Friedrich Nietzsche, Simone de Beauvoir, Frantz Fanon, Emma Goldman, Jean-Paul Sartre, Plato, Jeremy Bentham, Michel Foucault, René Descartes, John Stuart Mill, Martin Heidegger, Thomas Hobbes, Niccolò Machiavelli, John Rawls and Jean-Jacques Rousseau.'],
 ];
 
 const CORE_LINKS = [
@@ -239,7 +239,7 @@ const STATIC_ROUTES = {
     }),
   },
   '/face-filters': {
-    title: 'Philosopher Face Filters — Try On Socrates, Nietzsche and 13 More',
+    title: 'Philosopher Face Filters — Try On Socrates, Nietzsche and 14 More',
     description: 'Free live camera face filters in your browser, with no sign-up. Become Socrates, Nietzsche, Plato, Simone de Beauvoir, Sartre or Descartes, then save a Polaroid, photo booth strip or postcard.',
     canonical: `${SITE}/face-filters`,
     image: `${SITE}/gallery/faces/share.jpg`,
@@ -272,7 +272,7 @@ const STATIC_ROUTES = {
     bodyHTML: fallbackBody({
       heading: 'Philosopher Face Filters',
       paragraphs: [
-        'Try on Socrates, Nietzsche, Simone de Beauvoir and 12 more, right in your browser. Free, with no sign-up. Your camera never leaves your device.',
+        'Try on Socrates, Nietzsche, Simone de Beauvoir and 13 more, right in your browser. Free, with no sign-up. Your camera never leaves your device.',
         'Pick a philosopher, start your camera, and take a photo. Save it plain, or as a Polaroid, a photo booth strip or a postcard.',
         ...FACE_QUESTIONS.map(([question, answer]) => `${question} ${answer}`),
       ],

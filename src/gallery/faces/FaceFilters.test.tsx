@@ -67,12 +67,26 @@ async function open() {
 
 test('a profile opens its own mask and keyboard navigation never requests the camera', async () => {
   await open();
-  expect(screen.getAllByRole('radio')).toHaveLength(15);
+  expect(screen.getAllByRole('radio')).toHaveLength(16);
   const choice = screen.getByRole('radio', { name: 'Friedrich Nietzsche', checked: true });
   choice.focus();
   fireEvent.keyDown(choice, { key: 'Home' });
   expect(await screen.findByRole('slider', { name: /Socrates/ })).toBeVisible();
   expect(screen.getByRole('radio', { name: 'Socrates', checked: true })).toHaveFocus();
+  expect(camera).not.toHaveBeenCalled();
+});
+
+test('Rousseau’s profile offers both the gallery bust and the mask with its island setting', async () => {
+  render(page(false, '@JJRousseau'));
+  expect(screen.getByRole('link', { name: 'Portrait in 3D' })).toHaveAttribute('href', '/gallery/rousseau-portrait');
+  const link = screen.getByRole('link', { name: 'Try face filter' });
+  expect(link).toHaveAttribute('href', '/face-filters?mask=rousseau');
+  fireEvent.click(link);
+  const choice = await screen.findByRole('radio', { name: 'Jean-Jacques Rousseau', checked: true });
+  expect(screen.getByRole('switch', { name: 'Background', checked: false })).toHaveAccessibleDescription('Île Saint-Pierre');
+  choice.focus();
+  fireEvent.keyDown(choice, { key: 'ArrowRight' });
+  expect(await screen.findByRole('radio', { name: 'Socrates', checked: true })).toHaveFocus();
   expect(camera).not.toHaveBeenCalled();
 });
 

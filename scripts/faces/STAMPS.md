@@ -1,10 +1,10 @@
 # Stamps for the postcard photo style
 
-Each postcard back carries a stamp of the philosopher whose mask was used. The art is made in Midjourney and bundled with the site. The site adds the perforated edge, the name under the portrait and the postmark over it, so the art must have no lettering and no perforations of its own.
+Each postcard back carries a stamp of the philosopher whose mask was used. The site adds the perforated edge, the name under the portrait and the postmark over it, so the bundled art must have no lettering and no perforations of its own.
 
 ## How to roll them
 
-1. Run the Socrates prompt first and pick the result that looks most like a real engraved stamp.
+1. In Midjourney, run the Socrates prompt first and pick the result that looks most like a real engraved stamp. Rousseau uses ImageGen with the references below.
 2. Use that image as the style reference for the others by adding `--sref <its URL>` to each prompt. This keeps the engraving and paper the same across the set while the ink colour changes.
 3. Upscale the chosen image for each and save it as `<id>.png` in `scripts/faces/stamps/`, at least 600 by 720 pixels. The ids are the mask ids used below.
 4. Make the bundled copy, 496 by 600: `cwebp -q 86 -resize 496 600 scripts/faces/stamps/<id>.png -o public/gallery/faces/stamps/<id>.webp`. If Midjourney drew perforations along an edge anyway, crop them off first (Rawls lost 24 pixels from the bottom).
@@ -103,4 +103,12 @@ vintage postage stamp artwork, finely engraved intaglio portrait of Niccolò Mac
 
 ```
 vintage postage stamp artwork, finely engraved intaglio portrait of John Rawls, American philosophy professor, 1970s, tall thin face, high forehead, side-swept greying hair, large square glasses, gentle reserved expression, tweed jacket with shirt and tie, head and shoulders in three-quarter view inside an oval vignette, fine line engraving with crosshatching, printed in a single dark petrol blue ink on cream stamp paper, a plain collegiate border of triple rules with a small balance scale in each corner, visible paper fibres and slight ink bleed, flat frontal scan filling the frame --ar 5:6 --style raw --no text, letters, numerals, perforations, postmark
+```
+
+### Jean-Jacques Rousseau (`rousseau`)
+
+Use the Hobbes stamp for the engraving style and the app’s Rousseau portrait for the likeness.
+
+```
+One single fine historic postage stamp portrait illustration printed edge-to-edge on ivory laid paper, straight-on upright 5:6 composition. Reference 1 is our example of the engraved intaglio style and scale ONLY. Reference 2 is our likeness reference, Jean-Jacques Rousseau. Create a highly recognizable engraved Rousseau as in image 2, an elegant clean-shaven man in his 50s in three quarter view turned a little toward the viewer's left. High forehead, powdered side rolls forming elegant soft curls over the ears, straight aquiline nose, thoughtful eyes, restrained hint of smile, plain dark 18th century coat and folded white cravat. Entire hair and bust within a tall engraved oval filling almost all the frame. Fine botanical ornament of willow leaves, small wildflowers and a few curling tendrils at the four corners replacing the animals and crown. Monochrome deep forest green ink on warm ivory. Very fine copperplate linework, intricate crosshatching and sharp engraved stipple, very crisp and bright legibility. No letters, no numerals, no inscription, no signature, no crown, no perforations, no postal marks, no mockup, absolutely no texture or background outside the paper. Thin ruled rectangular frame close to edges.
 ```

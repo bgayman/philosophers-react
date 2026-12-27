@@ -22,6 +22,7 @@ const settings = {
   hobbes: ['leviathan', 'The Commonwealth'],
   machiavelli: ['florence', 'Florentine terrace', { person: 'Niccolò Machiavelli', handle: '@MachSpeed' }],
   rawls: ['harvard', 'Harvard Yard', { person: 'John Rawls', handle: '@veil_of_ignorance' }],
+  rousseau: ['saintpierre', 'Île Saint-Pierre'],
 } as const;
 
 export const masks = Object.entries(settings).flatMap(([id, [background, place, profile]]) => {

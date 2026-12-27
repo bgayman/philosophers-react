@@ -16,7 +16,13 @@ test('every profile has a preview and named, eye-centered mask parts', () => {
     expect(parts.face.extras.metresPerUnit).toBeGreaterThan(0);
     expect(parts.eyeLeft.translation[0]).toBeGreaterThan(0);
     expect(parts.eyeLeft.translation[0]).toBeCloseTo(-parts.eyeRight.translation[0], 5);
-    if (mask.id === 'machiavelli' || mask.id === 'rawls') {
+    if (mask.id === 'rousseau') {
+      expect(Object.keys(parts)).toEqual(expect.arrayContaining([
+        'wrinkletop', 'wrinklebottom', 'hairtop', 'nostrilLeft', 'nostrilRight', 'mouth',
+      ]));
+      expect(parts.wrinkletop.translation[1]).toBeGreaterThan(parts.wrinklebottom.translation[1]);
+    }
+    if (['machiavelli', 'rawls', 'rousseau'].includes(mask.id)) {
       expect(parts.face.extras.fitScale).toBeGreaterThan(1);
       for (const name of mask.id === 'rawls' ? ['face', 'smileLine'] : ['face']) {
         const mesh = meshes[parts[name].mesh];
@@ -120,7 +126,7 @@ test('each mask has a unique setting, thumbnail and self-contained 3D scene', ()
     socrates: 'athens', plato: 'academy', sartre: 'cafe', debeauvoir: 'salon',
     hobbes: 'leviathan', goldman: 'tenements', descartes: 'fireside', foucault: 'lecture',
     bentham: 'garden', nietzsche: 'alps', fanon: 'martinique', mill: 'westminster', heidegger: 'forest',
-    machiavelli: 'florence', rawls: 'harvard',
+    machiavelli: 'florence', rawls: 'harvard', rousseau: 'saintpierre',
   });
   const names = Object.values(byId);
   expect(new Set(names).size).toBe(masks.length);

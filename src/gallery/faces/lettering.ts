@@ -314,6 +314,32 @@ const varsity: Draw = (ctx, headline) => turned(ctx, 28, H - 35, -3, () => {
   for (const x of [38, 165]) ctx.fillRect(x, H - 44, 18, 2);
 });
 
+// A herbarium label with a pair of willow sprigs.
+const herbarium: Draw = (ctx, headline) => {
+  const ink = '#204A36';
+  const font = (px: number) => '700 ' + px + 'px Cinzel, serif';
+  const size = fit(ctx, [headline], font, 19, 158, .035);
+  const { y, middle } = label(ctx, 'left', 178, 58, '#FFF4D7', ink);
+  const greeting = put(ctx, 'Greetings from', middle, y + 23, 'italic 15px "IM Fell English", serif',
+    { fill: ink, align: 'center' });
+  for (const side of [-1, 1]) {
+    ctx.save();
+    ctx.translate(middle + side * (greeting / 2 + 6), y + 18);
+    ctx.scale(side * .85, .85);
+    ctx.fillStyle = ink;
+    ctx.fillRect(0, 0, 23, .8);
+    for (const x of [6, 14, 22]) {
+      for (const direction of [-1, 1]) {
+        ctx.beginPath();
+        ctx.ellipse(x, .4 + direction * 2.5, 3.9, 1.45, direction * .65, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+  put(ctx, headline, middle, y + 45, font(size), { fill: ink, align: 'center', gap: size * .035 });
+};
+
 /** Each philosopher's lettering and the fonts it needs. */
 export const lettering: Record<string, { fonts: string[]; draw: Draw }> = {
   socrates: { fonts: ['Alfa Slab One', 'Lobster'], draw: slab },
@@ -331,6 +357,7 @@ export const lettering: Record<string, { fonts: string[]; draw: Draw }> = {
   hobbes: { fonts: ['IM Fell English SC', 'IM Fell English'], draw: titlePage },
   machiavelli: { fonts: ['Pinyon Script', 'Cinzel'], draw: florentine },
   rawls: { fonts: ['Alfa Slab One', 'Oswald'], draw: varsity },
+  rousseau: { fonts: ['IM Fell English', 'Cinzel'], draw: herbarium },
 };
 
 /** Draw a philosopher's lettering over a picture `wide` pixels across, starting at (x, y). */
