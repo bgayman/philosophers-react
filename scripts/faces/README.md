@@ -1,8 +1,8 @@
 # Face filters
 
 Run `npm ci` and `npm start` from the website root. Open
-`/gallery/face-filters` on localhost or HTTPS. A link such as
-`/gallery/face-filters?mask=sartre` selects a particular mask.
+`/face-filters` on localhost or HTTPS. Links such as
+`/face-filters?mask=machiavelli` and `/face-filters?mask=rawls` select a mask.
 
 The 3D preview needs WebGL 2. **Start camera** requests a front-facing video
 stream without audio. Once permission is granted, a worker loads MediaPipe
@@ -44,7 +44,7 @@ the camera so that the original room cannot appear unexpectedly.
 
 ## Editing the 3D backgrounds
 
-Each of the 13 masks has a distinct Blender set. The `background` identifier
+Each mask has a distinct Blender set. The `background` identifier
 in [masks.ts](../../src/gallery/faces/masks.ts) matches a Python module in
 [scenes](scenes/) and a pair of files in `public/gallery/faces/backgrounds/`.
 For example, Hobbes uses `leviathan.py`, `leviathan.glb` and `leviathan.webp`.
@@ -79,7 +79,31 @@ culling bounds in `scenes/build.py` before exporting.
 
 ## Updating the mask artwork
 
-The 13 GLBs come from the app's SceneKit masks. To regenerate them on macOS
+### Blender masks
+
+Machiavelli and Rawls are modeled from the app’s sticker designs in
+[masks.py](masks.py). The script saves editable Blender files and exports
+the heads with the same materials, pivots and naming as the SceneKit masks.
+Run it from the website root with Blender 5.1 and Node.js installed.
+
+```sh
+work=$(mktemp -d)
+blender -b --factory-startup --python-exit-code 1 -P scripts/faces/masks.py -- "$work"
+for id in machiavelli rawls; do
+  npm exec --yes --package=gltfpack@1.3.0 -- gltfpack \
+    -i "$work/$id.glb" -o "public/gallery/faces/$id.glb" -kn -ke -cc -ce ext -vpf
+done
+```
+
+Keep the `cheekPuff` shape key on the face and Rawls’s paired folds (`smileLine`). The rig
+uses it to puff the cheeks while keeping the close-fitting hair in place.
+The optional `face.extras.fitScale` adjusts coverage around the wearer’s
+temples in camera mode. The preview always uses the neutral proportions.
+To rebuild their settings, pass `florence harvard` to the scene builder.
+
+### SceneKit masks
+
+The original 13 GLBs come from the app's SceneKit masks. To regenerate them on macOS
 with the native checkout next to this repository, run these commands from
 the website root.
 
@@ -102,7 +126,10 @@ and `face.extras.metresPerUnit` to reproduce the movement in
 `Philosophers/VirtualFaceContent.swift`. Sartre's `pipeSmoke` node locates the
 pipe bowl. The matching 256 × 256 transparent WebP thumbnails show the neutral
 preview at its default angle. The profile mapping lives in
-`src/gallery/faces/masks.ts`.
+`src/gallery/faces/masks.ts`. A filter without a gallery portrait supplies
+its name and profile handle there. Each filter also needs its own
+[postcard](../../src/gallery/faces/postcards.ts), [lettering](../../src/gallery/faces/lettering.ts)
+and [stamp](STAMPS.md).
 
 Run `npm test -- --watchAll=false --runInBand src/gallery/faces` to check the
 assets, expressions, camera lifecycle, cropping and profile links. For a

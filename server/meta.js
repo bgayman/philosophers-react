@@ -104,7 +104,7 @@ const FACE_QUESTIONS = [
   ['Do I need an account?', 'No. Open the page and start the camera.'],
   ['Is my camera or photo uploaded?', 'No. Face tracking runs in your browser, and photos stay on your device unless you share them.'],
   ['Does it work on a phone?', 'Yes, in Safari and Chrome on recent phones, and on a laptop with a webcam.'],
-  ['Who can I become?', 'Socrates, Friedrich Nietzsche, Simone de Beauvoir, Frantz Fanon, Emma Goldman, Jean-Paul Sartre, Plato, Jeremy Bentham, Michel Foucault, René Descartes, John Stuart Mill, Martin Heidegger and Thomas Hobbes.'],
+  ['Who can I become?', 'Socrates, Friedrich Nietzsche, Simone de Beauvoir, Frantz Fanon, Emma Goldman, Jean-Paul Sartre, Plato, Jeremy Bentham, Michel Foucault, René Descartes, John Stuart Mill, Martin Heidegger, Thomas Hobbes, Niccolò Machiavelli and John Rawls.'],
 ];
 
 const CORE_LINKS = [
@@ -239,7 +239,7 @@ const STATIC_ROUTES = {
     }),
   },
   '/face-filters': {
-    title: 'Philosopher Face Filters — Try On Socrates, Nietzsche and 11 More',
+    title: 'Philosopher Face Filters — Try On Socrates, Nietzsche and 13 More',
     description: 'Free live camera face filters in your browser, with no sign-up. Become Socrates, Nietzsche, Plato, Simone de Beauvoir, Sartre or Descartes, then save a Polaroid, photo booth strip or postcard.',
     canonical: `${SITE}/face-filters`,
     image: `${SITE}/gallery/faces/share.jpg`,
@@ -272,7 +272,7 @@ const STATIC_ROUTES = {
     bodyHTML: fallbackBody({
       heading: 'Philosopher Face Filters',
       paragraphs: [
-        'Try on Socrates, Nietzsche, Simone de Beauvoir and 10 more, right in your browser. Free, with no sign-up. Your camera never leaves your device.',
+        'Try on Socrates, Nietzsche, Simone de Beauvoir and 12 more, right in your browser. Free, with no sign-up. Your camera never leaves your device.',
         'Pick a philosopher, start your camera, and take a photo. Save it plain, or as a Polaroid, a photo booth strip or a postcard.',
         ...FACE_QUESTIONS.map(([question, answer]) => `${question} ${answer}`),
       ],
@@ -308,14 +308,17 @@ function staticMetaFor(pathname) {
     const slug = decodeURIComponent(galleryMatch[1]);
     const item = loadGalleryCatalog().find((entry) => entry && entry.slug === slug);
     if (item) {
-      const title = item.person && item.title && !item.title.includes(item.person)
+      const title = !item.people && item.person && item.title && !item.title.includes(item.person)
         ? `${item.title} — ${item.person} (3D Gallery)`
         : `${item.title || item.person} (3D Gallery)`;
       const desc = (item.description || `Interactive 3D view of ${item.title || item.person}.`).replace(/\s+/g, ' ').trim();
       const canonical = `${SITE}/gallery/${encodeURIComponent(slug)}`;
       const bareHandle = typeof item.handle === 'string' ? item.handle.replace(/^@/, '') : '';
+      const people = item.people ?? [{ name: item.person, handle: bareHandle }];
+      const subjects = people.filter(p => p.name).map(p => ({ '@type': 'Person', name: p.name }));
+      const image = item.alt ? `${SITE}/gallery/posters/${item.file}.webp?v=${item.version}` : undefined;
       const links = [
-        ...(bareHandle ? [[`${item.person} profile`, `/profile/${bareHandle}`]] : []),
+        ...people.filter(p => p.handle).map(p => [`${p.name} profile`, `/profile/${p.handle}`]),
         ['All 3D Gallery Exhibits', '/gallery'],
         ['Philosopher Face Filters', '/face-filters'],
       ];
@@ -323,6 +326,7 @@ function staticMetaFor(pathname) {
         title,
         description: desc.length > 300 ? desc.slice(0, 297).replace(/\s+\S*$/, '') + '…' : desc,
         canonical,
+        ...(image && { image, imageAlt: item.alt, imageWidth: 740, imageHeight: 740 }),
         type: 'article',
         jsonLd: {
           '@context': 'https://schema.org',
@@ -330,7 +334,8 @@ function staticMetaFor(pathname) {
           name: item.title || item.person,
           description: desc,
           url: canonical,
-          about: item.person ? { '@type': 'Person', name: item.person } : undefined,
+          image,
+          about: subjects.length > 1 ? subjects : subjects[0],
         },
         bodyHTML: fallbackBody({
           heading: item.title || item.person,

@@ -5,8 +5,11 @@ Each postcard back carries a stamp of the philosopher whose mask was used. The a
 ## How to roll them
 
 1. Run the Socrates prompt first and pick the result that looks most like a real engraved stamp.
-2. Use that image as the style reference for the other twelve by adding `--sref <its URL>` to each prompt. This keeps the engraving and paper the same across the set while the ink colour changes.
-3. Upscale the chosen image for each and save it as `<id>.png`, at least 600 by 720 pixels. The ids are the mask ids used below.
+2. Use that image as the style reference for the others by adding `--sref <its URL>` to each prompt. This keeps the engraving and paper the same across the set while the ink colour changes.
+3. Upscale the chosen image for each and save it as `<id>.png` in `scripts/faces/stamps/`, at least 600 by 720 pixels. The ids are the mask ids used below.
+4. Make the bundled copy, 496 by 600: `cwebp -q 86 -resize 496 600 scripts/faces/stamps/<id>.png -o public/gallery/faces/stamps/<id>.webp`. If Midjourney drew perforations along an edge anyway, crop them off first (Rawls lost 24 pixels from the bottom).
+
+Each stamp has an ink colour of its own; pick one the others don't use.
 
 The portraits will not be exact likenesses. Judge them on whether they read as a period stamp of that person; the name under the portrait does the rest.
 
@@ -88,4 +91,16 @@ vintage postage stamp artwork, finely engraved intaglio portrait of Martin Heide
 
 ```
 vintage postage stamp artwork, finely engraved intaglio portrait of Thomas Hobbes in old age, 17th century, long white hair, thin moustache and small tuft of beard, wary eyes, white square collar over a black gown, head and shoulders in three-quarter view inside an oval vignette, fine line engraving with crosshatching, printed in a single charcoal black ink on cream stamp paper, a border of fish scales and waves with a small crown at the top, visible paper fibres and slight ink bleed, flat frontal scan filling the frame --ar 5:6 --style raw --no text, letters, numerals, perforations, postmark
+```
+
+### Niccolò Machiavelli (`machiavelli`)
+
+```
+vintage postage stamp artwork, finely engraved intaglio portrait of Niccolò Machiavelli, Renaissance Florence, lean clean-shaven face, short cropped dark hair receding at the temples, thin knowing half-smile, sharp watchful eyes, dark high-collared Florentine robe, likeness of the Santi di Tito portrait, head and shoulders in three-quarter view inside an oval vignette, fine line engraving with crosshatching, printed in a single golden ochre ink on cream stamp paper, a Renaissance border of scrollwork with a Florentine lily in each corner, visible paper fibres and slight ink bleed, flat frontal scan filling the frame --ar 5:6 --style raw --no text, letters, numerals, perforations, postmark
+```
+
+### John Rawls (`rawls`)
+
+```
+vintage postage stamp artwork, finely engraved intaglio portrait of John Rawls, American philosophy professor, 1970s, tall thin face, high forehead, side-swept greying hair, large square glasses, gentle reserved expression, tweed jacket with shirt and tie, head and shoulders in three-quarter view inside an oval vignette, fine line engraving with crosshatching, printed in a single dark petrol blue ink on cream stamp paper, a plain collegiate border of triple rules with a small balance scale in each corner, visible paper fibres and slight ink bleed, flat frontal scan filling the frame --ar 5:6 --style raw --no text, letters, numerals, perforations, postmark
 ```

@@ -1,21 +1,29 @@
 import { createHash } from 'crypto';
 import { readdirSync, readFileSync } from 'fs';
-import { Box3, BoxGeometry, Group, Matrix4, Mesh, Vector3 } from 'three';
+import { Box3, BoxGeometry, Float32BufferAttribute, Group, Matrix4, Mesh, Vector3 } from 'three';
 import { masks } from './masks';
 import { createRig, Face, fitFace } from './rig';
 
-test('all thirteen profiles have a preview and named, eye-centered mask parts', () => {
-  expect(new Set(masks.map(m => m.handle)).size).toBe(13);
+test('every profile has a preview and named, eye-centered mask parts', () => {
+  expect(new Set(masks.map(m => m.handle)).size).toBe(masks.length);
   for (const mask of masks) {
     expect(readFileSync('public' + mask.thumbnail).toString('ascii', 8, 12)).toBe('WEBP');
     const glb = readFileSync('public/gallery/faces/' + mask.id + '.glb');
     expect(glb.toString('ascii', 0, 4)).toBe('glTF');
-    const { nodes } = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12)));
+    const { nodes, meshes } = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12)));
     const parts = Object.fromEntries(nodes.map((node: { name: string }) => [node.name, node]));
     expect(Object.keys(parts)).toEqual(expect.arrayContaining(['face', 'eyeLeft', 'eyeRight', 'eyebrowLeft', 'eyebrowRight']));
     expect(parts.face.extras.metresPerUnit).toBeGreaterThan(0);
     expect(parts.eyeLeft.translation[0]).toBeGreaterThan(0);
     expect(parts.eyeLeft.translation[0]).toBeCloseTo(-parts.eyeRight.translation[0], 5);
+    if (mask.id === 'machiavelli' || mask.id === 'rawls') {
+      expect(parts.face.extras.fitScale).toBeGreaterThan(1);
+      for (const name of mask.id === 'rawls' ? ['face', 'smileLine'] : ['face']) {
+        const mesh = meshes[parts[name].mesh];
+        expect(mesh.extras.targetNames).toEqual(['cheekPuff']);
+        expect(mesh.weights?.[0] ?? 0).toBe(0);
+      }
+    }
   }
 });
 
@@ -30,6 +38,9 @@ test('the unmirrored camera pose scales with resolution and preserves depth thro
   expect(pose.position.x).toBeCloseTo(240);
   expect(pose.position.y).toBeCloseTo(360);
   expect(fitFace(face, 1600, 1200, head).scale).toBeCloseTo(2 * pose.scale);
+  const fitted = fitFace(face, 800, 600, head, 1.12);
+  expect(fitted.scale).toBeCloseTo(1.12 * pose.scale);
+  expect(fitted.position).toEqual(pose.position);
 
   face.cheeks[1] = { x: .32, y: .4, z: .16 };
   face.rotation = new Matrix4().makeRotationY(.5).toArray();
@@ -51,6 +62,7 @@ test('a wink, smile and raised brow move independently and reset without driftin
   const mouth = part('mouth'), beard = part('beard'), head = part('face');
   head.userData.metresPerUnit = .36;
   const rig = createRig(model, 'socrates');
+  expect(rig.fitScale).toBe(1);
   const smile = { eyeBlinkLeft: 1, mouthSmileLeft: 1, mouthSmileRight: 1, browOuterUpLeft: 1, jawOpen: .8, cheekPuff: .7 };
   for (let i = 0; i < 10; i++) rig.show(smile);
   expect(left.scale.y).toBeCloseTo(.08);
@@ -68,12 +80,47 @@ test('a wink, smile and raised brow move independently and reset without driftin
   }
 });
 
+test('a sculpted puff moves the cheeks and smile line without widening the scalp or changing the fit', () => {
+  const model = new Group();
+  const geometry = new BoxGeometry(.16, .24, .15);
+  const delta = new Float32BufferAttribute(new Float32Array(geometry.attributes.position.count * 3), 3);
+  delta.name = 'cheekPuff';
+  delta.setX(0, .02);
+  geometry.morphAttributes.position = [delta];
+  geometry.morphTargetsRelative = true;
+  const head = new Mesh(geometry);
+  head.name = 'face';
+  head.userData = { metresPerUnit: .26, fitScale: 1.065 };
+  const line = new Mesh(geometry);
+  line.name = 'smileLine';
+  line.position.y = -.066;
+  model.add(head, line);
+  for (const name of ['eyeLeft', 'eyeRight', 'eyebrowLeft', 'eyebrowRight']) {
+    const part = new Mesh(new BoxGeometry(.01, .01, .01));
+    part.name = name;
+    model.add(part);
+  }
+  const rig = createRig(model, 'rawls');
+  expect(rig.head.getSize(new Vector3()).x).toBeCloseTo(.16);
+  expect(rig.fitScale).toBe(1.065);
+  rig.show({ cheekPuff: 1, jawOpen: 1 });
+  expect(head.scale.x).toBe(1);
+  expect(head.morphTargetInfluences![0]).toBeGreaterThan(0);
+  expect(line.morphTargetInfluences).toEqual(head.morphTargetInfluences);
+  expect(line.position.y).toBeCloseTo(-.066 * head.scale.y, 5);
+  rig.show(null);
+  expect(head.morphTargetInfluences).toEqual([0]);
+  expect(line.morphTargetInfluences).toEqual([0]);
+  expect(line.position.y).toBe(-.066);
+});
+
 test('each mask has a unique setting, thumbnail and self-contained 3D scene', () => {
   const byId = Object.fromEntries(masks.map(m => [m.id, m.background]));
   expect(byId).toEqual({
     socrates: 'athens', plato: 'academy', sartre: 'cafe', debeauvoir: 'salon',
     hobbes: 'leviathan', goldman: 'tenements', descartes: 'fireside', foucault: 'lecture',
     bentham: 'garden', nietzsche: 'alps', fanon: 'martinique', mill: 'westminster', heidegger: 'forest',
+    machiavelli: 'florence', rawls: 'harvard',
   });
   const names = Object.values(byId);
   expect(new Set(names).size).toBe(masks.length);

@@ -153,7 +153,7 @@ export function createRenderer(canvas: HTMLCanvasElement, plate: HTMLCanvasEleme
       render(false);
       return false;
     }
-    const { position, orientation, scale } = fitFace(face, width, height, rig.head);
+    const { position, orientation, scale } = fitFace(face, width, height, rig.head, rig.fitScale);
     rig.model.position.setScalar(0);
     pivot.quaternion.slerp(orientation, tracking ? .7 : 1);
     rig.show(face.weights);

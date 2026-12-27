@@ -271,6 +271,49 @@ const titlePage: Draw = (ctx, headline) => {
   put(ctx, 'anno 1651', middle, y + tall - 13, italic(12), { fill: '#2A1F12', align: 'center' });
 };
 
+// A Florentine printer's red and gold capitals with a calligraphic greeting.
+const florentine: Draw = (ctx, headline) => turned(ctx, 24, H - 26, -4, () => {
+  const font = (px: number) => '700 ' + px + 'px Cinzel, serif';
+  const size = fit(ctx, [headline], font, 38, 193, .045);
+  put(ctx, 'Greetings from', 26, H - 31 - size * .92, '27px "Pinyon Script", cursive',
+    { fill: '#FFF2C2', shades: [[1, 1, '#631D1D']], soft: true });
+  put(ctx, headline, 22, H - 24, font(size), {
+    gap: size * .045, fill: '#8C1E27', stroke: ['#FFE7A6', 1.1],
+    shades: [[2, 3, '#582012']], soft: true,
+  });
+});
+
+// Collegiate lettering on a crimson felt pennant.
+const varsity: Draw = (ctx, headline) => turned(ctx, 28, H - 35, -3, () => {
+  const font = (px: number) => px + 'px "Alfa Slab One", serif';
+  const lines = halves(headline, 2);
+  const size = fit(ctx, lines, font, 27, 154, .04);
+  const end = 206;
+  ctx.save();
+  ctx.fillStyle = '#8A1C32';
+  ctx.strokeStyle = '#FFF2D3';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(17, H - 107);
+  ctx.lineTo(end + 18, H - 107);
+  ctx.lineTo(end, H - 64);
+  ctx.lineTo(end + 18, H - 21);
+  ctx.lineTo(17, H - 21);
+  ctx.closePath();
+  ctx.shadowColor = 'rgba(29,10,4,.55)';
+  ctx.shadowBlur = 8 * scale;
+  ctx.shadowOffsetY = 4 * scale;
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.stroke();
+  ctx.restore();
+  put(ctx, 'GREETINGS FROM', 110, H - 88, '500 11px Oswald, sans-serif', { align: 'center', fill: '#FFF2D3', gap: 3.3 });
+  lines.forEach((line, i) => put(ctx, line, 110, H - 61 + i * 28, font(size), {
+    align: 'center', fill: '#FFF2D3', gap: size * .04, shades: [[2, 2, '#471428']],
+  }));
+  for (const x of [38, 165]) ctx.fillRect(x, H - 44, 18, 2);
+});
+
 /** Each philosopher's lettering and the fonts it needs. */
 export const lettering: Record<string, { fonts: string[]; draw: Draw }> = {
   socrates: { fonts: ['Alfa Slab One', 'Lobster'], draw: slab },
@@ -286,6 +329,8 @@ export const lettering: Record<string, { fonts: string[]; draw: Draw }> = {
   mill: { fonts: ['Oswald'], draw: railway },
   heidegger: { fonts: ['Oswald'], draw: waymark },
   hobbes: { fonts: ['IM Fell English SC', 'IM Fell English'], draw: titlePage },
+  machiavelli: { fonts: ['Pinyon Script', 'Cinzel'], draw: florentine },
+  rawls: { fonts: ['Alfa Slab One', 'Oswald'], draw: varsity },
 };
 
 /** Draw a philosopher's lettering over a picture `wide` pixels across, starting at (x, y). */

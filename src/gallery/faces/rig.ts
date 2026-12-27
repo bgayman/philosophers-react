@@ -1,4 +1,4 @@
-import { Box3, Matrix4, Object3D, Quaternion, Vector3 } from 'three';
+import { Box3, Matrix4, Mesh, Object3D, Quaternion, Vector3 } from 'three';
 
 type Point = { x: number; y: number; z: number };
 type Weights = Record<string, number>;
@@ -15,7 +15,7 @@ export interface Face {
 // Convert the unmirrored camera image to the renderer's pixel coordinates, Y up.
 // Landmark depth is relative to image width. Measuring in 3D keeps the mask from
 // shrinking on a head turn. Both camera and mask are mirrored together for display.
-export function fitFace(face: Face, width: number, height: number, head: Box3) {
+export function fitFace(face: Face, width: number, height: number, head: Box3, fitScale = 1) {
   const pixel = (p: Point) => new Vector3(p.x * width, (1 - p.y) * height, -p.z * width);
   const eyes = new Vector3();
   face.eyes.forEach(p => eyes.add(pixel(p)));
@@ -24,7 +24,7 @@ export function fitFace(face: Face, width: number, height: number, head: Box3) {
   const jaw = eyes.distanceTo(pixel(face.chin));
   const size = head.getSize(new Vector3());
   // Leave a margin at the temples and chin, without stretching the sculpture.
-  const scale = Math.max(breadth * 1.16 / size.x, jaw * 1.06 / (-head.min.y + 0.04 * size.y));
+  const scale = fitScale * Math.max(breadth * 1.16 / size.x, jaw * 1.06 / (-head.min.y + 0.04 * size.y));
   const orientation = new Quaternion().setFromRotationMatrix(new Matrix4().fromArray(face.rotation)).normalize();
   const offset = Math.max(0, jaw * 1.06 + head.min.y * scale);
   eyes.add(new Vector3(0, -offset, 0).applyQuaternion(orientation));
@@ -39,7 +39,16 @@ export function createRig(model: Object3D, id: string) {
     node, rest: node.position.clone(), size: new Box3().setFromObject(node).getSize(new Vector3()),
   }]));
   const skull = parts.get('face')!.node;
-  const head = new Box3().setFromObject(skull);
+  // Use the neutral vertices. A geometry bounding box also includes the puffed cheeks.
+  const head = new Box3().setFromObject(skull, true);
+  const fitScale: number = skull.userData.fitScale ?? 1;
+  // Close-fitting hair needs a local cheek deformation. The original
+  // SceneKit masks use the whole head's width for this expression.
+  const cheeks = model.children.flatMap(node => {
+    if (!(node instanceof Mesh)) return [];
+    const index = node.morphTargetDictionary?.cheekPuff;
+    return index !== undefined && node.morphTargetInfluences ? [{ weights: node.morphTargetInfluences, index }] : [];
+  });
   const unit: number = skull.userData.metresPerUnit;
   const greek = id === 'socrates' || id === 'plato';
   const nietzsche = id === 'nietzsche';
@@ -88,13 +97,20 @@ export function createRig(model: Object3D, id: string) {
       mouth.node.position.y = mouth.rest.y + mouth.size.y * (.35 * (smile - frown) - .5 * jaw);
     }
     const stretch = 1 + (greek ? 0 : nietzsche ? .15 : .05) * jaw;
-    skull.scale.x = 1 + (greek ? .1 : .2) * value('cheekPuff');
+    const puff = value('cheekPuff');
+    for (const cheek of cheeks) cheek.weights[cheek.index] = puff;
+    if (!cheeks.length) skull.scale.x = 1 + (greek ? .1 : .2) * puff;
     skull.scale.y = stretch;
+    const line = parts.get('smileLine');
+    if (line) {
+      line.node.position.y = line.rest.y * stretch;
+      line.node.scale.y = stretch;
+    }
     const hair = parts.get('hairtop');
     if (hair) hair.node.scale.y = stretch;
     const beard = parts.get('beard');
     if (beard) beard.node.position.y = beard.rest.y - browTravel * (id === 'descartes' ? .75 : .5) * jaw;
   }
 
-  return { model, head, show };
+  return { model, head, fitScale, show };
 }

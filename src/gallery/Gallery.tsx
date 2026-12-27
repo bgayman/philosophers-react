@@ -4,7 +4,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faArrowRight, faCamera } from '@fortawesome/free-solid-svg-icons';
 import catalog from './catalog.json';
 import Viewer from './Viewer';
-import { ARIcon, Exhibit, poster } from './Entry';
+import { ARIcon, Exhibit, people, poster } from './Entry';
 import { filtersPath, filtersSlug, masks } from './faces/masks';
 import LoadingBounce from '../LoadingBounce';
 import './Gallery.css';
@@ -18,7 +18,7 @@ function Card({item}: {item: Exhibit}) {
   return <Link className="gallery-card" to={route(item)}>
     <img src={poster(item)} width="320" height="320" loading="lazy" alt="" />
     <strong>{item.title}</strong>
-    {item.kind === 'object' && <small>{item.person}</small>}
+    {item.kind === 'object' && <small>{people(item).map(person => person.name).join(', ')}</small>}
   </Link>;
 }
 
@@ -73,7 +73,9 @@ function Detail({item}: {item: Exhibit}) {
   return <article className="gallery-content gallery-article">
     <div className="gallery-heading">
       <h2>{item.title}</h2>
-      <Link to={'/profile/' + item.handle}>{item.kind === 'statue' ? 'View profile' : item.person} <FontAwesomeIcon icon={faArrowRight} /></Link>
+      {people(item).map(person => <Link key={person.handle} to={'/profile/' + person.handle}>
+        {item.kind === 'statue' ? 'View profile' : person.name} <FontAwesomeIcon icon={faArrowRight} />
+      </Link>)}
     </div>
     <Viewer key={item.file} item={item} />
     {item.description && <Description text={item.description} />}

@@ -199,7 +199,7 @@ const LibraryWork: React.FC = () => {
       : null;
 
   // `listen` starts the recording as well, from where the listener left it if that is inside this book.
-  const openReader = (listen = false) => {
+  const openReader = (listen = false, chapter?: number) => {
     if (!edition.book || !readerUrl) return;
     if (listen && narration) {
       const { audiobook, sectionStart, sectionEnd } = narration;
@@ -217,6 +217,8 @@ const LibraryWork: React.FC = () => {
     navigate(readerUrl, {
       state: {
         ...(listen && narration ? { narration } : {}),
+        ...(chapter === undefined ? {} :
+          { jumpToChapter: { title: edition.chapters[chapter], index: chapter }, chapterTitles: edition.chapters }),
         book: {
           id: edition.book.id,
           title: edition.book.title,
@@ -573,7 +575,7 @@ const LibraryWork: React.FC = () => {
                   {readerUrl ? (
                     <button
                       type="button"
-                      onClick={() => openReader()}
+                      onClick={() => openReader(false, idx)}
                       style={{
                         background: 'none',
                         border: 'none',

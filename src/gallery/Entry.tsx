@@ -11,6 +11,8 @@ export function ARIcon() {
 }
 
 export type Exhibit = typeof catalog[number];
+export const people = (item: Exhibit) =>
+  item.people ?? [{ name: item.person, handle: item.handle }];
 const folder = { glb: 'models', usdz: 'ar', webp: 'posters' };
 export const assetURL = (item: Exhibit, type: keyof typeof folder) =>
   '/gallery/' + folder[type] + '/' + item.file + '.' + type + '?v=' + item.version;
@@ -29,9 +31,9 @@ export function GalleryEntry() {
 }
 
 export function GalleryLinks({ username }: { username: string }) {
-  const items = catalog.filter(item => item.handle === username);
+  const items = catalog.filter(item => people(item).some(person => person.handle === username));
   const mask = masks.find(mask => mask.handle === username);
-  return items.length ? <div style={{ margin: '8px 0', display: 'flex', gap: '6px 16px', flexWrap: 'wrap' }}>
+  return items.length || mask ? <div style={{ margin: '8px 0', display: 'flex', gap: '6px 16px', flexWrap: 'wrap' }}>
     {items.map(item => <Link key={item.slug} to={'/gallery/' + item.slug}
       style={{ color:'var(--accent-strong)', fontWeight: 650, textDecoration:'none', padding: '4px 0' }}>
       <ARIcon /> {item.kind === 'statue' ? 'Portrait' : item.title} in 3D

@@ -73,6 +73,7 @@ test('top-level feature routes and gallery slugs get dedicated titles, canonical
   assert.strictEqual(filters.image, 'https://philosophers.app/gallery/faces/share.jpg');
   assert.ok(filters.jsonLd.some((entry) => entry['@type'] === 'FAQPage' && entry.mainEntity.length === 4));
   assert.match(filters.bodyHTML, /Do I need an account\?/);
+  assert.match(filters.bodyHTML, /Niccolò Machiavelli and John Rawls/);
   // The masks are cartoon heads, not marble busts.
   assert.doesNotMatch(JSON.stringify(filters), /marble/i);
 
@@ -81,6 +82,19 @@ test('top-level feature routes and gallery slugs get dedicated titles, canonical
   const item = staticMetaFor(`/gallery/${slugs[0]}`);
   assert.strictEqual(item.canonical, `https://philosophers.app/gallery/${encodeURIComponent(slugs[0])}`);
   assert.strictEqual(item.jsonLd['@type'], 'VisualArtwork');
+});
+
+test('shared gallery pieces preview their own models and link every related profile', () => {
+  for (const slug of ['black-swan', 'trolley-problem']) {
+    const item = staticMetaFor('/gallery/' + slug);
+    assert.strictEqual(item.title, item.jsonLd.name + ' (3D Gallery)');
+    assert.match(item.image, /^https:\/\/philosophers\.app\/gallery\/posters\/\w+\.webp\?v=[a-f0-9]{12}$/);
+    assert.strictEqual(item.jsonLd.image, item.image);
+    assert.strictEqual(item.jsonLd.about.length, 3);
+    for (const person of item.jsonLd.about) {
+      assert.ok(item.bodyHTML.includes(person.name + ' profile'));
+    }
+  }
 });
 
 test('inject embeds JSON-LD safely and populates crawler fallback inside #root', () => {

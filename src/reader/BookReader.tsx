@@ -81,7 +81,30 @@ interface ReaderRouteState {
   jumpToCharOffset?: number;
   /** A passage to open at and mark, as the book prints it; also accepted as `?find=` in the URL. */
   findPassage?: string;
+  /** A chapter to open at, as a book's page lists them: its title, and its place among them. */
+  jumpToChapter?: { title: string; index: number };
   narration?: NarrationRouteConfig;
+}
+
+/**
+ * Where a chapter named on a book's page starts in the book as the reader built it. The page's list comes from
+ * the API and the reader's from the text, so they are matched by title, the same occurrence of it when a title
+ * repeats, and by place only when the two lists are the same length.
+ */
+export function chapterCharOffset(
+  chapters: { title: string; charOffset: number }[], titles: string[] | undefined, wanted: { title: string; index: number },
+): number | null {
+  const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const title = plain(wanted.title);
+  const listed = (titles ?? []).filter(t => plain(t) === title).length;
+  const nth = (titles ?? []).slice(0, wanted.index).filter(t => plain(t) === title).length;
+  const same = chapters.filter(c => plain(c.title) === title);
+  // A book that has the title more often than the page lists it has it on its title page as well, ahead of the
+  // chapter: the Phaedo opens with "PHAEDO". So the occurrences are counted from the last.
+  const found = same[Math.max(0, Math.min(same.length - 1, nth + Math.max(0, same.length - listed)))] ??
+    chapters.find(c => plain(c.title).startsWith(title) || title.startsWith(plain(c.title))) ??
+    (titles && titles.length === chapters.length ? chapters[wanted.index] : undefined);
+  return found ? found.charOffset : null;
 }
 
 interface PendingSelection {
@@ -1192,6 +1215,19 @@ const BookReader: React.FC = () => {
     () => routeState?.findPassage ?? new URLSearchParams(location.search).get('find'),
     [routeState?.findPassage, location.search]
   );
+  // Opening at a chapter picked from the book's page.
+  const openedChapterRef = useRef<string | null>(null);
+  useEffect(() => {
+    const wanted = routeState?.jumpToChapter;
+    if (!doc || !wanted) return;
+    const key = `${bookId}|${wanted.index}|${wanted.title}`;
+    if (openedChapterRef.current === key) return;
+    openedChapterRef.current = key;
+    const offset = chapterCharOffset(doc.chapters, (location.state as { chapterTitles?: string[] } | null)?.chapterTitles, wanted);
+    if (offset !== null) jumpToCharOffset(offset, false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doc, routeState?.jumpToChapter, bookId]);
+
   const foundPassageKeyRef = useRef<string | null>(null);
   useEffect(() => {
     if (!doc || !findPassage) return;
