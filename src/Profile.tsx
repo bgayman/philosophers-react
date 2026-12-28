@@ -26,6 +26,7 @@ import FaceFocusedImage from './FaceFocusedImage';
 import { QuoteWithDates } from './Quote';
 import PhilosopherBirthplaceModal from './PhilosopherBirthplaceModal';
 import usePageTitle from './usePageTitle';
+import NotFound from './NotFound';
 
 type RandomQuote = GetQuotesQuery['randomQuotes'][number];
 
@@ -527,6 +528,9 @@ const Profile: React.FC = () => {
             </div>
         );
     }
+
+    // The API's answer for a username nobody has; any other error is shown as one.
+    if (!isCurrentUser && error?.message.startsWith('Abort.404')) return <NotFound />;
 
     return (
         <div>

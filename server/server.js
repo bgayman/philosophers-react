@@ -6,12 +6,13 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const { SITE, hasOwnMeta, staticMetaFor, gallerySlugs, compareSlugs, enrichProfileMeta, inject } = require('./meta');
+const { SITE, hasOwnMeta, staticMetaFor, gallerySlugs, compareSlugs, enrichProfileMeta, isAppRoute, missingMeta, DEFAULT_META, inject } = require('./meta');
 
 const PORT = Number(process.env.PORT || 80);
 const ROOT = path.resolve(process.env.STATIC_ROOT || path.join(__dirname, '..', 'build'));
 const META_API = process.env.META_API || 'https://philosophersapi.com/api/meta';
 const SITEMAP_API = process.env.SITEMAP_API || 'https://philosophersapi.com/api/sitemap/app.xml';
+const GRAPHQL_API = process.env.GRAPHQL_API || 'https://philosophersapi.com/graphql';
 const META_TIMEOUT_MS = 1500;
 const SITEMAP_TIMEOUT_MS = 5000;
 const META_TTL_MS = 10 * 60 * 1000;
@@ -58,6 +59,30 @@ const readIndex = () => {
 // ---- page metadata ----
 const metaCache = new Map(); // pathname -> { at, meta }
 
+/**
+ * Whether the API says outright that no philosopher has this profile address. Its plain default tags are not enough to
+ * go on: it sends those when a lookup fails too, and a real philosopher must never be marked as missing.
+ */
+async function profileIsMissing(pathname) {
+  const match = /^\/profile\/([^/]+)\/?$/.exec(pathname);
+  if (!match) return false;
+  try {
+    const response = await fetch(GRAPHQL_API, {
+      method: 'POST',
+      signal: AbortSignal.timeout(META_TIMEOUT_MS),
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        query: 'query ($name: String!) { philosopherByUsername(name: $name) { id } }',
+        variables: { name: decodeURIComponent(match[1]) },
+      }),
+    });
+    const { errors } = await response.json();
+    return Array.isArray(errors) && errors.some((error) => String(error.message).startsWith('Abort.404'));
+  } catch {
+    return false;
+  }
+}
+
 async function fetchMeta(pathname) {
   const cached = metaCache.get(pathname);
   if (cached && Date.now() - cached.at < META_TTL_MS) return cached.meta;
@@ -68,6 +93,7 @@ async function fetchMeta(pathname) {
       headers: { accept: 'application/json' },
     });
     if (response.ok) meta = await response.json();
+    if (meta && meta.title === DEFAULT_META.title && (await profileIsMissing(pathname))) meta = missingMeta(pathname);
   } catch (error) {
     meta = null; // A page is never held up or failed by its preview tags.
   }
@@ -233,7 +259,7 @@ async function fetchSitemap() {
 
 async function serveApp(req, res, pathname) {
   let html = readIndex();
-  const rawMeta = hasOwnMeta(pathname) ? (await fetchMeta(pathname)) || staticMetaFor(pathname) : staticMetaFor(pathname);
+  const rawMeta = hasOwnMeta(pathname) && isAppRoute(pathname) ? (await fetchMeta(pathname)) || staticMetaFor(pathname) : staticMetaFor(pathname);
   const meta = enrichProfileMeta(rawMeta, pathname);
   if (meta) html = inject(html, meta, pathname);
   const status = meta && Number.isInteger(meta.status) ? meta.status : 200;

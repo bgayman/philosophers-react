@@ -58,7 +58,8 @@ test('a passage opens in its book, and the debate opens with both speakers seate
 
 test('an unknown address says so', () => {
   open('/search/compare/nobody-vs-no-one');
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Not found');
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Diogenes looked everywhere.');
+  expect(screen.getByRole('link', { name: 'Back to daylight' })).toHaveAttribute('href', '/');
 });
 
 test('with no page before, back goes up to all comparisons, then to Explore', () => {

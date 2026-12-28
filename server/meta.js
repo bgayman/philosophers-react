@@ -542,6 +542,24 @@ const STATIC_ROUTES = {
   },
 };
 
+// Every address the app has a page for: the routes in src/App.tsx (meta.test.js checks that the two agree).
+const APP_ROUTES = [
+  '/', '/library', '/library/:slug', '/search', '/search/:searchTerm', '/search/compare', '/search/compare/:slug', '/map',
+  '/philosophize', '/gallery', '/gallery/:slug', '/gallery/face-filters', '/face-filters', '/timeline', '/auth', '/profile', '/profile/:username',
+  '/profile/:username/ebooks', '/profile/:username/ebooks/:bookId', '/read/:bookId', '/profile/:username/keyIdeas',
+  '/profile/:username/audiobooks', '/profile/:username/audiobooks/:audiobookId', '/profile/:username/full-image',
+  '/profile/:username/illustration', '/profile/:username/map', '/category/:categoryId', '/quote/:quoteId', '/notifications',
+  '/keyIdea/:keyIdeaId', '/compose/post',
+];
+// The app's router ignores case, so this does too.
+const ROUTE_PATTERNS = APP_ROUTES.map((route) => new RegExp(`^${route.replace(/:[^/]+/g, '[^/]+')}$`, 'i'));
+const isAppRoute = (pathname) => ROUTE_PATTERNS.some((pattern) => pattern.test(cleanPath(pathname)));
+
+/** What a page that isn't there is sent with. */
+const missingMeta = (pathname) => ({
+  ...DEFAULT_META, title: 'Page not found', canonical: SITE + cleanPath(pathname), status: 404, robots: 'noindex',
+});
+
 function cleanPath(pathname) {
   let clean = (pathname || '/').split('?')[0].split('#')[0] || '/';
   if (!clean.startsWith('/')) clean = '/' + clean;
@@ -602,9 +620,10 @@ function staticMetaFor(pathname) {
   if (compareMatch) {
     const page = loadComparisons().find((entry) => entry && entry.slug === compareMatch[1]);
     if (page) return compareMeta(page);
-    return { ...DEFAULT_META, canonical: SITE + clean, status: 404, robots: 'noindex' };
+    return missingMeta(clean);
   }
 
+  if (!isAppRoute(clean)) return missingMeta(clean);
   return { ...DEFAULT_META, canonical: SITE + (clean === '/' ? '' : clean) };
 }
 
@@ -694,6 +713,9 @@ module.exports = {
   gallerySlugs,
   compareSlugs,
   enrichProfileMeta,
+  APP_ROUTES,
+  isAppRoute,
+  missingMeta,
   escapeHtml,
   normalize,
   renderTags,

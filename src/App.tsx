@@ -3,7 +3,7 @@ import { ApolloProvider } from '@apollo/client';
 import client from './ApolloClient'; // Import the Apollo client you just created
 import './App.css';
 import ForYou from './ForYou';
-import { BrowserRouter as Router, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { BrowserRouter as Router, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Inspector from './Inspector';
 import Search from './Search';
@@ -21,6 +21,7 @@ import BookReader from './reader/BookReader';
 import Audiobooks from './Audiobooks';
 import Audiobook from './Audiobook';
 import KeyIdea from './KeyIdea';
+import NotFound, { PageAlone } from './NotFound';
 import PhilosophersKeyIdeas from './PhilosophersKeyIdeas';
 import PhilosophersMap from './PhilosophersMap';
 import Timeline from './Timeline';
@@ -53,6 +54,12 @@ function App() {
   );
 }
 
+/** A philosopher's picture or map opens over their profile; its address on its own goes to the profile. */
+const ToProfile: React.FC = () => {
+  const { username } = useParams<{ username: string }>();
+  return <Navigate to={`/profile/${encodeURIComponent(username ?? '')}`} replace />;
+};
+
 // Create a new component for the app content
 const AppContent: React.FC = () => {
   const isMobile = useMediaQuery({ query: '(max-width: 600px)' });
@@ -69,7 +76,8 @@ const AppContent: React.FC = () => {
   const isReaderRoute = /^\/(read\/\d+|profile\/[^/]+\/ebooks\/\d+)\/?$/.test(location.pathname);
   const isFilters = location.pathname.replace(/\/$/, '') === filtersPath;
   const shortLandscape = useMediaQuery({ query: '(orientation: landscape) and (max-height: 540px)' });
-  const fullWidth = isReaderRoute || (isFilters && shortLandscape);
+  const [alone, setAlone] = React.useState(false);
+  const fullWidth = isReaderRoute || (isFilters && shortLandscape) || alone;
 
   return (
     <div style={{
@@ -88,6 +96,7 @@ const AppContent: React.FC = () => {
         width: '100%',
         maxWidth: fullWidth ? 'none' : '600px',
       }}>
+        <PageAlone.Provider value={setAlone}>
         <Routes location={state?.backgroundLocation || location}>
           <Route path="/" element={<ForYou />} />
           <Route path="/library" element={
@@ -143,7 +152,13 @@ const AppContent: React.FC = () => {
           <Route path="/quote/:quoteId" element={<Quote />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/keyIdea/:keyIdeaId" element={<KeyIdea />} />
+          <Route path="/profile/:username/full-image" element={<ToProfile />} />
+          <Route path="/profile/:username/illustration" element={<ToProfile />} />
+          <Route path="/profile/:username/map" element={<ToProfile />} />
+          <Route path="/compose/post" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
+        </PageAlone.Provider>
 
         {/* Modal route - Changed the path and conditional rendering */}
         {state?.backgroundLocation && (

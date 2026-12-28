@@ -15,6 +15,50 @@ test('only entity pages ask the API', () => {
   }
 });
 
+test('the server knows every page the app has, and no others', () => {
+  const { APP_ROUTES, isAppRoute } = require('./meta');
+  const app = require('fs').readFileSync(require('path').join(__dirname, '../src/App.tsx'), 'utf8');
+  const routes = [...app.matchAll(/<Route\s+path="([^"]+)"/g)].map((match) => match[1]).filter((route) => !route.includes('*'));
+  assert.ok(routes.length > 20);
+  for (const route of routes) assert.ok(APP_ROUTES.includes(route.replace(/\/:slug\?$/, '/:slug')), `${route} is missing from APP_ROUTES`);
+  for (const path of ['/', '/map/', '/profile/Plato', '/Profile/Plato', '/face-filters', '/gallery/plato-bust', '/read/1497']) assert.ok(isAppRoute(path), path);
+  for (const path of ['/this-is-not-a-page', '/profile/Plato/nonsense', '/read/1/2', '/mapp']) {
+    assert.ok(!isAppRoute(path), path);
+    const meta = staticMetaFor(path);
+    assert.strictEqual(meta.status, 404);
+    assert.strictEqual(meta.robots, 'noindex');
+  }
+  assert.strictEqual(staticMetaFor('/notifications').status, undefined);
+});
+
+test('a profile is a 404 only when the API says so outright', async () => {
+  const { handle } = require('./server');
+  const real = global.fetch;
+  const fs = require('fs');
+  const read = fs.readFileSync;
+  fs.readFileSync = (file, ...rest) => (String(file).endsWith('index.html') ? html : read(file, ...rest));
+  const run = (url) => new Promise((resolve, reject) => {
+    const res = { writeHead(code) { this.code = code; }, end() { resolve(this.code); } };
+    handle({ method: 'GET', url, headers: {} }, res).catch(reject);
+  });
+  const answer = (title, graphql) => {
+    global.fetch = async (url) => ({ ok: true, json: async () => (String(url).includes('graphql') ? graphql : { title }) });
+  };
+  try {
+    answer('Philosophers', { errors: [{ message: 'Abort.404: Not Found' }] });
+    assert.strictEqual(await run('/profile/nobody'), 404);
+    answer('Philosophers', { errors: [{ message: 'Abort.500: Database unavailable' }] });
+    assert.strictEqual(await run('/profile/unlucky'), 200);
+    answer('Philosophers', { data: { philosopherByUsername: { id: '1' } } });
+    assert.strictEqual(await run('/profile/hiccup'), 200);
+    answer('Plato (@Plato)', { errors: [{ message: 'Abort.404: Not Found' }] });
+    assert.strictEqual(await run('/profile/Plato'), 200);
+  } finally {
+    global.fetch = real;
+    fs.readFileSync = read;
+  }
+});
+
 test('values are escaped for attributes', () => {
   assert.strictEqual(escapeHtml(`"><script>alert('x')</script>&`), '&quot;&gt;&lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt;&amp;');
 });

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faArrowUpFromBracket, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons';
 import usePageTitle from '../usePageTitle';
+import NotFound from '../NotFound';
 import IconButton from '../IconButton';
 import ListenControl from './ListenControl';
 import comparisons from './comparisons.json';
@@ -95,17 +96,7 @@ const Compare: React.FC = () => {
   const page = (comparisons as Comparison[]).find(entry => entry.slug === slug);
   usePageTitle(page?.headline);
 
-  if (!page) {
-    return (
-      <main className="compare">
-        <Bar title="Comparisons" up="/search/compare" />
-        <div className="cmp-body">
-          <h1>Not found</h1>
-          <p>There is no comparison at this address. <Link to="/search/compare">See all comparisons</Link>.</p>
-        </div>
-      </main>
-    );
-  }
+  if (!page) return <NotFound />;
 
   const works = new Map(page.works.map(work => [work.slug, work]));
   const jump = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
