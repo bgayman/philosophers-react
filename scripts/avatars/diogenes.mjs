@@ -6,12 +6,10 @@ import { figure } from './figure.mjs'
 import { animate } from './animate.mjs'
 import { node, xml } from './svg.mjs'
 
-export const poster = 2.46
-
 export function document(tree, animated = false) {
   const title = animated ? 'Diogenes in search of an honest man' : 'Diogenes with his lantern'
   const description = animated
-    ? 'Diogenes shades his eyes, searches both ways and raises his lantern to examine the viewer. He shakes his head and walks on barefoot in a torn, patched cloak.'
+    ? 'Diogenes shades his eyes and holds up his lantern. He slowly looks from left to right, then pauses to study the viewer.'
     : 'Diogenes stands barefoot in a ragged, patched cloak, holding a brass lantern high and shielding his eyes with one hand.'
   return (
     xml(
@@ -34,7 +32,7 @@ export function document(tree, animated = false) {
 }
 
 export function draw(t) {
-  return figure(pose(t + poster))
+  return figure(pose(t))
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {

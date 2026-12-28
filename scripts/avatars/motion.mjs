@@ -1,184 +1,80 @@
-// Diogenes, in search of an honest man. Time in seconds, angles in degrees.
-// Coordinates use the same unit as the head in diogenes-lantern.svg.
+// A slow search in place. Time is in seconds, angles in degrees.
 export const duration = 12
-const { sin, cos, max, min, hypot, sqrt, PI } = Math
+const { sin, cos, max, hypot, sqrt, PI } = Math
 export const rad = PI / 180
-const tau = 2 * PI
-const clamp = (x) => max(0, min(1, x))
-const smooth = (x) => x * x * (3 - 2 * x)
-const ease = (x) => smooth(clamp(x))
-const lerp = (x, y, t) => x + (y - x) * t
 
-// Flattened time/value pairs. Change just one gesture without moving other beats.
+// Smoothly ease between time/value pairs, including a pause when values repeat.
 function interpolate(t, keys) {
   if (t < keys[0]) return keys[1]
   for (let i = 2; i < keys.length; i += 2) {
     if (t <= keys[i]) {
-      return lerp(keys[i - 1], keys[i + 1], ease((t - keys[i - 2]) / (keys[i] - keys[i - 2])))
+      const u = (t - keys[i - 2]) / (keys[i] - keys[i - 2])
+      return keys[i - 1] + (keys[i + 1] - keys[i - 1]) * u * u * (3 - 2 * u)
     }
   }
   return keys.at(-1)
 }
+
 function offset(p, x, y, angle = 0) {
   const a = angle * rad
   return [p[0] + x * cos(a) - y * sin(a), p[1] + x * sin(a) + y * cos(a)]
 }
-function blend(p, q, a) {
-  return [lerp(p[0], q[0], a), lerp(p[1], q[1], a)]
-}
 
 // Bend in screen space. The bend factor projects out-of-plane motion into 2D.
 function joint(a, b, length, bend) {
-  const x = b[0] - a[0],
-    y = b[1] - a[1]
+  const x = b[0] - a[0]
+  const y = b[1] - a[1]
   const d = hypot(x, y)
   const h = (sqrt(max(0, length * length - (d * d) / 4)) * bend) / max(1, d)
-  return offset(blend(a, b, 0.5), -h * y, h * x)
-}
-
-const stride = 0.72
-const travel = 400
-const origin = 301
-// Accelerate into a six-step walk and coast to rest before the search.
-function distance(s) {
-  const h = 0.65
-  const u = s < h ? (s * s) / (2 * h) : s > 6 - h ? 6 - h - (6 - s) ** 2 / (2 * h) : s - h / 2
-  return (travel * u) / (6 - h)
-}
-
-// Planted feet keep a fixed world position while the camera follows.
-function step(s, side) {
-  let anchor = side * 34
-  let lift = 0,
-    tip = 0
-  let direction = side
-  for (let k = side > 0 ? 0 : 1; k < 6; k += 2) {
-    const u = clamp((s - k - 0.045) / 0.91)
-    const plant = k >= 4 ? side * 34 - travel : side * 7 - distance(k + 1.5)
-    anchor = lerp(anchor, plant, smooth(u))
-    direction = lerp(direction, k >= 4 ? side : -1, smooth(u))
-    lift += 25 * sin(PI * u) ** 2
-    tip += -17 * sin(tau * u) * sin(PI * u)
-  }
-  const ground = 469 + side * 3
-  const ankle = [origin + anchor + distance(s), ground - 14 - lift]
-  return { side, ankle, direction, lift, tip }
+  return offset(a, x / 2 - h * y, y / 2 + h * x)
 }
 
 function blink(t) {
-  let closed = 0
-  for (const at of [0.36, 1.79, 3.69, 5.21, 6.31, 7.65, 8.92, 10.97]) {
+  for (const at of [1.45, 5.94, 9.62]) {
     const delta = t - at
-    closed += ease(1 - Math.abs(delta) / (delta < 0 ? 0.075 : 0.109))
+    const u = 1 - Math.abs(delta) / (delta < 0 ? 0.075 : 0.11)
+    if (u > 0) return u * u * (3 - 2 * u)
   }
-  return closed
+  return 0
 }
 
 export function pose(time) {
   const t = ((time % duration) + duration) % duration
   const key = (...keys) => interpolate(t, keys)
-  const wave = (n, phase = 0) => sin((tau * n * t) / duration + phase)
-  const s = 6 * clamp(((t >= 6 ? t - duration : t) / stride + 3) / 6)
-  const walk = ease(s / 0.78) * ease((6 - s) / 0.87)
-  const swing = sin(PI * s) * walk
-  const sway = cos(PI * s) * walk
-  const bob = cos(tau * s) * walk
-  const breath = wave(4, 0.4)
+  const wave = (n) => sin((2 * PI * n * t) / duration)
+  const breath = wave(3) + 0.16 * wave(6)
 
-  // Look ahead on the walk, stoop to peer, sweep the square, catch the
-  // viewer's eye, look twice, shake the head, continue the walk.
-  const lean =
-    key(
-      0, -4,  1.34, -4,  1.9, -1,  2.62, -10,  3.26, -11,  3.65, -8,
-      4.48, 9,  4.98, 10,  5.38, 4,  5.78, 6,  6.16, -1,  6.47, -2,
-      6.99, -5,  7.44, -5.5,  7.85, -2,  8.72, 0,  9.3, 3,  10.4, -4,
-      12, -4
-    ) +
-    swing * 1.3
-  const crouch = key(
-    0, 0,  1.6, 0,  1.95, 3,  2.25, -3,  3.22, 10,  3.8, 3,
-    4.4, -3,  4.94, 1,  5.39, -5,  5.78, -2,  6.17, -4,  6.4, 0,
-    6.94, 10,  7.42, 11,  7.98, -2,  8.63, 0,  9.08, 4,  9.51, 0,
-    9.87, 6,  10.39, 0,  12, 0
-  )
-  const shift = key(
-    0, 0,  1.7, 0,  2.42, -5,  3.25, -6,  4.48, 6,  5, 7,
-    6.3, 0,  7.34, -3,  8.14, 0,  9.39, 3,  9.92, -7,  10.57, 0,
-    12, 0
-  )
-  const hip = [origin + shift - 3 * sway, 315 + 3.9 * bob + crouch + 1.1 * breath]
-
-  const shade = key(0, 0, 1.37, 0, 2.15, 1, 5, 1, 5.83, 0, 12, 0)
-  const inspect = key(0, 0, 5.78, 0, 6.12, 0.18, 6.34, 0.13, 6.88, 1, 7.5, 1, 8.14, 0, 12, 0)
-  const doubt = key(
-    0, 0,  5, 0,  5.36, 1,  5.75, 0.15,  6.15, 1,  6.38, 0.1,
-    6.91, 0.9,  7.44, 1,  7.85, 0.16,  8.02, 0,  12, 0
-  )
-  const shake = key(0, 0, 7.88, 0, 8.08, -1, 8.32, 0.94, 8.56, -0.76, 8.79, 0.44, 9.06, 0, 12, 0)
-  const yaw =
-    key(
-      0, -0.61,  0.98, -0.66,  1.31, -0.94,  1.75, -0.66,  2.58, -0.94,  3.2, -1,
-      3.56, -0.92,  4.23, 0.89,  4.83, 1,  5.02, 0.92,  5.36, 0.12,  5.69, 0.63,
-      5.83, 0.59,  6.11, 0,  7.85, 0,  8.91, 0,  9.54, -0.78,  10.48, -0.63,
-      12, -0.61
-    ) +
-    0.56 * shake
+  // Look beyond the lantern, pause on the other side, then briefly meet
+  // the viewer's gaze. The eyes move first, then the head and shoulders.
   const gaze = key(
-    0, -0.62,  0.85, -0.62,  1, -1,  2.44, -1,  2.58, -0.99,  3.32, -1,
-    3.55, 0.95,  4.77, 1,  5, 0,  5.42, 0,  5.56, 0.87,  5.74, 0.84,
-    5.9, 0,  8.9, 0,  9.1, -1,  10.21, -0.62,  12, -0.62
+    0, -1,  0.88, -1,  1.42, -0.35,  2.32, -0.35,  3.03, 0.84,
+    5.5, 0.84,  6.06, 0,  9.04, 0,  9.82, -0.89,  11.4, -1,  12, -1
   )
-  const pitch = key(
-    0, 0,  0.81, -2,  1.45, 3,  2.29, -2.6,  3.19, 4,  3.64, 1,
-    4.16, -3,  4.98, 1,  5.34, -3,  5.7, -1,  6.2, 0,  6.39, 2,
-    6.83, 0,  7.58, 0,  7.8, 3,  8, -1,  8.92, 4,  9.48, -2,
-    10.38, 0,  12, 0
+  const yaw = key(
+    0, -0.92,  1.04, -0.92,  2.13, -0.42,  2.45, -0.42,  4.1, 0.62,
+    5.65, 0.62,  6.92, 0,  9.27, 0,  11.28, -0.92,  12, -0.92
   )
-  const tilt =
-    key(
-      0, 0,  0.8, 1,  1.44, -7,  1.93, 0,  2.45, 3.5,  3.34, -4,
-      3.72, -2,  4.33, -4,  4.99, 4,  5.37, -10,  5.74, 5,  6.16, -3,
-      6.37, 1,  6.92, 12,  7.51, 13,  7.98, -3,  8.76, -2,  9.32, -6,
-      9.93, 2,  10.75, 0,  12, 0
-    ) +
-    2 * shake +
-    1.3 * sway
+  const pitch = key(0, -2,  1.14, 0.4,  3.9, -1.8,  5.6, -0.8,  7.5, 0.7,  9.8, 0,  12, -2)
+  const lean = key(0, -8.85,  1.45, -8.85,  4.46, -1,  5.55, -1,  7.6, -3,  9.4, -3,  11.72, -8.85,  12, -8.85)
+  const hip = [296 + (lean + 8.85) * 0.66, 312.85 + 0.55 * breath]
+  const attention = key(0, 0,  6.2, 0,  7.58, 1,  8.36, 1,  9.45, 0,  12, 0)
   const face = {
-    center: offset(hip, yaw * 5 + shake * 3, -192 + pitch * 0.74 + bob * 1.15 + breath + 7 * inspect, lean),
-    angle: lean + tilt,
-    zoom: 1.02 + 0.095 * inspect,
+    center: offset(hip, yaw * 5, -192.65 + pitch * 0.74 + 0.75 * breath + 1.2 * attention, lean),
+    angle: -0.55 + 5.2 * yaw + 3.6 * attention,
     yaw,
     pitch,
-    doubt,
-    shake,
-    notice: key(0, 0, 5.84, 0, 6.06, 1, 6.23, 0.97, 6.4, 0, 12, 0),
-    squint: key(
-      0, 0,  2, 0,  2.6, 0.58,  3.41, 0.72,  3.74, 0.1,  4.34, 0.5,
-      4.98, 0.38,  5.26, 0,  6.5, 0,  6.92, 0.8,  7.47, 0.94,  7.92, 0,
-      8.52, 0.2,  9.05, 0,  12, 0
-    ),
+    doubt: 0.43 * attention,
+    squint: key(0, 0.5,  2.1, 0.14,  4.6, 0.42,  6.8, 0.04,  8.4, 0.19,  11.8, 0.5,  12, 0.5),
     blink: blink(t),
-    beard: -3.3 * sway - 2.5 * shake + breath * 0.8 - tilt * 0.21,
+    beard: 1.3 * yaw + 0.3 * breath,
   }
 
-  // Separate controls for the wrist and the weight suspended from the ring.
+  // The lantern follows the wrist with a small settling swing. Keep the
+  // light at arm's length even as he raises it for a closer look.
   const lampShoulder = offset(hip, -42, -107, lean)
-  const raise = key(
-    0, 0,  1.28, 0,  1.65, -0.08,  2.29, 0.97,  2.63, 0.93,  3.29, 0.74,
-    3.62, 0.73,  4.52, 0.33,  4.96, 0.28,  5.35, 0.6,  5.74, 0.38,  6.15, 0.76,
-    6.36, 0.72,  6.91, 1,  7.54, 1,  8.08, 0.64,  8.89, 0.42,  9.66, -0.12,
-    10.47, 0,  12, 0
-  )
-  const reach = key(
-    0, 0,  1.37, 0,  2.45, 1,  3.25, 1,  4.51, 0.18,  5.75, 0.18,
-    6.42, 0.32,  7.28, 0.12,  8.84, 0.3,  9.57, 0,  12, 0
-  )
-  const scale = 0.91 + inspect * 0.28
-  const ring = offset(
-    lampShoulder,
-    -88 - 34 * reach + 27 * sway + 14 * inspect,
-    16 - 108 * raise + 18 * walk + 11 * swing - 4 * bob + 1.6 * breath
-  )
+  const scale = 0.91
+  const lower = key(0, 0,  1.2, 0,  4.68, 1,  5.8, 1,  7.6, -0.1,  8.52, -0.1,  10, 0.35,  11.92, 0,  12, 0)
+  const ring = offset(lampShoulder, -122 - 5 * lower, -87.7 + 24 * lower + 1.1 * breath)
   const lampWrist = offset(ring, 20 * scale, -14 * scale)
   const lamp = {
     shoulder: lampShoulder,
@@ -186,60 +82,33 @@ export function pose(time) {
     wrist: lampWrist,
     ring,
     scale,
-    swing:
-      -12 * swing +
-      5 * sway +
-      1.1 * wave(7) +
-      key(
-        0, 0,  1.32, 0,  1.91, -14,  2.42, 6,  2.98, -3,  3.44, 1.6,
-        4.09, 12,  4.63, -5,  5.12, 2,  5.51, -6,  5.85, 5,  6.3, -4,
-        6.69, 6,  7.14, -2,  7.52, 1,  8.18, -6,  8.82, 4,  9.68, -8,
-        10.47, 0,  12, 0
-      ),
-    flame: wave(31) * 0.06 + wave(49) * 0.056,
-    flick: wave(23) * 3.5 + wave(37) * 2,
-    rays: 0.7 + 0.24 * wave(7) + 0.05 * wave(19),
+    swing: key(
+      0, 0,  1.3, 0,  2.28, 1.85,  4.1, -1.75,  5.23, 0.33,  6.45, -1.38,
+      7.29, 1.3,  8.3, -0.3,  9.62, 0.85,  10.65, -1.3,  11.52, 0.37,  12, 0
+    ) + 0.28 * wave(4),
+    flame: wave(21) * 0.032 + wave(31) * 0.024,
+    flick: wave(15) * 1.6 + wave(23),
+    rays: 0.77 + 0.09 * wave(5) + 0.04 * wave(13),
   }
 
-  // Aim both pupils at the moving flame in head space. Their shorter
-  // rightward sweep leads the head before the double take.
+  // Locate the flame in head space so the two dots look at the same point.
   const pivot = offset(ring, 0, -14 * scale)
   const [fx, fy] = offset(pivot, 0, 72 * scale, lamp.swing)
-  const dx = fx - face.center[0],
-    dy = fy - face.center[1]
-  const angle = Math.atan2(dy, dx) - face.angle * rad
+  const angle = Math.atan2(fy - face.center[1], fx - face.center[0]) - face.angle * rad
   const focus = max(0, -gaze)
   face.lookX = 8.3 * cos(angle) * focus + 7.2 * max(0, gaze)
   face.lookY = 7.6 * sin(angle) * focus + 0.9 * max(0, gaze)
 
+  // Keep his hand at his brow and let the elbow follow the head.
   const shoulder = offset(hip, 42, -106, lean)
-  const resting = key(0, 0, 4.87, 0, 5.81, 1, 8.68, 1, 9.47, 0, 12, 0)
-  const low = blend(
-    offset(shoulder, 30 - 28 * sway, 132 - 6 * walk + 4 * swing),
-    offset(hip, 54, -21, lean),
-    resting
-  )
-  const high = offset(face.center, (46 + yaw * 10) * face.zoom, -35 * face.zoom, face.angle)
-  const arc = sin(PI * shade)
-  // The palm passes in front of the chest as the elbow moves out to the
-  // side. A midpoint for the elbow prevents the IK solution flipping here.
-  const wrist = offset(blend(low, high, shade), arc * (8 + 7 * resting), -arc * 6)
-  const elbowLow = joint(shoulder, low, 78, -1)
-  const elbowHigh = joint(shoulder, high, 78, 1)
-  const elbowMid = offset(shoulder, 74, 25)
-  const elbow = blend(blend(elbowLow, elbowMid, ease(shade * 2.2)), elbowHigh, ease((shade - 0.4) / 0.6))
-  const visor = {
-    shoulder,
-    wrist,
-    elbow,
-    angle: lerp(-95 + sway * 10 + resting * 53, face.angle + yaw * 1.7, shade) + (61 - 29 * resting) * arc,
-    shade,
-  }
+  const wrist = offset(face.center, 47 + 10 * yaw, -35.7, face.angle)
+  const visor = { shoulder, wrist, elbow: joint(shoulder, wrist, 78, 1), angle: face.angle + yaw * 1.7 }
+
+  // Only the weight shifts. Both feet stay in place through the loop.
   const legs = [-1, 1].map((side) => {
-    const leg = step(s, side)
+    const ankle = [301 + side * 34, 455 + side * 3]
     const thigh = offset(hip, side * 23, 3)
-    const knee = joint(thigh, leg.ankle, 78, lerp(-side * 0.17, 0.82, walk))
-    return { ...leg, thigh, knee }
+    return { side, ankle, thigh, knee: joint(thigh, ankle, 78, -side * 0.17) }
   })
-  return { face, hip, legs, lamp, visor, lean, sway, swing, walk, breath }
+  return { face, hip, legs, lamp, visor, lean }
 }
