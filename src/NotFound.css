@@ -1,4 +1,7 @@
 .not-found {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   box-sizing: border-box;
   min-height: 100vh;
   min-height: 100dvh;
@@ -12,6 +15,13 @@
 /* As large as the words and the button leave room for. */
 .not-found img { display: block; width: min(100%, 640px, max(160px, 100vh - 260px)); height: auto; aspect-ratio: 1; }
 .not-found picture { display: flex; justify-content: center; width: 100%; }
-.not-found h1 { margin: 26px 0 8px; font-size: 1.9rem; line-height: 1.15; letter-spacing: -0.02em; color: var(--text-strong); }
+.not-found h1 { margin: 26px 0 8px; font-size: 1.9rem; line-height: 1.15; text-wrap: balance; letter-spacing: -0.02em; color: var(--text-strong); }
 .not-found p { margin: 0 0 22px; font-size: 1.1rem; color: var(--text-muted); }
 .not-found a { padding: 12px 24px; border-radius: 24px; font-weight: 600; text-decoration: none; color: var(--accent-strong); background: var(--bg-subtle); }
+
+.not-found-marks { position: absolute; inset: 0; z-index: -1; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.not-found-marks span { position: absolute; translate: -50% -50%; line-height: 1; font-weight: 700; color: var(--text-muted); opacity: 0.16; }
+@media (max-width: 900px) { .not-found-marks .is-wide { display: none; } }
+@media (min-width: 901px) { .not-found-marks .is-narrow { display: none; } }
+/* No room for them under the button. */
+@media (max-height: 740px) { .not-found-marks .is-low { display: none; } }
