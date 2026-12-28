@@ -1,4 +1,4 @@
-import { shape, angle, distance, incline, lerp, abs, clamp, sin, PI, ease, diff } from './geometry.mjs'
+import { shape, angle, distance, lerp, abs, clamp, sin, PI, ease, diff } from './geometry.mjs'
 import { node, group, move, turn, scale, path, stroke, circle, fade } from '../svg.mjs'
 
 // Black-figure clay, with the highlights incised in the surface of the pot.
@@ -218,23 +218,52 @@ function arm(a, p) {
         path('M-4 1 Q-6-4 1-5 C12-9 21-5 34-3 Q39-1 35 3 C24 3 13 8 4 5 Q-2 5-4 1Z', fill),
         line('M3-3 Q11-6 23-3 M-1 2 Q5 5 15 3 L27 1', 1.01, glint),
       ],
-      (v) => hand(a, p, v),
+      () => hand(a),
     ),
   )
 }
-function hand(a, p, v) {
+// The palm faces the rock during the push. The thumb is on the inside
+// of each grip. Bend the fingers together as the wrist comes away.
+function hand(a) {
   const far = a.side === 'Far'
-  const slant = far ? 8 : -3
-  // Both wrists uncurl before his arms fall to his sides.
-  const angle = lerp(slant, 180 + p.facing * 9, p.relax)
+  const tone = far ? '#d18c54' : gold
+  const fill = far ? shadow : ink
+  const rest = ease(a.relax / 0.61)
+  const thumb =
+    'M-3.8-1.4 C-4.7-3.1-7-4.85-7.2-7.9 Q-7.4-9.4-6.2-9.2 C-5.2-9-5.1-7.1-3.3-6.9 L-3.8-13.8 Q-3.9-15.8-2.8-15.9 Q-1.7-15.9-1.4-14.2 L-.55-10.2 L-.42-16.4 Q-.33-17.8.75-17.7 Q1.75-17.6 1.74-16.1 L1.78-10.3 L2.64-15.1 Q3-16.5 4-16.2 Q4.95-15.9 4.67-14.2 L3.95-9.45 L5.47-12.6 Q6.05-13.9 7-13.4 Q7.85-12.9 7.25-11.45 L4.8-5.8 Q4.3-3.8 4-2.5 Q3.6-.25 3.2.46 L2.87.93'
+  const loose =
+    'M-3.46-.65 C-3.6-3-5.1-6.3-4.25-8.3 Q-3.8-9.7-2.6-10.2 C-1.7-11-1-10-1.5-8.7 L-1.6-10.7 Q-1.05-13.1.2-13.2 Q1.15-13.5 1.62-12.8 L1.78-12.5 L2.2-13.6 Q2.75-14.2 3.5-13.7 Q4.36-13.4 4.36-12.8 L4.36-12.26 L4.9-12.46 Q5.64-12.45 5.86-11.5 Q6.2-10.8 5.91-10.25 L5.88-10.15 L6.05-10.1 Q6.84-10.05 6.78-8.9 Q6.91-8.2 6.33-7.1 L4.18-3.65 Q3.9-3.15 3.82-2.74 Q3.4-1.43 3.4-.7 L3.31 0'
   return turn(
-    angle - v,
-    path(
-      'M-5 1 Q-4-3-3-6 L-3-11 Q-2-14-.6-12 Q0-17 1-14 Q3-15 3-12 L3-6 Q6-2 4 3 Q0 6-5 1Z',
-      far ? shadow : ink,
+    a.wrist,
+    circle([0, 0], 3.02, fill),
+    scale(
+      (far ? -1 : 1) * (far ? 0.69 + 0.08 * rest : 0.88 - 0.046 * rest),
+      far ? 0.92 : 0.97,
+      path(tween(thumb, loose, rest), fill, {
+        stroke: tone,
+        'stroke-width': 0.84,
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+      }),
+      line(
+        tween(
+          'M-3.28-6.9 Q-1.75-5.8-1.5-3.5 M-.55-10.2 L-.17-8.3 M1.78-10.3 L1.7-7.7 M3.95-9.45 L3.58-7.97',
+          'M-1.5-8.7 Q-1.9-7.45-1.74-6.3 M1.78-12.5 L1.12-10.67 M4.36-12.26 L3.5-10.14 M5.88-10.15 L5.08-8.4',
+          rest,
+        ),
+        0.78,
+        tone,
+      ),
     ),
-    line('M.1-11 L.4-5 M-3-3 Q-2 1 1 1', 0.93, far ? bronze : gold),
   )
+}
+function tween(d, e, u) {
+  const numbers = /-?(?:\d*\.)?\d+/g
+  const to = e.match(numbers)
+  let j = 0
+  return d
+    .replace(numbers, (x) => ' ' + Number(lerp(Number(x), Number(to[j++]), u).toFixed(2)) + ' ')
+    .replace(/ +/g, ' ')
 }
 
 function foot(l, fill, v) {
@@ -244,7 +273,7 @@ function foot(l, fill, v) {
     fill,
   )
   return turn(
-    incline + dir * l.tip - v,
+    l.pitch - v,
     path('M-4-3 Q0-6 4-3 L5 2 Q6 7 1 7 L-3 7 Q-7 7-5 2Z', fill),
     ...[1, -1].map((s) =>
       scale(

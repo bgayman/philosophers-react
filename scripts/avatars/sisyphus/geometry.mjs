@@ -4,8 +4,8 @@ const { pivots, contours } = JSON.parse(readFileSync(new URL('outlines.json', im
 export const bind = pivots
 export const { sin, cos, sqrt, hypot, PI, atan2, max, min, abs } = Math
 export const rad = PI / 180
+// Average slope for the camera. Foot and stone contacts use the local profile.
 export const grade = 0.376
-export const unit = hypot(1, grade)
 export const clamp = (x) => min(1, max(0, x))
 export const ease = (x) => {
   const u = clamp(x)
@@ -23,8 +23,36 @@ export function rot([x, y], a) {
   return [x * c - y * s, x * s + y * c]
 }
 export const at = (p, x, y, a = 0) => add(p, rot([x, y], a))
-export const ground = (x) => -grade * x
-export const incline = -Math.atan(grade) / rad
+// Horizontal position, height in screen coordinates, and local uphill grade.
+// The path opens into a saddle, steepens, then rounds over at the summit.
+const ridge = [
+  [-254, 96, 0.46],
+  [-199, 72, 0.245],
+  [-138, 57, 0.345],
+  [-55, 19, 0.365],
+  [16, 6, 0.145],
+  [69, -9, 0.445],
+  [151, -53, 0.455],
+  [215, -71, 0.225],
+  [278, -97, 0.595],
+  [329, -124, 0.4],
+  [369, -135, 0.112],
+  [393, -134, -0.25],
+  [437, -99, -0.82],
+]
+export function ground(x) {
+  let j = 1
+  while (j < ridge.length - 1 && x > ridge[j][0]) j++
+  const [a, lo, u] = ridge[j - 1],
+    [b, hi, v] = ridge[j]
+  const r = (x - a) / (b - a)
+  if (r < 0) return lo - (x - a) * u
+  if (r > 1) return hi - (x - b) * v
+  return lerp(lo, hi, r * r * (3 - 2 * r)) - (b - a) * r * (r - 1) * ((r - 1) * u + r * v)
+}
+export function slope(x, span = 2) {
+  return Math.atan2(ground(x + span) - ground(x - span), 2 * span) / rad
+}
 export const arc = (u) => sin(PI * clamp(u)) ** 2
 export const round = (v) => +v.toFixed(2)
 export const pair = (point) => point.map(round).join(' ')
@@ -61,37 +89,64 @@ function outline(key) {
 }
 export const shape = Object.fromEntries(Object.keys(contours).map((k) => [k, outline(k)]))
 
-const down = [grade / unit, 1 / unit]
-function support(a) {
-  const [nx, ny] = rot(down, -a)
-  let h = 0
-  for (const [x, y] of shape.Stone.pts) h = max(h, x * nx + y * ny)
-  return h
-}
-const h0 = support(0)
-// Integrate the contact radius instead of spinning at a constant speed.
-const step = 0.25,
-  arcLengths = [0]
-for (let j = 1; j <= 1440; j++)
-  arcLengths.push(arcLengths[j - 1] + (support((j - 0.5) * step) * step * rad) / unit)
-function rollingAngle(x) {
-  if (x < 0) return rollingAngle(x + arcLengths.at(-1)) - 360
-  if (x >= arcLengths.at(-1)) return rollingAngle(x - arcLengths.at(-1)) + 360
-  let a = 0,
-    b = arcLengths.length - 1
-  while (b - a > 1) {
-    const k = (a + b) >> 1
-    if (arcLengths[k] < x) a = k
-    else b = k
+// At a given horizontal position, lower the rotated outline until its
+// first point touches the walking surface. The lowest clearance wins.
+function resting(x, deg) {
+  const c = cos(deg * rad),
+    s = sin(deg * rad)
+  let y = Infinity,
+    radius = 0
+  for (const p of shape.Stone.pts) {
+    const v = p[0] * s + p[1] * c
+    if (v < 40) continue
+    const h = ground(x + p[0] * c - p[1] * s) - v
+    if (h < y) {
+      y = h
+      radius = v
+    }
   }
-  return step * (a + (x - arcLengths[a]) / (arcLengths[b] - arcLengths[a]))
+  return { y, radius }
+}
+// A planted point on the rim has zero tangential velocity. If its vertical
+// offset from the centre is r, the rolling centre advances dx = r dθ.
+// Tabulate the midpoint integral in both directions from the opening pose.
+const step = 0.25
+function rollTable(sign, travel) {
+  const table = [0]
+  const dx = sign * step
+  for (let i = 0; i < travel / step; i++) {
+    const x = i * dx,
+      a = table[i]
+    const mid = a + (0.5 * dx) / (rad * resting(x, a).radius)
+    table.push(a + dx / (rad * resting(x + dx * 0.5, mid).radius))
+  }
+  return table
+}
+const uphill = rollTable(1, 360),
+  downhill = rollTable(-1, 20)
+function rollingAngle(x) {
+  const table = x < 0 ? downhill : uphill
+  const phase = abs(x) / step
+  const i = Math.floor(phase)
+  if (i + 1 >= table.length) throw new Error('Position outside the ridge: ' + x)
+  return lerp(table[i], table[i + 1], phase - i)
 }
 export function stoneAt(x) {
-  const spin = rollingAngle(x),
-    h = support(spin)
-  const cx = x - (h - h0) * down[0],
-    cy = ground(cx) - h * unit + 0.4
+  const spin = rollingAngle(x)
+  const bottom = resting(x, spin)
+  const cy = bottom.y + 0.32
   const surface = shape.Stone.pts.map((p) => rot(p, spin))
+  // Average the points nearest contact for a soft, stable shadow, even
+  // when two adjacent facets trade places as the lowest point.
+  let weighted = 0,
+    total = 0
+  for (const [u, v] of surface) {
+    if (v < 40) continue
+    const w = max(0, 1 - (ground(x + u) - v - bottom.y) / 5) ** 2
+    weighted += w * (x + u)
+    total += w
+  }
+  const patch = weighted / total
   const left = (y) => {
     let edge = 0
     for (let i = 0; i < surface.length; i++) {
@@ -101,7 +156,7 @@ export function stoneAt(x) {
     }
     return edge
   }
-  return { center: [cx, cy], spin, left, h }
+  return { center: [x, cy], spin, left, patch }
 }
 
 // The requested end points are planted. A two-link solve finds the

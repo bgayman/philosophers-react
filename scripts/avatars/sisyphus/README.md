@@ -28,10 +28,10 @@ This writes the pairs to `public/avatars` and `public/not-found`. To preview cha
 ## Artwork and motion
 
 - `outlines.json` records the gallery mesh silhouettes and bind positions in millimetres. The head, garment and stone use these contours. The limbs are drawn around the model’s joint positions with simplified engraved lines for small screens.
-- `geometry.mjs` measures the contact radius on the same cubic outline used to draw the stone. Integrating that radius keeps its turn in step with the hillside. Two-segment limb chains connect the shoulders and hips to the moving stone and planted feet.
-- `motion.mjs` sets the footprints, push, release, roll and return. Its keyframes use seconds. Sisyphus steps towards the viewer to let the rock pass.
-- `figure.mjs` and `setting.mjs` draw the figure, stone and slope. `scene.mjs` frames the full view and the circular version. The circular view embeds `src/gallery/kiln-sky.svg`.
-- The parent folder’s `svg.mjs` and `animate.mjs` serialize the drawings and simplify the animation tracks. The tests sample contact and continuity at 60 Hz, check loop boundaries and compare the repository assets to fresh builds.
+- `geometry.mjs` defines the curved ridge and finds where the boulder first touches it. The stone turns according to the vertical distance between that point and its centre. Two-segment limb chains connect the shoulders and hips to the moving stone and planted feet.
+- `motion.mjs` sets the footprints, push, release, roll and return. Its keyframes use seconds. The far hand braces the rim while the near palm spreads across the face of the stone. The fingers curl as the hands come away. Sisyphus steps towards the viewer to let the rock pass, then bends his knees ahead of the steeper downhill steps.
+- `figure.mjs` and `setting.mjs` draw the figure, stone and slope. If you alter the ridge heights, adjust the painted edges of the path in `setting.mjs` to fit the new profile. `scene.mjs` frames the full view and the circular version. The circular view embeds `src/gallery/kiln-sky.svg`.
+- The parent folder’s `svg.mjs` and `animate.mjs` serialize the drawings and simplify the animation tracks. The tests sample palm, fingertip and sole contact at 60 Hz, check the rolling speed along the ridge, check the loop boundaries and compare the repository assets to fresh builds.
 
 ## Refresh the model data
 

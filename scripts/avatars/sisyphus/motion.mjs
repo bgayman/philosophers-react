@@ -6,6 +6,8 @@ import {
   sin,
   cos,
   ground,
+  slope,
+  rad,
   lerp,
   ease,
   clamp,
@@ -76,6 +78,17 @@ function footprints(side) {
   return poses
 }
 const steps = { Near: footprints('Near'), Far: footprints('Far') }
+// Lower his weight ahead of the deeper downhill steps. The left and
+// right strides have slightly different reaches in this projected rig.
+const landings = Array.from({ length: 6 }, (_, i) => {
+  const x = 114 - (i + 1) * 50
+  const drop = ground(x) - ground(x + 30)
+  return max(0, drop - (i % 2 ? 10.3 : 6.1))
+})
+function lowerForLanding(phase) {
+  return landings.reduce((v, h, i) => v + h * arc((phase - i - 0.36) / 1.14), 0)
+}
+
 function foot(side, t) {
   const frames = steps[side]
   let [, , x, lane, dir] = frames[0]
@@ -91,8 +104,14 @@ function foot(side, t) {
     lift = h * arc(phase)
     tip = 11 * wave(phase) * sin(PI * phase)
   }
-  const ankle = [x, ground(x) - 6.65 + lane - lift]
-  return { ankle, dir, tip, lift }
+  // Pitch the sole against its own patch, with the toe uphill on the climb.
+  const pitch = slope(x + dir * 6 + 2, 10) + dir * tip
+  const c = cos(pitch * rad),
+    s = sin(pitch * rad)
+  const pads = [-3 * dir, 6 * dir, 16 * dir]
+  const bottom = min(...pads.map((u) => ground(x + u * c - 6.8 * s) - u * s - 6.8 * c))
+  const ankle = [x, bottom + lane - lift + 0.15]
+  return { ankle, dir, pitch, lift, lane }
 }
 const sides = ['Far', 'Near']
 const lengthOf = (k) =>
@@ -117,10 +136,10 @@ export function pose(time) {
   const distanceUp = run(t)
   const stone = stoneAt(distanceUp)
   const feet = sides.map((side) => foot(side, t))
-  let x = distanceUp - bind.Stone[0] - 3 - 9 * load + 1 * wave(step)
-  if (t >= finish) x = key(finish, 137.9, 7.29, 132.6, 7.78, 142, 8.65, 138, returnAt, 140)
+  let x = distanceUp - bind.Stone[0] + 1.6 - 9 * load + wave(step)
+  if (t >= finish) x = key(finish, 142.5, 7.29, 137.2, 7.78, 146.6, 8.65, 138, returnAt, 140)
   if (t >= returnAt) x = 140 - 50 * (down - 0.018 * wave(down))
-  if (t >= home) x = key(home, -160, 14.4, -165, 15.05, -164, 15.74, -160.5, 16, -162.1)
+  if (t >= home) x = key(home, -160, 14.4, -165, 15.05, -164, 15.74, -155.9, 16, -157.5)
   const lane = sidestep * (segment(7.98, 9.15) - segment(14.02, 15.36))
   const height =
     key(
@@ -150,7 +169,8 @@ export function pose(time) {
       86.95,
     ) +
     5.2 * load +
-    3.7 * gait * gait
+    3.7 * gait * gait -
+    lowerForLanding(down)
   let above = height - lane
   feet.forEach(({ ankle: [fx, fy] }, i) => {
     const dx = fx - x - bind[sides[i] + 'LegUpper'][0] - (i ? -1 : 1) * 7 * front
@@ -205,14 +225,19 @@ export function pose(time) {
       const [u, v] = bind[s + 'ArmUpper']
       return at(
         hip,
-        facing * (u + (i ? -1.2 : 0.2) * (1 - relax)) + (i ? -1 : 1) * 17 * front,
+        facing * (u + (i ? 8.8 : -0.1) * (1 - relax)) + (i ? -1 : 1) * 17 * front,
         v - (i ? 0 : 1.5) * (1 - relax),
         a,
       )
     })
+  // The far hand catches the rim. The near one sits on the visible face
+  // of the stone, projected a little to the right of that silhouette.
   const palms = sides.map((s, i) => {
-    const py = (i ? 5.5 : -5) + 0.65 * wave(step + 0.4 * i)
-    return add(stone.center, [stone.left(py - 5) - 2, py])
+    const level = max(-10, min(10, -0.56 * (stone.center[1] - hip[1] + 57)))
+    const py = level + (i ? 6.2 : -7.1) + 0.5 * wave(step + 0.4 * i)
+    const edge = stone.left(py - 4)
+    const tangent = Math.atan2(stone.left(py - 15) - stone.left(py + 3), 18) / rad
+    return { wrist: add(stone.center, [edge + (i ? 12.2 : 1.05), py]), slant: 7 + 0.84 * tangent }
   })
   // Meet the rim with both palms, leaning out when the rock presents
   // a shallower facet. Keep a small bend in the arms under load.
@@ -220,7 +245,7 @@ export function pose(time) {
   if (t <= endPush || t >= rejoin) {
     for (let n = 0; n < 7; n++) {
       const short = max(
-        ...shoulders(torso).map((a, i) => distance(a, palms[i]) - lengthOf(sides[i] + 'Arm') + 0.8),
+        ...shoulders(torso).map((a, i) => distance(a, palms[i].wrist) - lengthOf(sides[i] + 'Arm') + 0.8),
       )
       if (n === 0) torso -= smoothMin(0, -short, 1)
       else torso += max(0, short * 0.85)
@@ -265,21 +290,25 @@ export function pose(time) {
   const arms = shoulders(torso).map((a, i) => {
     const side = sides[i]
     const k = side + 'Arm'
-    const bent = chain(k, a, palms[i], 1)
+    const bent = chain(k, a, palms[i].wrist, 1)
     const stepSwing = sin(PI * (down + 0.43)) * max(0, min(1, down, 6 - down))
     const upAngle = 90 + facing * (12 + (i ? 1 : -1) * 20 * stepSwing) + (i ? 1 : -1) * 15 * front
     const lowAngle = upAngle - facing * (15 + 3 * stepSwing)
     const up = at(a, bent.u, 0, upAngle),
       end = at(up, bent.v, 0, lowAngle)
-    if (relax >= 1) return { a, m: up, b: end, u: bent.u, v: bent.v, side, relax }
-    if (relax <= 0) return { ...bent, side, relax }
+    const rest = 86 + facing * (i ? -8 : 8) - 6 * stepSwing
+    if (relax >= 1) return { a, m: up, b: end, u: bent.u, v: bent.v, side, relax, wrist: rest }
+    if (relax <= 0) return { ...bent, side, relax, wrist: palms[i].slant - angle(bent.m, bent.b) }
     // Follow the weight for the first instant of release, then let
     // the arms settle at the sides before the walk down.
     const hand = contact.arms[i]
-    const ang = lerp(angle(hand.a, hand.m), upAngle, relax)
-    const fore = lerp(angle(hand.m, hand.b), lowAngle, relax)
+    // The nearer wrist lowers a beat first, leaving the left hand clear.
+    const release = relax + (i ? 0.078 : -0.078) * arc(relax)
+    const ang = lerp(angle(hand.a, hand.m), upAngle, release)
+    const fore = lerp(angle(hand.m, hand.b), lowAngle, release)
     const m = at(a, bent.u, 0, ang)
-    return { a, m, b: at(m, bent.v, 0, fore), u: bent.u, v: bent.v, side, relax }
+    const wrist = lerp(hand.wrist, rest, ease(Math.sqrt(release)))
+    return { a, m, b: at(m, bent.v, 0, fore), u: bent.u, v: bent.v, side, relax: release, wrist }
   })
   return {
     t,
