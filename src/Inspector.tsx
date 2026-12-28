@@ -13,7 +13,8 @@ const Inspector: React.FC = () => {
     const [trendingHashtags, setTrendingHashtags] = useState<Hashtag[]>(Hashtag.getRandomHashtags(5));  // State to track filtered hashtags
     const navigate = useNavigate();
     const location = useLocation();
-    const isSearchPath = location.pathname.startsWith('/search');
+    // Explore has its own search box; the comparison pages under it don't.
+    const isSearchPath = location.pathname.startsWith('/search') && !/^\/search\/compare(\/|$)/.test(location.pathname);
 
     // Handler to filter hashtags based on search input
     const handleSearch = (query: string) => {

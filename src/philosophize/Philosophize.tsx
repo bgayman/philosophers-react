@@ -22,6 +22,15 @@ import './Philosophize.css';
 
 const limit = 280;
 
+// A link can open a symposium with its speakers seated and its question written: ?first=Plato&second=Aristotle&q=…
+function linked(): { first: string; second: string; question: string } | null {
+  const params = new URLSearchParams(window.location.search);
+  const first = params.get('first');
+  const second = params.get('second');
+  if (!first || !second || first === second) return null;
+  return { first, second, question: characters(params.get('q') ?? '', limit).join('') };
+}
+
 type Seat = 'voice' | 'first' | 'second';
 type Result = { submission: Submission; phase: 'loading' | 'failure' | 'revealing' | 'success'; turns: Turn[] };
 
@@ -36,9 +45,11 @@ export default function Philosophize() {
   const client = useApolloClient();
   const { data, loading, error, refetch } = useQuery<PhilosophizeVoicesQuery>(VOICES);
   const { voices, byName, suggestions } = useMemo(() => voiceCatalog(data?.allPhilosophers ?? []), [data]);
-  const [mode, setMode] = useState<Mode>('rewrite');
-  const [input, setInput] = useState('');
-  const [selection, setSelection] = useState<Partial<Record<Seat, string>>>({});
+  const [link] = useState(linked);
+  const [mode, setMode] = useState<Mode>(link ? 'symposium' : 'rewrite');
+  const [input, setInput] = useState(link?.question ?? '');
+  const [selection, setSelection] = useState<Partial<Record<Seat, string>>>(
+    link ? { first: link.first, second: link.second } : {});
   const [result, setResult] = useState<Result | null>(null);
   const active = useRef<AbortController | null>(null);
   const field = useRef<HTMLTextAreaElement>(null);

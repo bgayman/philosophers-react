@@ -1,4 +1,5 @@
 import { GalleryEntry } from './gallery/Entry';
+import CompareEntry from './compare/CompareEntry';
 // Search.tsx
 import React, { useEffect } from 'react';
 import SearchBar from './SearchBar';
@@ -62,6 +63,7 @@ const Search: React.FC = () => {
                 {!currentSearchTerm ? (
                     <>
                         <GalleryEntry />
+                        <CompareEntry />
                         <SuggestedSearch />
                         <SuggestedCategories />
                         <SuggestedPhilosophers />

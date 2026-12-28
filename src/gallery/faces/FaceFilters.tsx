@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCameraRetro, faEnvelope, faFilm, faImage, faCamera, faCompress, faDownload, faExpand, faImages, faRotate, faRotateLeft, faShareFromSquare, faVideo, faVideoSlash, faWandMagicSparkles, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faArrowUpFromBracket, faCameraRetro, faEnvelope, faFilm, faImage, faCamera, faCompress, faDownload, faExpand, faImages, faRotate, faRotateLeft, faVideo, faVideoSlash, faWandMagicSparkles, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { Mask, filtersPath, masks } from './masks';
 import { cards } from './postcards';
 import { count } from '../../count';
@@ -208,7 +208,7 @@ function Photo({ taken, mask, strip, retake, done }: { taken: Shots; mask: Mask;
         {file && url ? <a className="face-primary" href={url} download={file.name} onClick={tally}><FontAwesomeIcon icon={faDownload} /> Save photo</a> :
           <span role="status">Preparing photo…</span>}
         {file && navigator.canShare?.({ files: [file] }) &&
-          <button onClick={share}><FontAwesomeIcon icon={faShareFromSquare} /> Share</button>}
+          <button onClick={share}><FontAwesomeIcon icon={faArrowUpFromBracket} /> Share</button>}
         <button onClick={retake}>Retake</button>
       </div>
       {error && <p role="alert">{error}</p>}

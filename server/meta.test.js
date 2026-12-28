@@ -73,7 +73,7 @@ test('top-level feature routes and gallery slugs get dedicated titles, canonical
   assert.strictEqual(filters.image, 'https://philosophers.app/gallery/faces/share.jpg');
   assert.ok(filters.jsonLd.some((entry) => entry['@type'] === 'FAQPage' && entry.mainEntity.length === 4));
   assert.match(filters.bodyHTML, /Do I need an account\?/);
-  assert.match(filters.bodyHTML, /Niccolò Machiavelli and John Rawls/);
+  assert.match(filters.bodyHTML, /Niccolò Machiavelli, John Rawls and Jean-Jacques Rousseau/);
   // The masks are cartoon heads, not marble busts.
   assert.doesNotMatch(JSON.stringify(filters), /marble/i);
 
@@ -114,4 +114,29 @@ test('inject embeds JSON-LD safely and populates crawler fallback inside #root',
   assert.doesNotMatch(out, /<\/script><alert>/);
   assert.match(out, /\\u003c\/script>/);
   assert.match(out, /<div id="root"><main><h1>The Republic<\/h1><\/main><\/div>/);
+});
+
+test('the page of all comparisons links to each one', () => {
+  const { compareSlugs } = require('./meta');
+  const meta = staticMetaFor('/search/compare/');
+  assert.strictEqual(meta.canonical, 'https://philosophers.app/search/compare');
+  for (const slug of compareSlugs()) assert.ok(meta.bodyHTML.includes(`href="/search/compare/${slug}"`), slug);
+});
+
+test('a comparison page is written out whole for crawlers', () => {
+  const { compareSlugs } = require('./meta');
+  assert.ok(compareSlugs().includes('plato-vs-aristotle'));
+  const meta = staticMetaFor('/search/compare/plato-vs-aristotle/');
+  assert.strictEqual(meta.canonical, 'https://philosophers.app/search/compare/plato-vs-aristotle');
+  assert.strictEqual(meta.type, 'article');
+  // Every passage with its citation, a link into the book at that passage, and the recording.
+  assert.ok(meta.bodyHTML.includes('the idea of good appears last of all'));
+  assert.ok(meta.bodyHTML.includes('<cite>Nicomachean Ethics</cite></a>, Book I, chapter 6, 1096a. Translated by Thomas Taylor.'));
+  assert.ok(meta.bodyHTML.includes('href="/read/1497?find=in%20the%20world%20of%20knowledge'));
+  assert.ok(meta.bodyHTML.includes('href="/profile/notOnassis/audiobooks/1360"'));
+  const out = inject(html + '<div id="root"></div>', meta, '/search/compare/plato-vs-aristotle');
+  assert.ok(out.includes('"@type":"Article"') && out.includes('"@type":"BreadcrumbList"'));
+  assert.ok(out.includes('<title>Plato vs Aristotle: five disagreements, in their own words — Philosophers</title>'));
+  // An address with no page behind it gets the site's defaults, not another page's words.
+  assert.strictEqual(staticMetaFor('/search/compare/nobody-vs-no-one').bodyHTML, undefined);
 });

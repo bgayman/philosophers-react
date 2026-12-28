@@ -21,7 +21,9 @@ test.each(pieces)('$title links from each philosopher’s profile', ({ slug, tit
   }
 });
 
-test.each(pieces)('$title cache key covers its web model, AR file and preview', ({ slug }) => {
+const rousseau = catalog.find(item => item.slug === 'rousseau-portrait')!;
+
+test.each([...pieces, rousseau])('$title cache key covers its web model, AR file and preview', ({ slug }) => {
   const piece = catalog.find(item => item.slug === slug)!;
   const digest = createHash('sha256');
   for (const type of ['glb', 'usdz', 'webp'] as const) {
@@ -30,6 +32,19 @@ test.each(pieces)('$title cache key covers its web model, AR file and preview', 
     digest.update(readFileSync('public' + path));
   }
   expect(piece.version).toBe(digest.digest('hex').slice(0, 12));
+});
+
+test('Rousseau’s portrait is a static model grounded at its catalog height', () => {
+  const glb = readFileSync('public/gallery/models/' + rousseau.file + '.glb');
+  const { animations, meshes, accessors } = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12)));
+  expect(animations).toBeUndefined();
+  expect(meshes).toHaveLength(1);
+  expect(meshes[0].primitives).toHaveLength(1);
+  const [surface] = meshes[0].primitives;
+  expect(surface.targets).toBeUndefined();
+  const bounds = accessors[surface.attributes.POSITION];
+  expect(bounds.min[1]).toBeCloseTo(0, 5);
+  expect(bounds.max[1] * 100).toBeCloseTo(rousseau.height, 2);
 });
 
 test('other pieces keep their single author', () => {

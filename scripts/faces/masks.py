@@ -1,4 +1,4 @@
-"""Build the two web masks from the app's sticker designs. Run with Blender (see README)."""
+"""Build the Blender masks from the app's portraits. See README for export instructions."""
 
 import sys
 from functools import lru_cache
@@ -17,6 +17,7 @@ EYE = (0.1095, 0.0130, 0.0048)
 WALNUT = (0.1384, 0.0931, 0.0595)
 CHESTNUT = (0.0823, 0.0482, 0.0262)
 BLUE = (0.0356, 0.0887, 0.1812)
+POWDER = (0.881, 0.813, 0.737)
 
 
 @lru_cache(None)
@@ -53,6 +54,9 @@ def loft(name, color, origin, rings, closed=False):
     bm = bmesh.new()
     bm.from_mesh(mesh)
     bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    # On the concave end of a rolled curl Blender may orient the entire shell inward.
+    if bm.calc_volume(signed=True) < 0:
+        bmesh.ops.reverse_faces(bm, faces=list(bm.faces))
     bm.to_mesh(mesh)
     bm.free()
     for face in mesh.polygons:
@@ -95,9 +99,12 @@ def stroke(name, color, points, origin, closed=False, normal=(0, 0, 1)):
     return loft(name, color, origin, rings, closed)
 
 
-def lip_or_brow(name, color, origin, width, radius, slope=0, bend=0, curve=0):
+def lip_or_brow(name, color, origin, width, radius, slope=0, bend=0, curve=0, rounded=False):
     x, y, z = origin
     ends = [(1, 0.32), (0.98, 0.74), (0.9, 1), (0.73, 1), (0.38, 1)]
+    if rounded:
+        edge = 2 * radius / width
+        ends = [(1 - edge * (1 - cos(t)), sin(t)) for t in (0.17, 0.53, 0.99, pi / 2)]
     points = [(-t, r) for t, r in ends] + [(0, 1)] + ends[::-1]
     stroke(
         name,
@@ -117,6 +124,12 @@ def contour(a, y, rx, front, back):
         y,
         (front + back) / 2 + (front - back) / 2 * signed_power(cos(a), 0.66),
     )
+
+
+def skull(profile, fit_scale):
+    face = loft("face", SKIN, (0, 0, -81), [[contour(a, *row) for a in angles(24)] for row in profile])
+    face["metresPerUnit"] = 0.26
+    face["fitScale"] = fit_scale
 
 
 def head(rawls):
@@ -148,10 +161,8 @@ def head(rawls):
         (134, 42, -33, -129),
         (137, 17, -61, -103),
     ]
-    face = loft("face", SKIN, (0, 0, -81), [[contour(a, *row) for a in angles(24)] for row in profile])
-    face["metresPerUnit"] = 0.26
     # The close-cropped hair needs more clearance around the wearer's temples.
-    face["fitScale"] = 1.065 if rawls else 1.135
+    skull(profile, 1.065 if rawls else 1.135)
 
 
 def features(rawls):
@@ -283,6 +294,133 @@ def hair(rawls):
     )
 
 
+def peruke(*, in_the_round=False):
+    """Sweep the crown from the hairline to the nape, with a soft side part."""
+    # Depth, width, top and bottom of each section, setback at temples, comb direction.
+    sections = [
+        (-42, 56, 89, 34, 10, -25),
+        (-19, 74, 103, 35, 25, -34),
+        (-10, 78, 111, 33, 21, -34),
+        (-8, 81, 120, 28, 24, -28),
+        (-14, 84, 131, 22, 26, -16),
+        (-27, 89, 143, 11, 27, -2),
+        (-48, 94, 152, -11, 20, 10),
+        (-75, 97, 155, -40, 13, 20),
+        (-101, 98, 154, -66, 5, 21),
+        (-128, 98, 148, -77, -3, 18),
+        (-153, 94, 135, -80, -11, 11),
+        (-171, 82, 113, -79, -15, 3),
+        (-183, 65, 89, -67, -12, -3),
+        (-190, 39, 62, -47, -6, -8),
+        (-193, 18, 39, -20, -2, -11),
+    ]
+    if in_the_round:
+        # On a rotating bust the back is visible. Close the swept locks at the nape.
+        sections.append((-194, 6, 19, -1, 0, -11))
+    rings = []
+    for z, width, top, bottom, bow, comb in sections:
+        ring = []
+        for a in angles(80):
+            u, c = sin(a), cos(a)
+            x = width * u
+            y = (top + bottom + (top - bottom) * signed_power(c, 0.68)) / 2
+            # Broad, curved ridges flow back from the slightly off-center part.
+            wave = (1 + cos((x - comb + 8 * u**2) * tau / 58)) / 2
+            lock = (wave**0.37 - 0.55) * max(0, c)
+            if in_the_round:
+                lock *= max(0, min(1, (190 + z) / 42))
+            fringe = max(0, 1 + z / 38)
+            y += lock * (18 - fringe * 13) + fringe * 9 * sin(pi * u) ** 2
+            front = z - bow * u**2 + lock * (16 - fringe * 11)
+            ring.append((x, y, front))
+        rings.append(ring)
+    crown = loft("hairtop", POWDER, (0, 0, -81), rings)
+
+    # Taper the groove where the roll turns in on itself at the temple.
+    def roll(side, x, y, z, r, slope):
+        rings = []
+        for radius, depth in [
+            (0.12, 0.89),
+            (0.27, 0.87),
+            (0.32, 0.66),
+            (0.36, 0.67),
+            (0.48, 0.91),
+            (0.65, 0.92),
+            (0.88, 0.72),
+            (1.02, 0.36),
+            (1.08, -0.27),
+            (1.15, -1.78),
+            (1.05, -3.20),
+            (0.74, -4.18),
+            (0.23, -4.66),
+        ]:
+            ring = []
+            for a in angles(16):
+                curl = max(0, 1 - radius) if depth > 0 else 0
+                turn = ((a + 2.4 + 0.04 * slope) % tau) / tau
+                groove = min(1, 4 * min(turn, 1 - turn)) ** 2
+                d = depth + min(1, 2 * curl) * (1 - groove) * (0.98 - depth)
+                t = max(0, -depth) / 4.66
+                arc = radius * (1 + 1.9 * curl * (turn - 0.5) * groove)
+                dx = r * (arc * cos(a) - 0.22 * curl + 0.34 * sin(pi * t) - 1.55 * t * t)
+                dy = r * (arc * sin(a) - 0.10 * curl) + slope * t + sin(pi * t) * 7
+                ring.append((side * (x + dx), y + dy, z + r * d - 0.38 * dx))
+            rings.append(ring)
+        return loft("Roll", POWDER, (0, 0, -81), rings)
+
+    locks = [
+        (91, 77, -39, 24, 19),
+        (97, 36, -34, 26, 10),
+        (99, -6, -61, 26, -1),
+        (93, -44, -65, 24, -7),
+    ]
+    # One pivot keeps the entire wig fitted when the jaw opens.
+    bpy.ops.object.select_all(action="DESELECT")
+    for side in (-1, 1):
+        for section in locks:
+            roll(side, *section).select_set(True)
+    crown.select_set(True)
+    bpy.context.view_layer.objects.active = crown
+    bpy.ops.object.join()
+
+
+def rousseau(*, in_the_round=False):
+    # Gallery bust proportions relative to the eye line, scaled to the wearable heads.
+    skull(
+        [
+            (-128, 18, -24, -113),
+            (-122, 42, -13, -133),
+            (-104, 65, -4, -145),
+            (-81, 78, 2, -155),
+            (-47, 81, 5, -159),
+            (-12, 82, 6, -161),
+            (29, 85, 7, -163),
+            (61, 86, 8, -164),
+            (82, 83, 5, -161),
+            (100, 74, -4, -152),
+            (116, 57, -21, -135),
+            (126, 31, -47, -109),
+        ],
+        1.09,
+    )
+    for sign, side in [(-1, "Right"), (1, "Left")]:
+        oval("ear" + side, (0.935, 0.391, 0.271), (sign * 80, -9, -34), 15, 17, 16)
+        oval("eye" + side, EYE, (sign * 39, 0, 0), 10.7, 11.2, 10.7)
+        lip_or_brow("eyebrow" + side, POWDER, (sign * 39, 31, 4.2), 50, 10.4, curve=3.2, rounded=True)
+        oval("nostril" + side, CORAL, (sign * 17.5, -26, 7.8), 6.7, 9.8, 9)
+    oval("nose", CORAL, (0, -6, 9), 16, 39, 19, 0.32)
+    lip_or_brow("mouth", CORAL, (0, -71, 2.8), 45, 6.9, curve=1.3, rounded=True)
+    for part, y in [("wrinkletop", 73), ("wrinklebottom", 58)]:
+        line = []
+        for i in range(-8, 9):
+            t = i / 8
+            height = y - 3.5 * cos(4.5 * t)
+            depth = 6.4 - 8 * abs(t) ** 2.5 - 0.13 * max(0, height - 63)
+            line.append((52 * t, height, depth, 2.5 - 2 * t**6))
+        stroke(part, (0.914, 0.367, 0.252), line, (0, y, 5))
+    peruke(in_the_round=in_the_round)
+
+
 def glasses():
     for sign, side in [(-1, "Right"), (1, "Left")]:
         # Soft square acetate frames. A little heavier above the lenses.
@@ -343,12 +481,15 @@ def puff_cheeks(obj):
 def build(folder, name):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     material.cache_clear()
-    rawls = name == "rawls"
-    head(rawls)
-    hair(rawls)
-    features(rawls)
+    if name == "rousseau":
+        rousseau()
+    else:
+        rawls = name == "rawls"
+        head(rawls)
+        hair(rawls)
+        features(rawls)
     puff_cheeks(bpy.data.objects["face"])
-    if rawls:
+    if name == "rawls":
         puff_cheeks(bpy.data.objects["smileLine"])
         glasses()
     for area in bpy.context.screen.areas:
@@ -375,7 +516,8 @@ def build(folder, name):
     )
 
 
-work = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
-work.mkdir(parents=True, exist_ok=True)
-for mask in ("machiavelli", "rawls"):
-    build(work, mask)
+if __name__ == "__main__":
+    work = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
+    work.mkdir(parents=True, exist_ok=True)
+    for mask in ("machiavelli", "rawls", "rousseau"):
+        build(work, mask)

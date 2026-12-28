@@ -1,0 +1,1410 @@
+[
+  {
+    "slug": "plato-vs-aristotle",
+    "title": "Plato vs Aristotle",
+    "headline": "Plato vs Aristotle: five disagreements, in their own words",
+    "description": "Where Aristotle answers Plato, passage against passage: the Good, knowledge, the soul, the ideal state and poetry. Every quotation is cited and opens in a free ebook with a synced audiobook.",
+    "updated": "2026-12-27",
+    "audio": {
+      "seconds": 445,
+      "version": "70bb217fdcdd"
+    },
+    "sides": [
+      {
+        "name": "Plato",
+        "handle": "plato",
+        "life": "c. 427–347 BCE",
+        "portrait": "/Images/Plato-Ill-small@3x.png",
+        "color": "lightGreen"
+      },
+      {
+        "name": "Aristotle",
+        "handle": "notOnassis",
+        "life": "384–322 BCE",
+        "portrait": "/Images/Aristotle-Ill-small@3x.png",
+        "color": "lightPurple"
+      }
+    ],
+    "intro": [
+      "Aristotle came to Plato’s Academy at about seventeen and stayed some twenty years. Much of what he wrote afterwards takes up a claim from the dialogues and answers it, sometimes naming the dialogue.",
+      "Each section below sets a passage from Plato beside Aristotle’s reply, and says whether Aristotle is addressing Plato openly or not. Plato wrote dialogues, so his lines here are spoken by Socrates."
+    ],
+    "facts": [
+      [
+        "Born",
+        "Athens",
+        "Stagira, in northern Greece"
+      ],
+      [
+        "Teacher",
+        "Socrates",
+        "Plato"
+      ],
+      [
+        "School",
+        "The Academy, founded about 387 BCE",
+        "The Lyceum, founded 335 BCE"
+      ],
+      [
+        "Wrote",
+        "Dialogues",
+        "Treatises, probably from lectures"
+      ],
+      [
+        "In the library",
+        "The Republic, Phaedo, Meno and other dialogues",
+        "Nicomachean Ethics, Politics, Poetics and more"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "the-good",
+        "title": "The Good",
+        "question": "Is there one Good that makes every good thing good?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "the-republic-plato",
+            "place": "Book VII, 517b–c",
+            "text": "in the world of knowledge the idea of good appears last of all, and is seen only with an effort; and, when seen, is also inferred to be the universal author of all things beautiful and right, parent of light and of the lord of light in this visible world, and the immediate source of reason and truth in the intellectual; and that this is the power upon which he who would act rationally either in public or private life must have his eye fixed."
+          },
+          {
+            "side": 1,
+            "work": "nicomachean-ethics-taylor-translation-aristotle",
+            "place": "Book I, chapter 6, 1096a",
+            "text": "such an inquiry as this will be arduous, because the men who have introduced ideas are our friends. But it may perhaps seem to be better, and indeed necessary to the salvation of truth, to subvert the opinions even of our friends. For both being our friends [i. e. Plato and truth,] it is holy to give the preference to truth."
+          },
+          {
+            "side": 1,
+            "work": "nicomachean-ethics-taylor-translation-aristotle",
+            "place": "Book I, chapter 6, 1097a",
+            "text": "It is likewise dubious what advantage a weaver or a carpenter would derive to their arts from the knowledge of the good itself; or how he who surveys the idea itself of the good, will become more skilled in medicine, or in commanding an army. For it appears that the physician does not in this way consider health, but that he considers the health of man, and perhaps rather the health of this particular man."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Aristotle is answering the Academy, but says only “our friends”. The bracketed “Plato” is the translator’s.",
+        "stake": "Plato’s Socrates says anyone who would act rationally must keep his eye on the one Good. Aristotle asks what a carpenter or a physician would gain from seeing it: the physician treats this particular man."
+      },
+      {
+        "id": "knowledge",
+        "title": "Knowledge",
+        "question": "Do we recollect what we know, or build it up from the senses?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "meno-plato",
+            "place": "81c–d",
+            "text": "The soul, then, as being immortal, and having been born again many times, and having seen all things that exist, whether in this world or in the world below, has knowledge of them all; and it is no wonder that she should be able to call to remembrance all that she ever knew about virtue, and about everything; for as all nature is akin, and the soul has learned all things; there is no difficulty in her eliciting or as men say learning, out of a single recollection all the rest, if a man is strenuous and does not faint; for all enquiry and all learning is but recollection."
+          },
+          {
+            "side": 1,
+            "work": "posterior-analytics-aristotle",
+            "place": "Book I, chapter 1, 71a",
+            "text": "Still if this be not admitted, the doubt which is mentioned in the Meno will occur, either he will learn nothing, or those things which he knows"
+          },
+          {
+            "side": 1,
+            "work": "posterior-analytics-aristotle",
+            "place": "Book II, chapter 19, 100a",
+            "text": "From sense, therefore, as we say, memory is produced, but from repeated remembrance of the same thing, we get experience, for many remembrances in number constitute one experience."
+          },
+          {
+            "side": 1,
+            "work": "posterior-analytics-aristotle",
+            "place": "Book II, chapter 19, 100a",
+            "text": "Neither, therefore, are definite habits inherent, nor are they produced from other habits more known, but from sensible perception, as when a flight occurs in battle, if one soldier makes a stand, another stands, and then another, until the fight is restored."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Aristotle names the Meno and its puzzle about learning.",
+        "stake": "Both are answering the same puzzle: how can you look for something you do not already know? The Meno says the soul knew it before birth. Aristotle says knowledge is not inborn; it gathers from perception, the way a routed army re-forms once one soldier stands."
+      },
+      {
+        "id": "the-soul",
+        "title": "The soul",
+        "question": "Can the soul exist apart from the body?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "phaedo-plato",
+            "place": "80a–b",
+            "text": "the soul is in the very likeness of the divine, and immortal, and intellectual, and uniform, and indissoluble, and unchangeable; and that the body is in the very likeness of the human, and mortal, and unintellectual, and multiform, and dissoluble, and changeable."
+          },
+          {
+            "side": 1,
+            "work": "de-anima-on-the-soul-aristotle",
+            "place": "Book II, chapter 1, 412b",
+            "text": "the soul will be the first actuality of a natural body furnished with organs. Hence there is no need to enquire whether soul and body are one, any more than whether the wax and the imprint are one"
+          },
+          {
+            "side": 1,
+            "work": "de-anima-on-the-soul-aristotle",
+            "place": "Book II, chapter 1, 413a",
+            "text": "Now it needs no proof that the soul—or if it is divisible into parts, certain of its parts—cannot be separated from the body, for there are cases where the actuality belongs to the parts themselves. There is, however, no reason why some parts should not be separated, if they are not the actualities of any body whatever."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Aristotle does not name Plato in these lines.",
+        "stake": "In the Phaedo the soul is a different kind of thing from the body and survives it. For Aristotle the soul is what makes a body a living one, so asking whether the two are one is like asking about wax and its imprint. He leaves a door open: a part that is the actuality of no body might be separable."
+      },
+      {
+        "id": "the-state",
+        "title": "The ideal state",
+        "question": "Should a city be as unified as possible?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "the-republic-plato",
+            "place": "Book V, 462a–b",
+            "text": "Can there be any greater evil than discord and distraction and plurality where unity ought to reign? or any greater good than the bond of unity?"
+          },
+          {
+            "side": 1,
+            "work": "politics-jowett-translation-aristotle",
+            "place": "Book II, part 2, 1261a",
+            "text": "Is it not obvious that a state may at length attain such a degree of unity as to be no longer a state? since the nature of a state is to be a plurality, and in tending to greater unity, from being a state, it becomes a family, and from being a family, an individual"
+          },
+          {
+            "side": 1,
+            "work": "politics-jowett-translation-aristotle",
+            "place": "Book II, part 3, 1261b",
+            "text": "For that which is common to the greatest number has the least care bestowed upon it. Every one thinks chiefly of his own, hardly at all of the common interest; and only when he is himself concerned as an individual."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Aristotle names his target: wives, children and property held in common, “as Socrates proposes in the Republic of Plato”.",
+        "stake": "The Republic has its guardians share wives, children and property so that everyone says “mine” of the same things. Aristotle makes two objections: a city is by nature many, not one, and what belongs to everyone is looked after by no one."
+      },
+      {
+        "id": "poetry",
+        "title": "Poetry",
+        "question": "Does imitation take us away from the truth, or towards it?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "the-republic-plato",
+            "place": "Book X, 597e",
+            "text": "And the tragic poet is an imitator, and therefore, like all other imitators, he is thrice removed from the king and from the truth?"
+          },
+          {
+            "side": 1,
+            "work": "aristotle-on-the-art-of-poetry",
+            "place": "Chapter 4, 1448b",
+            "text": "Imitation is natural to man from childhood, one of his advantages over the lower animals being this, that he is the most imitative creature in the world, and learns at first by imitation."
+          },
+          {
+            "side": 1,
+            "work": "aristotle-on-the-art-of-poetry",
+            "place": "Chapter 9, 1451b",
+            "text": "Hence poetry is something more philosophic and of graver import than history, since its statements are of the nature rather of universals, whereas those of history are singulars."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "The Poetics never names Plato.",
+        "stake": "In the Republic a poem copies things that are themselves copies of the Forms, so it stands third from the truth. Aristotle treats imitation as how people first learn, and says poetry deals in universals, which puts it closer to philosophy than history is."
+      }
+    ],
+    "debate": {
+      "first": "Plato",
+      "second": "Aristotle",
+      "question": "Is there one Good behind every good thing?"
+    },
+    "works": [
+      {
+        "slug": "the-republic-plato",
+        "side": 0,
+        "title": "The Republic",
+        "translator": "Benjamin Jowett",
+        "bookId": 1497,
+        "audiobookId": "2707"
+      },
+      {
+        "slug": "phaedo-plato",
+        "side": 0,
+        "title": "Phaedo",
+        "translator": "Benjamin Jowett",
+        "bookId": 1658,
+        "audiobookId": "4421"
+      },
+      {
+        "slug": "meno-plato",
+        "side": 0,
+        "title": "Meno",
+        "translator": "Benjamin Jowett",
+        "bookId": 1643,
+        "audiobookId": "5566"
+      },
+      {
+        "slug": "nicomachean-ethics-taylor-translation-aristotle",
+        "side": 1,
+        "title": "Nicomachean Ethics",
+        "translator": "Thomas Taylor",
+        "bookId": 9000052,
+        "audiobookId": "3733"
+      },
+      {
+        "slug": "politics-jowett-translation-aristotle",
+        "side": 1,
+        "title": "Politics",
+        "translator": "Benjamin Jowett",
+        "bookId": 9000051,
+        "audiobookId": "1360"
+      },
+      {
+        "slug": "posterior-analytics-aristotle",
+        "side": 1,
+        "title": "Posterior Analytics",
+        "translator": "Octavius Freire Owen",
+        "bookId": 9000035,
+        "audiobookId": "4733"
+      },
+      {
+        "slug": "de-anima-on-the-soul-aristotle",
+        "side": 1,
+        "title": "De Anima",
+        "translator": "R. D. Hicks",
+        "bookId": 9000026,
+        "audiobookId": "5726"
+      },
+      {
+        "slug": "aristotle-on-the-art-of-poetry",
+        "side": 1,
+        "title": "Poetics",
+        "translator": "Ingram Bywater",
+        "bookId": 6763,
+        "audiobookId": "240"
+      }
+    ]
+  },
+  {
+    "slug": "hobbes-vs-locke",
+    "title": "Hobbes vs Locke",
+    "headline": "Hobbes vs Locke: five disagreements, in their own words",
+    "description": "Leviathan against the Second Treatise, passage against passage: the state of nature, right and wrong, property, the sovereign’s power and rebellion. Every quotation is cited and opens in a free ebook with a synced audiobook.",
+    "updated": "2026-12-27",
+    "audio": {
+      "seconds": 398,
+      "version": "c8502fc10508"
+    },
+    "sides": [
+      {
+        "name": "Thomas Hobbes",
+        "handle": "Calvin_n_ThomasHobbes",
+        "life": "1588–1679",
+        "portrait": "/Images/Thomas-Hobbes-Ill-small@3x.png",
+        "color": "lightOrange"
+      },
+      {
+        "name": "John Locke",
+        "handle": "LockedDown",
+        "life": "1632–1704",
+        "portrait": "/Images/John-Locke-Ill-small@3x.png",
+        "color": "lightBlue"
+      }
+    ],
+    "intro": [
+      "Hobbes published Leviathan in 1651, at the end of the English Civil War. Locke’s Second Treatise appeared in 1689, the year after the king was driven out. Both start from people living with no government and ask what they would agree to.",
+      "Locke never names Hobbes in the Second Treatise; the opponent he names is Sir Robert Filmer. So the passages below are set side by side as two answers to the same questions, and each section says how close Locke comes to answering Hobbes. Leviathan keeps its 1651 spelling."
+    ],
+    "facts": [
+      [
+        "Born",
+        "Westport, near Malmesbury, Wiltshire",
+        "Wrington, Somerset"
+      ],
+      [
+        "Studied at",
+        "Magdalen Hall, Oxford",
+        "Christ Church, Oxford"
+      ],
+      [
+        "Main political work",
+        "Leviathan, 1651",
+        "Two Treatises of Government, 1689"
+      ],
+      [
+        "Written against the background of",
+        "The English Civil War",
+        "The struggle over the succession that ended in the Revolution of 1688"
+      ],
+      [
+        "In the library",
+        "Leviathan, De Cive and six volumes of the English Works",
+        "Second Treatise, the Essay Concerning Human Understanding and A Letter Concerning Toleration"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "state-of-nature",
+        "title": "The state of nature",
+        "question": "Is life without government a war?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "leviathan-thomas-hobbes",
+            "place": "Part I, chapter 13",
+            "text": "Hereby it is manifest, that during the time men live without a common Power to keep them all in awe, they are in that condition which is called Warre; and such a warre, as is of every man, against every man."
+          },
+          {
+            "side": 0,
+            "work": "leviathan-thomas-hobbes",
+            "place": "Part I, chapter 13",
+            "text": "and which is worst of all, continuall feare, and danger of violent death; And the life of man, solitary, poore, nasty, brutish, and short."
+          },
+          {
+            "side": 1,
+            "work": "second-treatise-of-government-john-locke",
+            "place": "Chapter III, section 19",
+            "text": "And here we have the plain difference between the state of nature and the state of war, which however some men have confounded, are as far distant, as a state of peace, good will, mutual assistance and preservation, and a state of enmity, malice, violence and mutual destruction, are one from another. Men living together according to reason, without a common superior on earth, with authority to judge between them, is properly the state of nature."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Locke says only “some men” have confused the two states. Readers have usually taken that to mean Hobbes.",
+        "stake": "For Hobbes, having no common power over us is already war, even when no one is fighting. Locke separates the two: people can live together by reason with no ruler, and war begins only when someone uses force."
+      },
+      {
+        "id": "right-and-wrong",
+        "title": "Right and wrong",
+        "question": "Is anything unjust before there is a government?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "leviathan-thomas-hobbes",
+            "place": "Part I, chapter 13",
+            "text": "To this warre of every man against every man, this also is consequent; that nothing can be Unjust. The notions of Right and Wrong, Justice and Injustice have there no place. Where there is no common Power, there is no Law: where no Law, no Injustice."
+          },
+          {
+            "side": 1,
+            "work": "second-treatise-of-government-john-locke",
+            "place": "Chapter II, section 6",
+            "text": "The state of nature has a law of nature to govern it, which obliges every one: and reason, which is that law, teaches all mankind, who will but consult it, that being all equal and independent, no one ought to harm another in his life, health, liberty, or possessions"
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Locke does not mention Hobbes here.",
+        "stake": "Hobbes makes justice depend on a power that can enforce it. Locke says a law binds everyone before any government exists, and that reason is enough to find it."
+      },
+      {
+        "id": "property",
+        "title": "Property",
+        "question": "Does property come before the state, or from it?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "leviathan-thomas-hobbes",
+            "place": "Part I, chapter 13",
+            "text": "It is consequent also to the same condition, that there be no Propriety, no Dominion, no Mine and Thine distinct; but onely that to be every mans that he can get; and for so long, as he can keep it."
+          },
+          {
+            "side": 0,
+            "work": "leviathan-thomas-hobbes",
+            "place": "Part II, chapter 24",
+            "text": "Seeing therefore the Introduction of Propriety is an effect of Common-wealth; which can do nothing but by the Person that Represents it, it is the act onely of the Soveraign"
+          },
+          {
+            "side": 1,
+            "work": "second-treatise-of-government-john-locke",
+            "place": "Chapter V, section 27",
+            "text": "Though the earth, and all inferior creatures, be common to all men, yet every man has a property in his own person: this no body has any right to but himself. The labour of his body, and the work of his hands, we may say, are properly his. Whatsoever then he removes out of the state that nature hath provided, and left it in, he hath mixed his labour with, and joined to it something that is his own, and thereby makes it his property."
+          },
+          {
+            "side": 1,
+            "work": "second-treatise-of-government-john-locke",
+            "place": "Chapter IX, section 124",
+            "text": "The great and chief end, therefore, of men’s uniting into commonwealths, and putting themselves under government, is the preservation of their property."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Locke does not mention Hobbes here.",
+        "stake": "In Leviathan nothing is yours until a sovereign says so, which is why the sovereign may decide who owns what. Locke has people owning what they have worked on before any government exists, and setting up government to protect it."
+      },
+      {
+        "id": "sovereign-power",
+        "title": "The sovereign’s power",
+        "question": "Should the ruler’s power have limits?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "leviathan-thomas-hobbes",
+            "place": "Part II, chapter 20",
+            "text": "the Soveraign Power, whether placed in One Man, as in Monarchy, or in one Assembly of men, as in Popular, and Aristocraticall Common-wealths, is as great, as possibly men can be imagined to make it. And though of so unlimited a Power, men may fancy many evill consequences, yet the consequences of the want of it, which is perpetuall warre of every man against his neighbour, are much worse."
+          },
+          {
+            "side": 1,
+            "work": "second-treatise-of-government-john-locke",
+            "place": "Chapter VII, section 93",
+            "text": "This is to think, that men are so foolish, that they take care to avoid what mischiefs may be done them by pole-cats, or foxes; but are content, nay, think it safety, to be devoured by lions."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Locke is attacking absolute monarchy in general. This is the argument Hobbes makes for it.",
+        "stake": "Hobbes accepts unlimited power because the alternative is war. Locke answers that a ruler above the law is a worse danger than one’s neighbours: escaping polecats and foxes by handing oneself to a lion."
+      },
+      {
+        "id": "rebellion",
+        "title": "Rebellion",
+        "question": "May the people remove their ruler?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "leviathan-thomas-hobbes",
+            "place": "Part II, chapter 18",
+            "text": "And therefore, they that are subjects to a Monarch, cannot without his leave cast off Monarchy, and return to the confusion of a disunited Multitude; nor transferre their Person from him that beareth it, to another Man, or other Assembly of men"
+          },
+          {
+            "side": 1,
+            "work": "second-treatise-of-government-john-locke",
+            "place": "Chapter XIX, section 222",
+            "text": "whenever the legislators endeavour to take away, and destroy the property of the people, or to reduce them to slavery under arbitrary power, they put themselves into a state of war with the people, who are thereupon absolved from any farther obedience, and are left to the common refuge, which God hath provided for all men, against force and violence."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Locke does not mention Hobbes here.",
+        "stake": "For Hobbes the subjects made their agreement with one another, not with the sovereign, so nothing the sovereign does can release them. For Locke power is held in trust; rulers who break the trust have made war on the people and are owed no obedience."
+      }
+    ],
+    "debate": {
+      "first": "Thomas Hobbes",
+      "second": "John Locke",
+      "question": "Is life without government a war of all against all?"
+    },
+    "works": [
+      {
+        "slug": "leviathan-thomas-hobbes",
+        "side": 0,
+        "title": "Leviathan",
+        "bookId": 3207,
+        "audiobookId": "875"
+      },
+      {
+        "slug": "second-treatise-of-government-john-locke",
+        "side": 1,
+        "title": "Second Treatise of Government",
+        "bookId": 7370,
+        "audiobookId": "2361"
+      }
+    ]
+  },
+  {
+    "slug": "kant-vs-mill",
+    "title": "Kant vs Mill",
+    "headline": "Kant vs Mill: five disagreements, in their own words",
+    "description": "Kant’s ethics of duty against Mill’s Utilitarianism, passage against passage: what makes an act right, motive, happiness, the universal law and lying. Every quotation is cited and opens in a free ebook with a synced audiobook.",
+    "updated": "2026-12-27",
+    "audio": {
+      "seconds": 567,
+      "version": "a627b285a587"
+    },
+    "sides": [
+      {
+        "name": "Immanuel Kant",
+        "handle": "immaculateImmanuel",
+        "life": "1724–1804",
+        "portrait": "/Images/Immanuel-Kant-Ill-small@3x.png",
+        "color": "lightRed"
+      },
+      {
+        "name": "John Stuart Mill",
+        "handle": "jsm",
+        "life": "1806–1873",
+        "portrait": "/Images/John-Stuart-Mill-Ill-small@3x.png",
+        "color": "lightGreen"
+      }
+    ],
+    "intro": [
+      "Kant published his main work on ethics in 1785 and died in 1804, two years before Mill was born. Mill’s Utilitarianism appeared in 1861. So the argument runs one way: Mill can answer Kant, and twice does so by name, while Kant can only answer the older idea that morality rests on happiness.",
+      "Each section below sets a passage from Kant beside one from Mill, and says whether Mill is answering Kant openly or not. Kant is quoted in Thomas Kingsmill Abbott’s translation, which calls the Groundwork the Fundamental Principles of the Metaphysic of Morals. Mill calls the same book the Metaphysics of Ethics."
+    ],
+    "facts": [
+      [
+        "Born",
+        "Königsberg, Prussia",
+        "Pentonville, London"
+      ],
+      [
+        "Educated",
+        "University of Königsberg",
+        "At home, by his father James Mill"
+      ],
+      [
+        "Earned a living as",
+        "Professor of logic and metaphysics at Königsberg",
+        "An official of the East India Company"
+      ],
+      [
+        "Main work on ethics",
+        "Groundwork of the Metaphysic of Morals, 1785",
+        "Utilitarianism, 1861"
+      ],
+      [
+        "In the library",
+        "The three Critiques, the Groundwork, the Prolegomena, Perpetual Peace and the essay on lying",
+        "Utilitarianism, On Liberty, The Subjection of Women, A System of Logic and the Autobiography"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "what-makes-an-act-right",
+        "title": "What makes an act right",
+        "question": "Is an act right because of the will behind it or the happiness it brings?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "fundamental-principles-of-the-metaphysic-of-morals-immanuel-kant",
+            "place": "First section",
+            "text": "Nothing can possibly be conceived in the world, or even out of it, which can be called good, without qualification, except a good will."
+          },
+          {
+            "side": 0,
+            "work": "fundamental-principles-of-the-metaphysic-of-morals-immanuel-kant",
+            "place": "First section",
+            "text": "A good will is good not because of what it performs or effects, not by its aptness for the attainment of some proposed end, but simply by virtue of the volition; that is, it is good in itself, and considered by itself is to be esteemed much higher than all that can be brought about by it in favour of any inclination, nay even of the sum total of all inclinations."
+          },
+          {
+            "side": 1,
+            "work": "utilitarianism-john-stuart-mill",
+            "place": "Chapter 2",
+            "text": "The creed which accepts as the foundation of morals, Utility, or the Greatest Happiness Principle, holds that actions are right in proportion as they tend to promote happiness, wrong as they tend to produce the reverse of happiness. By happiness is intended pleasure, and the absence of pain; by unhappiness, pain, and the privation of pleasure."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Mill is stating his own principle here, not answering Kant.",
+        "stake": "Kant looks for what is good whatever comes of it, and finds only the good will. Mill measures an act by what it tends to produce: more happiness, or less."
+      },
+      {
+        "id": "motive",
+        "title": "Motive",
+        "question": "Does it matter why you did the right thing?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "fundamental-principles-of-the-metaphysic-of-morals-immanuel-kant",
+            "place": "First section",
+            "text": "Thus the moral worth of an action does not lie in the effect expected from it, nor in any principle of action which requires to borrow its motive from this expected effect."
+          },
+          {
+            "side": 0,
+            "work": "fundamental-principles-of-the-metaphysic-of-morals-immanuel-kant",
+            "place": "First section",
+            "text": "Put the case that the mind of that philanthropist were clouded by sorrow of his own, extinguishing all sympathy with the lot of others, and that, while he still has the power to benefit others in distress, he is not touched by their trouble because he is absorbed with his own; and now suppose that he tears himself out of this dead insensibility, and performs the action without any inclination to it, but simply from duty, then first has his action its genuine moral worth."
+          },
+          {
+            "side": 1,
+            "work": "utilitarianism-john-stuart-mill",
+            "place": "Chapter 2",
+            "text": "utilitarian moralists have gone beyond almost all others in affirming that the motive has nothing to do with the morality of the action, though much with the worth of the agent. He who saves a fellow creature from drowning does what is morally right, whether his motive be duty, or the hope of being paid for his trouble: he who betrays the friend that trusts him, is guilty of a crime, even if his object be to serve another friend to whom he is under greater obligations."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Mill is answering critics of utilitarianism in general. He does not name Kant here.",
+        "stake": "For Kant the same kind act has moral worth only when it is done from duty; done from sympathy it deserves praise but not esteem. Mill splits the question in two: the motive tells you about the person, and the result tells you whether the act was right."
+      },
+      {
+        "id": "happiness",
+        "title": "Happiness",
+        "question": "Can happiness be the foundation of morality?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "fundamental-principles-of-the-metaphysic-of-morals-immanuel-kant",
+            "place": "Second section",
+            "text": "happiness is not an ideal of reason but of imagination, resting solely on empirical grounds, and it is vain to expect that these should define an action by which one could attain the totality of a series of consequences which is really endless."
+          },
+          {
+            "side": 0,
+            "work": "the-critique-of-practical-reason-immanuel-kant",
+            "place": "Book I, chapter 1, Theorem IV, Remark II",
+            "text": "The principle of happiness may, indeed, furnish maxims, but never such as would be competent to be laws of the will, even if universal happiness were made the object."
+          },
+          {
+            "side": 1,
+            "work": "utilitarianism-john-stuart-mill",
+            "place": "Chapter 2",
+            "text": "I must again repeat, what the assailants of utilitarianism seldom have the justice to acknowledge, that the happiness which forms the utilitarian standard of what is right in conduct, is not the agent’s own happiness, but that of all concerned. As between his own happiness and that of others, utilitarianism requires him to be as strictly impartial as a disinterested and benevolent spectator."
+          },
+          {
+            "side": 1,
+            "work": "utilitarianism-john-stuart-mill",
+            "place": "Chapter 4",
+            "text": "No reason can be given why the general happiness is desirable, except that each person, so far as he believes it to be attainable, desires his own happiness. This, however, being a fact, we have not only all the proof which the case admits of, but all which it is possible to require, that happiness is a good: that each person’s happiness is a good to that person, and the general happiness, therefore, a good to the aggregate of all persons."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Kant was writing against earlier moralists, and Mill does not name him here. But Kant had already allowed for the move Mill makes: “even if universal happiness were made the object”.",
+        "stake": "Kant’s objection is that nobody can say for certain what will make them happy, so happiness can give advice but never a law that binds everyone. Mill answers that the standard is everyone’s happiness, not one’s own, and that the only evidence anything is desirable is that people do desire it."
+      },
+      {
+        "id": "universal-law",
+        "title": "The universal law",
+        "question": "Does Kant’s test work without counting consequences?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "fundamental-principles-of-the-metaphysic-of-morals-immanuel-kant",
+            "place": "Second section",
+            "text": "There is therefore but one categorical imperative, namely, this: Act only on that maxim whereby thou canst at the same time will that it should become a universal law."
+          },
+          {
+            "side": 1,
+            "work": "utilitarianism-john-stuart-mill",
+            "place": "Chapter 1",
+            "text": "This remarkable man, whose system of thought will long remain one of the landmarks in the history of philosophical speculation, does, in the treatise in question, lay down an universal first principle as the origin and ground of moral obligation; it is this:—‘So act, that the rule on which thou actest would admit of being adopted as a law by all rational beings.’ But when he begins to deduce from this precept any of the actual duties of morality, he fails, almost grotesquely, to show that there would be any contradiction, any logical (not to say physical) impossibility, in the adoption by all rational beings of the most outrageously immoral rules of conduct. All he shows is that the consequences of their universal adoption would be such as no one would choose to incur."
+          },
+          {
+            "side": 1,
+            "work": "utilitarianism-john-stuart-mill",
+            "place": "Chapter 5",
+            "text": "To give any meaning to Kant’s principle, the sense put upon it must be, that we ought to shape our conduct by a rule which all rational beings might adopt with benefit to their collective interest."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Mill names Kant and the Groundwork in chapter 1, and returns to him by name in chapter 5.",
+        "stake": "Kant’s test asks whether you could will your rule to be everyone’s. Mill’s reply is that nothing stops a bad rule from being everyone’s except how badly things would go, so the test is quietly counting consequences. On his reading Kant is a utilitarian without saying so."
+      },
+      {
+        "id": "lying",
+        "title": "Lying",
+        "question": "May you lie to save someone from harm?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "on-a-supposed-right-to-tell-lies-from-benevolent-motives-immanuel-kant",
+            "place": "1797",
+            "text": "It is possible that whilst you have honestly answered Yes to the murderer’s question, whether his intended victim is in the house, the latter may have gone out unobserved, and so not have come in the way of the murderer, and the deed therefore have not been done; whereas, if you lied and said he was not in the house, and he had really gone out (though unknown to you) so that the murderer met him as he went, and executed his purpose on him, then you might with justice be accused as the cause of his death."
+          },
+          {
+            "side": 0,
+            "work": "on-a-supposed-right-to-tell-lies-from-benevolent-motives-immanuel-kant",
+            "place": "1797",
+            "text": "To be truthful (honest) in all declarations is therefore a sacred unconditional command of reason, and not to be limited by any expediency."
+          },
+          {
+            "side": 1,
+            "work": "utilitarianism-john-stuart-mill",
+            "place": "Chapter 2",
+            "text": "Yet that even this rule, sacred as it is, admits of possible exceptions, is acknowledged by all moralists; the chief of which is when the withholding of some fact (as of information from a male-factor, or of bad news from a person dangerously ill) would preserve some one (especially a person other than oneself) from great and unmerited evil, and when the withholding can only be effected by denial."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Mill does not name Kant, but his first example, keeping information from a malefactor, is the case Kant argues here. Kant is replying to Benjamin Constant.",
+        "stake": "Both call truthfulness sacred. Kant allows no exception, even for a murderer asking where your friend is: you cannot know how things will turn out, and if you lie you answer for whatever follows. Mill permits the lie when it is the only way to save someone from great and undeserved harm, and leaves utility to mark where the exception ends."
+      }
+    ],
+    "debate": {
+      "first": "Immanuel Kant",
+      "second": "John Stuart Mill",
+      "question": "Is an act right because of its motive or its results?"
+    },
+    "works": [
+      {
+        "slug": "fundamental-principles-of-the-metaphysic-of-morals-immanuel-kant",
+        "side": 0,
+        "title": "Fundamental Principles of the Metaphysic of Morals",
+        "translator": "Thomas Kingsmill Abbott",
+        "bookId": 5682,
+        "audiobookId": "508"
+      },
+      {
+        "slug": "the-critique-of-practical-reason-immanuel-kant",
+        "side": 0,
+        "title": "The Critique of Practical Reason",
+        "translator": "Thomas Kingsmill Abbott",
+        "bookId": 5683,
+        "audiobookId": "1664"
+      },
+      {
+        "slug": "on-a-supposed-right-to-tell-lies-from-benevolent-motives-immanuel-kant",
+        "side": 0,
+        "title": "On a Supposed Right to Tell Lies from Benevolent Motives",
+        "translator": "Thomas Kingsmill Abbott",
+        "bookId": 9000073,
+        "audiobookId": "9100015"
+      },
+      {
+        "slug": "utilitarianism-john-stuart-mill",
+        "side": 1,
+        "title": "Utilitarianism",
+        "bookId": 11224,
+        "audiobookId": "868"
+      }
+    ]
+  },
+  {
+    "slug": "hume-vs-kant",
+    "title": "Hume vs Kant",
+    "headline": "Hume vs Kant: five disagreements, in their own words",
+    "description": "Where Kant answers Hume by name, passage against passage: cause and effect, custom, mathematics, metaphysics and God. Every quotation is cited and opens in a free ebook with a synced audiobook.",
+    "updated": "2026-12-27",
+    "audio": {
+      "seconds": 432,
+      "version": "e5d9c683e654"
+    },
+    "sides": [
+      {
+        "name": "David Hume",
+        "handle": "DHume",
+        "life": "1711–1776",
+        "portrait": "/Images/David-Hume-Ill-small@3x.png",
+        "color": "lightBlue"
+      },
+      {
+        "name": "Immanuel Kant",
+        "handle": "immaculateImmanuel",
+        "life": "1724–1804",
+        "portrait": "/Images/Immanuel-Kant-Ill-small@3x.png",
+        "color": "lightRed"
+      }
+    ],
+    "intro": [
+      "Hume published the Enquiry Concerning Human Understanding in 1748 and died in 1776. Kant’s Critique of Pure Reason came out five years later, and in 1783 he wrote the Prolegomena to explain it. There he says it was Hume who set him to work, and he answers him by name.",
+      "Each section below sets a passage from Hume beside Kant’s reply. Hume never saw any of it. In the last section his lines come from a dialogue, where they are spoken by the sceptic Philo."
+    ],
+    "facts": [
+      [
+        "Born",
+        "Edinburgh, Scotland",
+        "Königsberg, Prussia"
+      ],
+      [
+        "Educated",
+        "University of Edinburgh",
+        "University of Königsberg"
+      ],
+      [
+        "Earned a living as",
+        "A librarian, historian and diplomat",
+        "Professor of logic and metaphysics at Königsberg"
+      ],
+      [
+        "Main work on knowledge",
+        "An Enquiry Concerning Human Understanding, 1748",
+        "Critique of Pure Reason, 1781"
+      ],
+      [
+        "In the library",
+        "The Treatise, both Enquiries, the Dialogues and the Essays",
+        "The three Critiques, the Groundwork, the Prolegomena and Perpetual Peace"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "cause-and-effect",
+        "title": "Cause and effect",
+        "question": "Do we ever see one thing make another happen?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "an-enquiry-concerning-human-understanding-david-hume",
+            "place": "Section VII, part 2",
+            "text": "All events seem entirely loose and separate. One event follows another; but we never can observe any tie between them. They seem conjoined, but never connected."
+          },
+          {
+            "side": 1,
+            "work": "kants-prolegomena-to-any-future-metaphysics-immanuel-kant",
+            "place": "Introduction",
+            "text": "I openly confess, the suggestion of David Hume was the very thing, which many years ago first interrupted my dogmatic slumber, and gave my investigations in the field of speculative philosophy quite a new direction. I was far from following him in the conclusions at which he arrived by regarding, not the whole of his problem, but a part, which by itself can give us no information."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Kant names Hume and says this problem is where his own work began.",
+        "stake": "Hume looks for the link between a cause and its effect and finds only one event after another. Kant grants the observation and refuses the conclusion: Hume asked about cause alone, and the same question has to be put to every concept of its kind."
+      },
+      {
+        "id": "custom",
+        "title": "Custom",
+        "question": "Where does the idea of a necessary connection come from?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "an-enquiry-concerning-human-understanding-david-hume",
+            "place": "Section V, part 1",
+            "text": "Custom, then, is the great guide of human life. It is that principle alone which renders our experience useful to us, and makes us expect, for the future, a similar train of events with those which have appeared in the past."
+          },
+          {
+            "side": 1,
+            "work": "kants-prolegomena-to-any-future-metaphysics-immanuel-kant",
+            "place": "Section 30",
+            "text": "This complete (though to its originator unexpected) solution of Hume’s problem rescues for the pure concepts of the understanding their a priori origin, and for the universal laws of nature their validity, as laws of the understanding, yet in such a way as to limit their use to experience, because their possibility depends solely on the reference of the understanding to experience, but with a completely reversed mode of connexion which never occurred to Hume, not by deriving them from experience, but by deriving experience from them."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Kant calls this his solution of “Hume’s problem”.",
+        "stake": "For Hume we expect the future to resemble the past because we are used to it, and that habit is all the idea of cause amounts to. Kant turns the order round: the concept of cause is not learned from experience, because without it there would be no experience to learn from. The price is that it holds only within experience."
+      },
+      {
+        "id": "mathematics",
+        "title": "Mathematics",
+        "question": "Is mathematics true by the meaning of its terms alone?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "an-enquiry-concerning-human-understanding-david-hume",
+            "place": "Section IV, part 1",
+            "text": "All the objects of human reason or enquiry may naturally be divided into two kinds, to wit, Relations of Ideas, and Matters of Fact. Of the first kind are the sciences of Geometry, Algebra, and Arithmetic; and in short, every affirmation which is either intuitively or demonstratively certain."
+          },
+          {
+            "side": 1,
+            "work": "kants-prolegomena-to-any-future-metaphysics-immanuel-kant",
+            "place": "Section 2",
+            "text": "Hume being prompted (a task worthy of a philosopher) to cast his eye over the whole field of a priori cognitions in which human understanding claims such mighty possessions, heedlessly severed from it a whole, and indeed its most valuable, province, viz., pure mathematics; for he thought its nature, or, so to speak, the state-constitution of this empire, depended on totally different principles, namely, on the law of contradiction alone;"
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Kant names Hume and says what he thinks Hume missed.",
+        "stake": "Hume sorts everything we can know into two kinds, and puts mathematics with the truths that thought alone can find. Kant says mathematics tells us something new and is still certain before experience. Had Hume seen that, his doubt about cause would have reached mathematics as well, and he would have had to think again."
+      },
+      {
+        "id": "metaphysics",
+        "title": "Metaphysics",
+        "question": "Should metaphysics be given up?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "an-enquiry-concerning-human-understanding-david-hume",
+            "place": "Section XII, part 3",
+            "text": "If we take in our hand any volume; of divinity or school metaphysics, for instance; let us ask, Does it contain any abstract reasoning concerning quantity or number? No. Does it contain any experimental reasoning concerning matter of fact and existence? No. Commit it then to the flames: for it can contain nothing but sophistry and illusion."
+          },
+          {
+            "side": 1,
+            "work": "kants-prolegomena-to-any-future-metaphysics-immanuel-kant",
+            "place": "Introduction",
+            "text": "he did not suspect such a formal science, but ran his ship ashore, for safety’s sake, landing on scepticism, there to let it lie and rot; whereas my object is rather to give it a pilot, who, by means of safe astronomical principles drawn from a knowledge of the globe, and provided with a complete chart and compass, may steer the ship safely, whither he listeth."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "The “he” is Hume, named in the sentence before.",
+        "stake": "Hume ends the Enquiry by burning the books that fit neither of his two kinds. Kant agrees the old metaphysics failed, but thinks the questions will not go away, so the task is to find out first what reason can and cannot settle."
+      },
+      {
+        "id": "god",
+        "title": "God",
+        "question": "Can reason say anything about God?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "dialogues-concerning-natural-religion-david-hume",
+            "place": "Part 2",
+            "text": "Our ideas reach no further than our experience. We have no experience of divine attributes and operations. I need not conclude my syllogism. You can draw the inference yourself."
+          },
+          {
+            "side": 1,
+            "work": "kants-prolegomena-to-any-future-metaphysics-immanuel-kant",
+            "place": "Section 57",
+            "text": "Hume’s objections to deism are weak, and affect only the proofs, and not the deistic assertion itself. But as regards theism, which depends on a stricter determination of the concept of the Supreme Being which in deism is merely transcendent, they are very strong, and as this concept is formed, in certain (in fact in all common) cases irrefutable."
+          },
+          {
+            "side": 1,
+            "work": "kants-prolegomena-to-any-future-metaphysics-immanuel-kant",
+            "place": "Section 58",
+            "text": "Thus the difficulties which seem to oppose theism disappear by combining with Hume’s principle—“not to carry the use of reason dogmatically beyond the field of all possible experience”—this other principle, which he quite overlooked: “not to consider the field of experience as one which bounds itself in the eye of our reason.”"
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Kant names Hume and, a few lines on, the Dialogues and Philo.",
+        "stake": "Philo argues that since our ideas come from experience, and we have none of God, we can say nothing of what God is like. Kant accepts that we cannot know God, and calls Hume’s objections to the usual picture very strong. But he holds that reason is still driven to think of something beyond experience, and may do so by analogy."
+      }
+    ],
+    "debate": {
+      "first": "David Hume",
+      "second": "Immanuel Kant",
+      "question": "Can we know that every event has a cause?"
+    },
+    "works": [
+      {
+        "slug": "an-enquiry-concerning-human-understanding-david-hume",
+        "side": 0,
+        "title": "An Enquiry Concerning Human Understanding",
+        "bookId": 9662,
+        "audiobookId": "944"
+      },
+      {
+        "slug": "dialogues-concerning-natural-religion-david-hume",
+        "side": 0,
+        "title": "Dialogues Concerning Natural Religion",
+        "bookId": 4583,
+        "audiobookId": "1093"
+      },
+      {
+        "slug": "kants-prolegomena-to-any-future-metaphysics-immanuel-kant",
+        "side": 1,
+        "title": "Prolegomena to Any Future Metaphysics",
+        "translator": "Paul Carus",
+        "bookId": 52821,
+        "audiobookId": "11762"
+      }
+    ]
+  },
+  {
+    "slug": "nietzsche-vs-schopenhauer",
+    "title": "Nietzsche vs Schopenhauer",
+    "headline": "Nietzsche vs Schopenhauer: five disagreements, in their own words",
+    "description": "Where Nietzsche turns on his teacher, passage against passage: the will, pity, beauty, tragedy and the denial of life. Every quotation is cited and opens in a free ebook with a synced audiobook.",
+    "updated": "2026-12-27",
+    "audio": {
+      "seconds": 468,
+      "version": "c064eeff4f46"
+    },
+    "sides": [
+      {
+        "name": "Friedrich Nietzsche",
+        "handle": "overman",
+        "life": "1844–1900",
+        "portrait": "/Images/Friedrich-Nietzsche-Ill-small@3x.png",
+        "color": "lightOrange"
+      },
+      {
+        "name": "Arthur Schopenhauer",
+        "handle": "grumpy",
+        "life": "1788–1860",
+        "portrait": "/Images/Arthur-Schopenhauer-Ill-small@3x.png",
+        "color": "lightPink"
+      }
+    ],
+    "intro": [
+      "Schopenhauer died in 1860, when Nietzsche was fifteen. Five years later Nietzsche found The World as Will and Idea in a Leipzig bookshop, and for a decade he wrote as a follower. Then he turned. His later books argue with the man he still called his “great teacher”, and they do it by name.",
+      "Each section below gives Schopenhauer first and then Nietzsche’s answer. Schopenhauer never read a word of it."
+    ],
+    "facts": [
+      [
+        "Born",
+        "Röcken, Saxony",
+        "Danzig"
+      ],
+      [
+        "Studied at",
+        "Bonn and Leipzig",
+        "Göttingen and Berlin"
+      ],
+      [
+        "Earned a living as",
+        "Professor of classical philology at Basel, until illness ended it in 1879",
+        "Nothing; he lived on an inheritance"
+      ],
+      [
+        "Main work",
+        "Thus Spake Zarathustra, 1883–85",
+        "The World as Will and Idea, 1818"
+      ],
+      [
+        "In the library",
+        "Zarathustra, Beyond Good and Evil, the Genealogy, Twilight of the Idols, The Antichrist and more",
+        "The World as Will and Idea in three volumes, The Basis of Morality and the essays"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "the-will",
+        "title": "The will",
+        "question": "Is the will the one thing we know directly?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "the-world-as-will-and-idea-vol-1-of-3-arthur-schopenhauer",
+            "place": "Book II, section 22",
+            "text": "But the word will, which, like a magic spell, discloses to us the inmost being of everything in nature, is by no means an unknown quantity, something arrived at only by inference, but is fully and immediately comprehended, and is so familiar to us that we know and understand what will is far better than anything else whatever."
+          },
+          {
+            "side": 0,
+            "work": "beyond-good-and-evil-friedrich-nietzsche",
+            "place": "Chapter I, section 19",
+            "text": "Philosophers are accustomed to speak of the will as though it were the best-known thing in the world; indeed, Schopenhauer has given us to understand that the will alone is really known to us, absolutely and completely known, without deduction or addition. But it again and again seems to me that in this case Schopenhauer also only did what philosophers are in the habit of doing—he seems to have adopted a POPULAR PREJUDICE and exaggerated it."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Nietzsche names Schopenhauer. The capitals are how this edition prints his italics.",
+        "stake": "Schopenhauer’s whole system rests on this: we know our own willing from the inside, and so can read the rest of nature by it. Nietzsche says willing only looks simple because one word covers it. Look closer and it is a tangle of feelings, thoughts and commands."
+      },
+      {
+        "id": "pity",
+        "title": "Pity",
+        "question": "Is compassion the root of morality?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "the-basis-of-morality-arthur-schopenhauer",
+            "place": "Part III, chapter 5",
+            "text": "It is this Compassion alone which is the real basis of all voluntary justice and all genuine loving-kindness. Only so far as an action springs therefrom, has it moral value;"
+          },
+          {
+            "side": 0,
+            "work": "the-genealogy-of-morals-the-complete-works-volume-thirteen-friedrich-nietzsche",
+            "place": "Preface, section 5",
+            "text": "The issue was, strangely enough, the value of the “un-egoistic” instincts, the instincts of pity, self-denial, and self-sacrifice which Schopenhauer had so persistently painted in golden colours, deified and etherealised, that eventually they appeared to him, as it were, high and dry, as “intrinsic values in themselves,” on the strength of which he uttered both to Life and to himself his own negation."
+          },
+          {
+            "side": 0,
+            "work": "the-antichrist-friedrich-nietzsche",
+            "place": "Section 7",
+            "text": "Schopenhauer was hostile to life: that is why pity appeared to him as a virtue."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Nietzsche names Schopenhauer in both passages.",
+        "stake": "For Schopenhauer an act has moral worth only when it comes from feeling another’s suffering as one’s own. Nietzsche does not ask whether pity is real; he asks what it is worth, and answers that a morality built on it teaches people to turn against life."
+      },
+      {
+        "id": "beauty",
+        "title": "Beauty",
+        "question": "Does beauty free us from desire?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "the-world-as-will-and-idea-vol-1-of-3-arthur-schopenhauer",
+            "place": "Book III, section 38",
+            "text": "Then all at once the peace which we were always seeking, but which always fled from us on the former path of the desires, comes to us of its own accord, and it is well with us. It is the painless state which Epicurus prized as the highest good and as the state of the gods; for we are for the moment set free from the miserable striving of the will; we keep the Sabbath of the penal servitude of willing; the wheel of Ixion stands still."
+          },
+          {
+            "side": 0,
+            "work": "the-twilight-of-the-idols-or-how-to-philosophize-with-the-friedrich-nietzsche",
+            "place": "Skirmishes in a War with the Age, section 22",
+            "text": "Schopenhauer speaks of beauty with melancholy ardour,—why in sooth does he do this? Because in beauty he sees a bridge on which one can travel further, or which stimulates one’s desire to travel further. According to him it constitutes a momentary emancipation from the “will”—it lures to eternal salvation. He values it more particularly as a deliverance from the “burning core of the will” which is sexuality,—in beauty he recognises the negation of the procreative instinct. Singular Saint! Some one contradicts thee; I fear it is Nature."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Nietzsche names Schopenhauer and describes this very doctrine.",
+        "stake": "Schopenhauer is describing what happens when we are absorbed in something beautiful: wanting stops, and for a moment we are at peace. Nietzsche answers that beauty in nature does the opposite. It attracts, and it is there to make more life."
+      },
+      {
+        "id": "tragedy",
+        "title": "Tragedy",
+        "question": "What does tragedy teach?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "the-world-as-will-and-idea-vol-3-of-3-arthur-schopenhauer",
+            "place": "Supplements to Book III, chapter 37",
+            "text": "What gives to all tragedy, in whatever form it may appear, the peculiar tendency towards the sublime is the awakening of the knowledge that the world, life, can afford us no true pleasure, and consequently is not worthy of our attachment. In this consists the tragic spirit: it therefore leads to resignation."
+          },
+          {
+            "side": 0,
+            "work": "the-birth-of-tragedy-or-hellenism-and-pessimism-friedrich-nietzsche",
+            "place": "An Attempt at Self-Criticism, section 6",
+            "text": "What, forsooth, were Schopenhauer’s views on tragedy? “What gives”—he says in Welt als Wille und Vorstellung, II. 495—“to all tragedy that singular swing towards elevation, is the awakening of the knowledge that the world, that life, cannot satisfy us thoroughly, and consequently is not worthy of our attachment. In this consists the tragic spirit: it therefore leads to resignation.” Oh, how differently Dionysos spoke to me! Oh how far from me then was just this entire resignationism!"
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Nietzsche quotes this passage of Schopenhauer’s and rejects it. He is writing in 1886, in a new preface to his first book.",
+        "stake": "Schopenhauer thinks tragedy shows that life is not worth clinging to, and so teaches us to let go. Nietzsche had borrowed Schopenhauer’s language in The Birth of Tragedy and now regrets it: what he heard in Greek tragedy was a yes to life, suffering included."
+      },
+      {
+        "id": "denial-of-life",
+        "title": "The denial of life",
+        "question": "Should the will to live be denied?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "the-world-as-will-and-idea-vol-1-of-3-arthur-schopenhauer",
+            "place": "Book IV, section 68",
+            "text": "By the term asceticism, which I have used so often, I mean in its narrower sense this intentional breaking of the will by the refusal of what is agreeable and the selection of what is disagreeable, the voluntarily chosen life of penance and self-chastisement for the continual mortification of the will."
+          },
+          {
+            "side": 0,
+            "work": "the-twilight-of-the-idols-or-how-to-philosophize-with-the-friedrich-nietzsche",
+            "place": "Skirmishes in a War with the Age, section 21",
+            "text": "Schopenhauer, the last German who is to be reckoned with (—who is a European event like Goethe, Hegel, or Heinrich Heine, and who is not merely local, national), is for a psychologist a case of the first rank: I mean as a malicious though masterly attempt to enlist on the side of a general nihilistic depreciation of life, the very forces which are opposed to such a movement,—that is to say, the great self-affirming powers of the “will to live,” the exuberant forms of life itself. He interpreted Art, heroism, genius, beauty, great sympathy, knowledge, the will to truth, and tragedy, one after the other, as the results of the denial, or of the need of the denial, of the “will”—the greatest forgery, Christianity always excepted, which history has to show."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "This section of Twilight of the Idols is headed “Schopenhauer”.",
+        "stake": "Schopenhauer’s book ends with the saint who has stopped wanting anything, and he treats that as the highest thing a person can reach. Nietzsche grants his greatness and calls the conclusion a forgery: art, heroism and knowledge are life at its strongest, and Schopenhauer read each of them as a way out of it."
+      }
+    ],
+    "debate": {
+      "first": "Arthur Schopenhauer",
+      "second": "Friedrich Nietzsche",
+      "question": "Should we say yes to life, or turn away from it?"
+    },
+    "works": [
+      {
+        "slug": "beyond-good-and-evil-friedrich-nietzsche",
+        "side": 0,
+        "title": "Beyond Good and Evil",
+        "translator": "Helen Zimmern",
+        "bookId": 4363,
+        "audiobookId": "152"
+      },
+      {
+        "slug": "the-genealogy-of-morals-the-complete-works-volume-thirteen-friedrich-nietzsche",
+        "side": 0,
+        "title": "The Genealogy of Morals",
+        "translator": "Horace B. Samuel",
+        "bookId": 52319,
+        "audiobookId": "9854"
+      },
+      {
+        "slug": "the-antichrist-friedrich-nietzsche",
+        "side": 0,
+        "title": "The Antichrist",
+        "translator": "H. L. Mencken",
+        "bookId": 19322,
+        "audiobookId": "498"
+      },
+      {
+        "slug": "the-twilight-of-the-idols-or-how-to-philosophize-with-the-friedrich-nietzsche",
+        "side": 0,
+        "title": "The Twilight of the Idols",
+        "translator": "Anthony M. Ludovici",
+        "bookId": 52263,
+        "audiobookId": "985"
+      },
+      {
+        "slug": "the-birth-of-tragedy-or-hellenism-and-pessimism-friedrich-nietzsche",
+        "side": 0,
+        "title": "The Birth of Tragedy",
+        "translator": "William A. Haussmann",
+        "bookId": 51356,
+        "audiobookId": "14761"
+      },
+      {
+        "slug": "the-world-as-will-and-idea-vol-1-of-3-arthur-schopenhauer",
+        "side": 1,
+        "title": "The World as Will and Idea, volume 1",
+        "translator": "R. B. Haldane and J. Kemp",
+        "bookId": 38427,
+        "audiobookId": "9711"
+      },
+      {
+        "slug": "the-world-as-will-and-idea-vol-3-of-3-arthur-schopenhauer",
+        "side": 1,
+        "title": "The World as Will and Idea, volume 3",
+        "translator": "R. B. Haldane and J. Kemp",
+        "bookId": 40868,
+        "audiobookId": "10106"
+      },
+      {
+        "slug": "the-basis-of-morality-arthur-schopenhauer",
+        "side": 1,
+        "title": "The Basis of Morality",
+        "translator": "Arthur Brodrick Bullock",
+        "bookId": 44929,
+        "audiobookId": "17835"
+      }
+    ]
+  },
+  {
+    "slug": "augustine-vs-aquinas",
+    "title": "Augustine vs Aquinas",
+    "headline": "Augustine vs Aquinas: five disagreements, in their own words",
+    "description": "Where Aquinas parts from Augustine, passage against passage: where truth is seen, the senses, happiness, government and pagan virtue. Every quotation is cited and opens in a free ebook with a synced audiobook.",
+    "updated": "2026-12-27",
+    "audio": {"seconds": 435, "version": "123707ef6259"},
+    "sides": [
+      {
+        "name": "Augustine of Hippo",
+        "handle": "saint",
+        "life": "354–430",
+        "portrait": "/Images/Augustine-of-Hippo-Ill-small@3x.png",
+        "color": "lightPurple"
+      },
+      {
+        "name": "Thomas Aquinas",
+        "handle": "aquinas",
+        "life": "1225–1274",
+        "portrait": "/Images/Thomas-Aquinas-Ill-small@3x.png",
+        "color": "lightBlue"
+      }
+    ],
+    "intro": [
+      "Eight centuries separate them. Augustine learned his philosophy from the Platonists; Aquinas had Aristotle, newly translated into Latin, and calls him simply “the Philosopher”. Aquinas quotes Augustine constantly, and nearly always to agree with him.",
+      "So the disagreements below are quiet ones. Aquinas does not say Augustine was wrong. He quotes him, and then explains what he must have meant. Each section says how openly he is doing it. The Summa is written as objections and replies; the lines here are from Aquinas’s own answers."
+    ],
+    "facts": [
+      [
+        "Born",
+        "Thagaste, in Roman North Africa",
+        "Roccasecca, in the Kingdom of Sicily"
+      ],
+      [
+        "Office",
+        "Bishop of Hippo",
+        "Dominican friar and professor at Paris"
+      ],
+      [
+        "Philosopher he leans on",
+        "Plato, through Plotinus",
+        "Aristotle"
+      ],
+      [
+        "Main work",
+        "The City of God, finished in 426",
+        "Summa Theologica, left unfinished in 1273"
+      ],
+      [
+        "In the library",
+        "The Confessions, The City of God, the Enchiridion and On Grace and Free Will",
+        "The Summa Theologica and the Summa Contra Gentiles"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "truth",
+        "title": "Where truth is seen",
+        "question": "Do we see truth in God’s light alone?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "confessions-outler-translation-augustine-of-hippo",
+            "place": "Book XII, chapter 25",
+            "text": "If we both see that what you say is true, and if we both say that what I say is true, where is it, I ask you, that we see this? Certainly, I do not see it in you, and you do not see it in me, but both of us see it in the unchangeable truth itself, which is above our minds."
+          },
+          {
+            "side": 1,
+            "work": "summa-theologica-part-i-prima-pars-from-the-complete-american-thomas-aquinas",
+            "place": "Question 84, article 5",
+            "text": "Consequently whenever Augustine, who was imbued with the doctrines of the Platonists, found in their teaching anything consistent with faith, he adopted it: and those thing which he found contrary to faith he amended."
+          },
+          {
+            "side": 1,
+            "work": "summa-theologica-part-i-prima-pars-from-the-complete-american-thomas-aquinas",
+            "place": "Question 84, article 5",
+            "text": "But since besides the intellectual light which is in us, intelligible species, which are derived from things, are required in order for us to have knowledge of material things; therefore this same knowledge is not due merely to a participation of the eternal types, as the Platonists held, maintaining that the mere participation of ideas sufficed for knowledge."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Aquinas quotes this passage of the Confessions in the same article, and names Augustine in his answer.",
+        "stake": "Augustine says that when two people see the same truth, they see it in something above both their minds. Aquinas keeps the light and adds a second ingredient: to know material things the mind also needs what it takes from the things themselves. The light alone, he says, is the Platonists’ view."
+      },
+      {
+        "id": "the-senses",
+        "title": "The senses",
+        "question": "Does knowledge begin with the senses?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "confessions-outler-translation-augustine-of-hippo",
+            "place": "Book VII, chapter 17",
+            "text": "And thus by degrees I was led upward from bodies to the soul which perceives them by means of the bodily senses, and from there on to the soul’s inward faculty, to which the bodily senses report outward things — and this belongs even to the capacities of the beasts — and thence on up to the reasoning power, to whose judgment is referred the experience received from the bodily sense."
+          },
+          {
+            "side": 1,
+            "work": "summa-theologica-part-i-prima-pars-from-the-complete-american-thomas-aquinas",
+            "place": "Question 84, article 6",
+            "text": "Those words of Augustine mean that we must not expect the entire truth from the senses. For the light of the active intellect is needed, through which we achieve the unchangeable truth of changeable things, and discern things themselves from their likeness."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Aquinas is replying to a line of Augustine’s from another book, which says we cannot learn the truth from the bodily senses.",
+        "stake": "For Augustine the way to truth leads up and away from the senses, towards what does not change. Aquinas follows Aristotle: everything we understand starts from what we sense, and the mind draws the unchanging truth out of changing things. He reads Augustine as saying only that the senses are not enough."
+      },
+      {
+        "id": "happiness",
+        "title": "Happiness",
+        "question": "Is happiness a joy or an act of understanding?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "confessions-outler-translation-augustine-of-hippo",
+            "place": "Book X, chapter 23",
+            "text": "For a happy life is joy in the truth."
+          },
+          {
+            "side": 0,
+            "work": "confessions-outler-translation-augustine-of-hippo",
+            "place": "Book X, chapter 23",
+            "text": "And when they love the happy life, which is nothing else but joy in the truth, then certainly they also love the truth."
+          },
+          {
+            "side": 1,
+            "work": "summa-theologica-part-i-ii-pars-prima-secundae-from-the-thomas-aquinas",
+            "place": "Question 3, article 4",
+            "text": "So, therefore, the essence of happiness consists in an act of the intellect: but the delight that results from happiness pertains to the will. In this sense Augustine says (Confess. x, 23) that happiness is “joy in truth,” because, to wit, joy itself is the consummation of happiness."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Aquinas cites this chapter of the Confessions by number.",
+        "stake": "Augustine defines the happy life as a joy. Aquinas separates the two: happiness itself is seeing God, which is the work of the intellect, and joy is what follows from it. He takes Augustine’s phrase to name the crown of happiness, not what it consists in."
+      },
+      {
+        "id": "government",
+        "title": "Government",
+        "question": "Would anyone rule if no one had sinned?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "the-city-of-god-volume-ii-augustine-of-hippo",
+            "place": "Book XIX, chapter 15",
+            "text": "He did not intend that His rational creature, who was made in His image, should have dominion over anything but the irrational creation,—not man over man, but man over the beasts. And hence the righteous men in primitive times were made shepherds of cattle rather than kings of men, God intending thus to teach us what the relative position of the creatures is, and what the desert of sin; for it is with justice, we believe, that the condition of slavery is the result of sin."
+          },
+          {
+            "side": 1,
+            "work": "summa-theologica-part-i-prima-pars-from-the-complete-american-thomas-aquinas",
+            "place": "Question 96, article 4",
+            "text": "But a man is the master of a free subject, by directing him either towards his proper welfare, or to the common good. Such a kind of mastership would have existed in the state of innocence between man and man, for two reasons. First, because man is naturally a social being, and so in the state of innocence he would have led a social life. Now a social life cannot exist among a number of people unless under the presidency of one to look after the common good; for many, as such, seek many things, whereas one attends only to one."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "This chapter of The City of God is the first objection Aquinas sets himself in the article.",
+        "stake": "Augustine says God meant people to rule animals, not one another, and that mastery over men came in with sin. Aquinas agrees about slavery and makes room for something else: directing free people towards the common good. That kind of rule is natural, he says with Aristotle, and Eden would have had it."
+      },
+      {
+        "id": "pagan-virtue",
+        "title": "Pagan virtue",
+        "question": "Can someone without faith have real virtues?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "the-city-of-god-volume-ii-augustine-of-hippo",
+            "place": "Book XIX, chapter 25",
+            "text": "It is for this reason that the virtues which it seems to itself to possess, and by which it restrains the body and the vices that it may obtain and keep what it desires, are rather vices than virtues so long as there is no reference to God in the matter."
+          },
+          {
+            "side": 1,
+            "work": "summa-theologica-part-ii-ii-secunda-secundae-translated-by-thomas-aquinas",
+            "place": "Question 23, article 7",
+            "text": "If, on the other hand, this particular good be a true good, for instance the welfare of the state, or the like, it will indeed be a true virtue, imperfect, however, unless it be referred to the final and perfect good."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Aquinas quotes Augustine in this article, but from a different book, and does not mention this chapter.",
+        "stake": "Augustine’s “it” is the mind that does not know God: its self-control and courage, he says, are closer to vices. Aquinas gives a third answer between yes and no. A virtue aimed at a real good, such as the welfare of the state, is a true virtue, though an incomplete one until it is directed to God."
+      }
+    ],
+    "debate": {
+      "first": "Augustine of Hippo",
+      "second": "Thomas Aquinas",
+      "question": "Would there be government if no one had ever sinned?"
+    },
+    "works": [
+      {
+        "slug": "confessions-outler-translation-augustine-of-hippo",
+        "side": 0,
+        "title": "Confessions",
+        "translator": "Albert C. Outler",
+        "bookId": 9000055,
+        "audiobookId": "754"
+      },
+      {
+        "slug": "the-city-of-god-volume-ii-augustine-of-hippo",
+        "side": 0,
+        "title": "The City of God, volume 2",
+        "translator": "Marcus Dods",
+        "bookId": 45305,
+        "audiobookId": "1691"
+      },
+      {
+        "slug": "summa-theologica-part-i-prima-pars-from-the-complete-american-thomas-aquinas",
+        "side": 1,
+        "title": "Summa Theologica, Part I",
+        "translator": "the Fathers of the English Dominican Province",
+        "bookId": 17611,
+        "audiobookId": "6232"
+      },
+      {
+        "slug": "summa-theologica-part-i-ii-pars-prima-secundae-from-the-thomas-aquinas",
+        "side": 1,
+        "title": "Summa Theologica, Part I-II",
+        "translator": "the Fathers of the English Dominican Province",
+        "bookId": 17897,
+        "audiobookId": "9616"
+      },
+      {
+        "slug": "summa-theologica-part-ii-ii-secunda-secundae-translated-by-thomas-aquinas",
+        "side": 1,
+        "title": "Summa Theologica, Part II-II",
+        "translator": "the Fathers of the English Dominican Province",
+        "bookId": 18755,
+        "audiobookId": "9618"
+      }
+    ]
+  }
+]

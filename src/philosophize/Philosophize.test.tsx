@@ -168,3 +168,16 @@ test('the lightbulb fills the box with an idea for the mode, and a different one
   fireEvent.click(button('Give me an idea'));
   expect(samples.symposium).toContain((screen.getByRole('textbox') as HTMLTextAreaElement).value);
 });
+
+test('a link seats two philosophers and poses its question', async () => {
+  window.history.replaceState(null, '', '/philosophize?first=Plato&second=Aristotle&q=Is+there+one+Good%3F');
+  try {
+    const voices = { request: { query: VOICES }, result: { data: { allPhilosophers: catalog } } };
+    render(<MockedProvider mocks={[voices]} addTypename={false}><Philosophize /></MockedProvider>);
+    expect(screen.getByRole('textbox')).toHaveValue('Is there one Good?');
+    await waitFor(() => expect(button('Begin Symposium')).toBeEnabled());
+    expect(document.querySelector('.ph-pair')).toHaveTextContent(/Plato.*Aristotle/);
+  } finally {
+    window.history.replaceState(null, '', '/');
+  }
+});

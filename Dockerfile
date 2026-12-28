@@ -27,6 +27,7 @@ ENV PORT=80
 
 COPY server ./server
 COPY src/gallery/catalog.json ./server/gallery-catalog.json
+COPY src/compare/comparisons.json ./server/comparisons.json
 COPY --from=build /app/build ./build
 
 # Expose port 80 for HTTP traffic

@@ -35,6 +35,8 @@ const Gallery = React.lazy(() => import('./gallery/Gallery'));
 const Philosophize = React.lazy(() => import('./philosophize/Philosophize'));
 const Library = React.lazy(() => import('./Library'));
 const LibraryWork = React.lazy(() => import('./LibraryWork'));
+const Compare = React.lazy(() => import('./compare/Compare'));
+const Comparisons = React.lazy(() => import('./compare/Comparisons'));
 
 function App() {
   return (
@@ -96,6 +98,16 @@ const AppContent: React.FC = () => {
           <Route path="/library/:slug" element={
             <React.Suspense fallback={<LoadingBounce />}>
               <LibraryWork />
+            </React.Suspense>
+          } />
+          <Route path="/search/compare" element={
+            <React.Suspense fallback={<LoadingBounce />}>
+              <Comparisons />
+            </React.Suspense>
+          } />
+          <Route path="/search/compare/:slug" element={
+            <React.Suspense fallback={<LoadingBounce />}>
+              <Compare />
             </React.Suspense>
           } />
           <Route path="/search/:searchTerm" element={<Search />} />

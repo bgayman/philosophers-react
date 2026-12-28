@@ -99,12 +99,181 @@ function gallerySlugs() {
     .filter(Boolean);
 }
 
+// Comparison pages (/search/compare/:slug, part of Explore). The same file the page itself is built from (src/compare/Compare.tsx).
+let comparisons = null;
+function loadComparisons() {
+  if (comparisons !== null) return comparisons;
+  comparisons = [];
+  for (const candidate of [
+    path.join(__dirname, 'comparisons.json'),
+    path.join(__dirname, '..', 'src', 'compare', 'comparisons.json'),
+  ]) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(candidate, 'utf8'));
+      if (Array.isArray(parsed)) {
+        comparisons = parsed;
+        break;
+      }
+    } catch {
+      // Try next location.
+    }
+  }
+  return comparisons;
+}
+
+function compareSlugs() {
+  return loadComparisons()
+    .map((page) => (page && typeof page.slug === 'string' ? page.slug.trim() : ''))
+    .filter(Boolean);
+}
+
+/** Mirrors readerLink() in src/compare/Compare.tsx: the reader finds a passage by its opening words. */
+const readerLink = (bookId, text) =>
+  `/read/${bookId}?find=${encodeURIComponent(String(text).split(/\s+/).slice(0, 12).join(' '))}`;
+
+/** The page listing every comparison (src/compare/Comparisons.tsx). */
+function allComparisonsMeta() {
+  const pages = loadComparisons();
+  const canonical = `${SITE}/search/compare`;
+  const title = 'Philosophers compared, in their own words';
+  const description = `${pages.map((page) => page.title).slice(0, 3).join(', ')}: what each of them wrote on the questions they disagree on. Every quotation is cited and opens in a free ebook.`;
+  return {
+    title,
+    description,
+    canonical,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: title,
+        url: canonical,
+        description,
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: pages.map((page, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: page.title,
+            url: `${canonical}/${encodeURIComponent(page.slug)}`,
+          })),
+        },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Philosophers', item: SITE },
+          { '@type': 'ListItem', position: 2, name: 'Explore', item: `${SITE}/search` },
+          { '@type': 'ListItem', position: 3, name: 'Comparisons', item: canonical },
+        ],
+      },
+    ],
+    bodyHTML:
+      `<main><h1>${escapeHtml(title)}</h1>` +
+      '<p>Two philosophers, the questions they disagree on, and what each of them wrote. Every passage opens in its book.</p>' +
+      pages
+        .map(
+          (page) =>
+            `<section><h2><a href="/search/compare/${escapeHtml(page.slug)}">${escapeHtml(page.title)}</a></h2><ul>` +
+            page.disputes.map((dispute) => `<li>${escapeHtml(dispute.question)}</li>`).join('') +
+            '</ul></section>'
+        )
+        .join('') +
+      '</main>',
+  };
+}
+
+/** A comparison page as plain HTML, for crawlers and link previews: every passage, citation and link. */
+function compareMeta(page) {
+  const e = escapeHtml;
+  const canonical = `${SITE}/search/compare/${encodeURIComponent(page.slug)}`;
+  const works = new Map(page.works.map((work) => [work.slug, work]));
+  const parts = [`<main><article><h1>${e(page.headline)}</h1>`];
+  for (const paragraph of page.intro) parts.push(`<p>${e(paragraph)}</p>`);
+  parts.push(
+    '<nav><ul>' +
+      page.sides.map((side) => `<li><a href="/profile/${e(side.handle)}">${e(side.name)} (${e(side.life)})</a></li>`).join('') +
+      '</ul></nav>'
+  );
+  for (const dispute of page.disputes) {
+    parts.push(`<section id="${e(dispute.id)}"><h2>${e(dispute.title)}: ${e(dispute.question)}</h2>`);
+    for (const passage of dispute.passages) {
+      const side = page.sides[passage.side];
+      const work = works.get(passage.work);
+      if (!side || !work) continue;
+      parts.push(
+        `<figure><blockquote>${e(passage.text)}</blockquote><figcaption>${e(side.name)}, ` +
+          `<a href="/library/${e(work.slug)}"><cite>${e(work.title)}</cite></a>, ${e(passage.place)}. ` +
+          (work.translator ? `Translated by ${e(work.translator)}. ` : '') +
+          `<a href="${e(readerLink(work.bookId, passage.text))}">Read in context</a> · ` +
+          `<a href="/profile/${e(side.handle)}/audiobooks/${e(work.audiobookId)}">Listen</a></figcaption></figure>`
+      );
+    }
+    parts.push(`<p>${e(dispute.engagementNote)}</p><p>${e(dispute.stake)}</p></section>`);
+  }
+  parts.push(
+    '<section><h2>At a glance</h2><table><thead><tr><td></td>' +
+      page.sides.map((side) => `<th scope="col">${e(side.name)}</th>`).join('') +
+      '</tr></thead><tbody>' +
+      [['Lived', ...page.sides.map((side) => side.life)], ...page.facts]
+        .map(([label, ...cells]) => `<tr><th scope="row">${e(label)}</th>${cells.map((cell) => `<td>${e(cell)}</td>`).join('')}</tr>`)
+        .join('') +
+      '</tbody></table></section>'
+  );
+  parts.push(
+    '<section><h2>Read and hear the sources</h2><ul>' +
+      page.works
+        .map((work) => `<li><a href="/library/${e(work.slug)}">${e(work.title)}, ${e(page.sides[work.side].name)}</a></li>`)
+        .join('') +
+      '</ul></section>'
+  );
+  parts.push('</article></main>');
+  return {
+    title: page.headline,
+    description: page.description,
+    canonical,
+    type: 'article',
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: page.headline,
+        description: page.description,
+        url: canonical,
+        mainEntityOfPage: canonical,
+        dateModified: page.updated,
+        isAccessibleForFree: true,
+        publisher: { '@type': 'Organization', name: 'Philosophers', url: SITE },
+        about: page.sides.map((side) => ({ '@type': 'Person', name: side.name, url: `${SITE}/profile/${side.handle}` })),
+        citation: page.works.map((work) => ({
+          '@type': 'Book',
+          name: work.title,
+          author: { '@type': 'Person', name: page.sides[work.side].name },
+          ...(work.translator && { translator: { '@type': 'Person', name: work.translator } }),
+          url: `${SITE}/library/${work.slug}`,
+        })),
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Philosophers', item: SITE },
+          { '@type': 'ListItem', position: 2, name: 'Explore', item: `${SITE}/search` },
+          { '@type': 'ListItem', position: 3, name: 'Comparisons', item: `${SITE}/search/compare` },
+          { '@type': 'ListItem', position: 4, name: page.title, item: canonical },
+        ],
+      },
+    ],
+    bodyHTML: parts.join(''),
+  };
+}
+
 // The questions answered on the face filters page (src/gallery/faces/FaceFilters.tsx shows the same words).
 const FACE_QUESTIONS = [
   ['Do I need an account?', 'No. Open the page and start the camera.'],
   ['Is my camera or photo uploaded?', 'No. Face tracking runs in your browser, and photos stay on your device unless you share them.'],
   ['Does it work on a phone?', 'Yes, in Safari and Chrome on recent phones, and on a laptop with a webcam.'],
-  ['Who can I become?', 'Socrates, Friedrich Nietzsche, Simone de Beauvoir, Frantz Fanon, Emma Goldman, Jean-Paul Sartre, Plato, Jeremy Bentham, Michel Foucault, René Descartes, John Stuart Mill, Martin Heidegger, Thomas Hobbes, Niccolò Machiavelli and John Rawls.'],
+  ['Who can I become?', 'Socrates, Friedrich Nietzsche, Simone de Beauvoir, Frantz Fanon, Emma Goldman, Jean-Paul Sartre, Plato, Jeremy Bentham, Michel Foucault, René Descartes, John Stuart Mill, Martin Heidegger, Thomas Hobbes, Niccolò Machiavelli, John Rawls and Jean-Jacques Rousseau.'],
 ];
 
 const CORE_LINKS = [
@@ -114,6 +283,13 @@ const CORE_LINKS = [
   ['3D Busts & Gallery', '/gallery'],
   ['Philosopher Face Filters', '/face-filters'],
   ['Philosophize Debate', '/philosophize'],
+  ['Philosophers Compared', '/search/compare'],
+  ['Plato vs Aristotle', '/search/compare/plato-vs-aristotle'],
+  ['Hobbes vs Locke', '/search/compare/hobbes-vs-locke'],
+  ['Kant vs Mill', '/search/compare/kant-vs-mill'],
+  ['Hume vs Kant', '/search/compare/hume-vs-kant'],
+  ['Nietzsche vs Schopenhauer', '/search/compare/nietzsche-vs-schopenhauer'],
+  ['Augustine vs Aquinas', '/search/compare/augustine-vs-aquinas'],
   ['Search Library & Quotes', '/search'],
   ['Free Philosophy API (No Key)', 'https://philosophersapi.com'],
   ['Remote MCP Server', 'https://philosophersapi.com/mcp'],
@@ -239,7 +415,7 @@ const STATIC_ROUTES = {
     }),
   },
   '/face-filters': {
-    title: 'Philosopher Face Filters — Try On Socrates, Nietzsche and 13 More',
+    title: 'Philosopher Face Filters — Try On Socrates, Nietzsche and 14 More',
     description: 'Free live camera face filters in your browser, with no sign-up. Become Socrates, Nietzsche, Plato, Simone de Beauvoir, Sartre or Descartes, then save a Polaroid, photo booth strip or postcard.',
     canonical: `${SITE}/face-filters`,
     image: `${SITE}/gallery/faces/share.jpg`,
@@ -272,7 +448,7 @@ const STATIC_ROUTES = {
     bodyHTML: fallbackBody({
       heading: 'Philosopher Face Filters',
       paragraphs: [
-        'Try on Socrates, Nietzsche, Simone de Beauvoir and 12 more, right in your browser. Free, with no sign-up. Your camera never leaves your device.',
+        'Try on Socrates, Nietzsche, Simone de Beauvoir and 13 more, right in your browser. Free, with no sign-up. Your camera never leaves your device.',
         'Pick a philosopher, start your camera, and take a photo. Save it plain, or as a Polaroid, a photo booth strip or a postcard.',
         ...FACE_QUESTIONS.map(([question, answer]) => `${question} ${answer}`),
       ],
@@ -344,6 +520,13 @@ function staticMetaFor(pathname) {
         }),
       };
     }
+  }
+
+  if (clean === '/search/compare') return allComparisonsMeta();
+  const compareMatch = /^\/search\/compare\/([^/]+)$/.exec(clean);
+  if (compareMatch) {
+    const page = loadComparisons().find((entry) => entry && entry.slug === compareMatch[1]);
+    if (page) return compareMeta(page);
   }
 
   return { ...DEFAULT_META, canonical: SITE + (clean === '/' ? '' : clean) };
@@ -429,6 +612,7 @@ module.exports = {
   hasOwnMeta,
   staticMetaFor,
   gallerySlugs,
+  compareSlugs,
   escapeHtml,
   normalize,
   renderTags,

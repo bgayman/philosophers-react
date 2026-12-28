@@ -314,6 +314,58 @@ const varsity: Draw = (ctx, headline) => turned(ctx, 28, H - 35, -3, () => {
   for (const x of [38, 165]) ctx.fillRect(x, H - 44, 18, 2);
 });
 
+// A sheet from Rousseau's herbarium: a pressed willow sprig held down with paper tape, over the place's name.
+const herbarium: Draw = (ctx, headline) => turned(ctx, 22, H - 22, -2, () => {
+  const ink = '#204A36', wide = 214, tall = 126;
+  // Drawn a little smaller, from its bottom corner, so it stays below the eyes in a close-up.
+  ctx.translate(20, H - 20);
+  ctx.scale(.83, .83);
+  ctx.translate(-20, 20 - H);
+  const italic = (px: number) => 'italic ' + px + 'px "IM Fell English", serif';
+  const [first, ...rest] = title(headline).split(' ');
+  const lines = rest.length ? [first, rest.join(' ')] : [first];
+  const size = fit(ctx, lines, italic, 42, wide - 30);
+  const { x, y } = label(ctx, 'left', wide, tall, '#FFF4D7', ink);
+  put(ctx, 'Greetings from', x + 16, y + 25, italic(17), { fill: ink });
+  lines.forEach((line, i) => put(ctx, line, x + 15, y + tall - 26 - (lines.length - 1 - i) * size * .92, italic(size), { fill: ink }));
+  put(ctx, 'Back to nature, back by supper', x + 16, y + tall - 10, italic(11), { fill: '#6B5A3A' });
+  // The sprig: a curved stem with leaves in pairs, shorter towards the tip.
+  const stem = (t: number) => [x + 98 + 98 * t, y + 58 - 40 * t + 26 * t * t];
+  ctx.save();
+  ctx.strokeStyle = '#6E7A3A';
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (let t = 0; t <= 1.001; t += .05) ctx.lineTo(...stem(t) as [number, number]);
+  ctx.stroke();
+  for (let k = 0; k < 8; k++) {
+    const t = .12 + k * .12, [px, py] = stem(t);
+    const along = Math.atan2(-40 + 52 * t, 98), length = 25 - k * 1.6;
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(along + side * .72);
+      ctx.fillStyle = (k + (side > 0 ? 1 : 0)) % 2 ? '#4F7A45' : '#6C8F4A';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(length * .45, -4.6, length, 0);
+      ctx.quadraticCurveTo(length * .45, 4.6, 0, 0);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+  // The tape across the stem.
+  const [tx, ty] = stem(.06);
+  ctx.translate(tx, ty);
+  ctx.rotate(.95);
+  ctx.fillStyle = 'rgba(226,205,158,.95)';
+  ctx.fillRect(-12, -4, 24, 8);
+  ctx.strokeStyle = 'rgba(107,90,58,.45)';
+  ctx.lineWidth = .6;
+  ctx.strokeRect(-12, -4, 24, 8);
+  ctx.restore();
+});
+
 /** Each philosopher's lettering and the fonts it needs. */
 export const lettering: Record<string, { fonts: string[]; draw: Draw }> = {
   socrates: { fonts: ['Alfa Slab One', 'Lobster'], draw: slab },
@@ -331,6 +383,7 @@ export const lettering: Record<string, { fonts: string[]; draw: Draw }> = {
   hobbes: { fonts: ['IM Fell English SC', 'IM Fell English'], draw: titlePage },
   machiavelli: { fonts: ['Pinyon Script', 'Cinzel'], draw: florentine },
   rawls: { fonts: ['Alfa Slab One', 'Oswald'], draw: varsity },
+  rousseau: { fonts: ['IM Fell English'], draw: herbarium },
 };
 
 /** Draw a philosopher's lettering over a picture `wide` pixels across, starting at (x, y). */

@@ -18,15 +18,20 @@ export const assetURL = (item: Exhibit, type: keyof typeof folder) =>
   '/gallery/' + folder[type] + '/' + item.file + '.' + type + '?v=' + item.version;
 export const poster = (item: Exhibit) => assetURL(item, 'webp');
 
+/** The gallery's place at the top of Explore: three exhibits side by side, over its name. */
 export function GalleryEntry() {
-  return <Link to="/gallery" style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 24,
-    color: 'var(--text-primary)', textDecoration: 'none' }}>
-    <img width="66" height="66" style={{ borderRadius: 12 }} src={poster(catalog[0])} alt="" />
-    <div style={{ flex: 1 }}>
-      <strong style={{fontSize:'1.16em'}}><ARIcon /> 3D Gallery</strong>
-      <div style={{ marginTop: 4, color: 'var(--text-muted)' }}>Scenes, portraits and face filters</div>
-    </div>
-    <FontAwesomeIcon color="var(--text-muted)" icon={faChevronRight} />
+  return <Link to="/gallery" style={{ display: 'block', marginBottom: 24, color: 'var(--text-primary)', textDecoration: 'none' }}>
+    <span style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 3, borderRadius: 18, overflow: 'hidden' }}>
+      {catalog.slice(0, 3).map(item => <img key={item.slug} src={poster(item)} alt=""
+        style={{ display: 'block', width: '100%', aspectRatio: '1', objectFit: 'cover', background: 'var(--bg-subtle)' }} />)}
+    </span>
+    <span style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 12 }}>
+      <span style={{ flex: 1 }}>
+        <strong style={{ fontSize: '1.3em' }}><ARIcon /> 3D Gallery</strong>
+        <span style={{ display: 'block', marginTop: 4, color: 'var(--text-muted)' }}>Scenes, portraits and face filters</span>
+      </span>
+      <FontAwesomeIcon color="var(--text-muted)" icon={faChevronRight} />
+    </span>
   </Link>;
 }
 

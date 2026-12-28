@@ -1,0 +1,16 @@
+/* All the comparisons: a card each, its top half split between the two philosophers' colours. */
+.cmp-all { display: grid; gap: 24px; margin: 24px 0 0; padding: 0; list-style: none; }
+.cmp-all a {
+  display: block; overflow: hidden; border-radius: 18px; text-decoration: none; color: var(--text-primary);
+  background: var(--bg-card); box-shadow: var(--shadow-card);
+}
+.cmp-all a:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 3px; }
+.cmp-all-sides { display: grid; grid-template-columns: 1fr 1fr; }
+.cmp-all-sides > span { display: flex; justify-content: center; padding-top: 18px; background: var(--side); }
+.cmp-all-sides img { display: block; max-width: 80%; height: auto; }
+.cmp-all-words { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; padding: 16px 20px 18px; }
+.cmp-all-words strong { font-size: 1.3rem; letter-spacing: -.015em; color: var(--text-strong); }
+.cmp-all-words small { color: var(--text-muted); }
+.cmp-all-questions { flex: 0 0 100%; margin-top: 6px; color: var(--text-secondary); }
+.cmp-all-questions > span { display: block; padding: 3px 0; }
+.cmp-all a:hover strong { text-decoration: underline; text-underline-offset: 3px; }

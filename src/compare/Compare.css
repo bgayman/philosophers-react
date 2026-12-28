@@ -1,0 +1,92 @@
+/* A comparison page: passages set against each other, each with its citation and a way into the book. */
+.compare {
+  min-height: 100vh; padding-bottom: 96px; background: var(--bg); color: var(--text-primary);
+}
+.cmp-bar {
+  position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 8px; box-sizing: border-box; height: 62px; padding: 0 16px;
+  background: var(--bg-frosted); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-bottom: 4px solid var(--border-bar);
+}
+.cmp-bar button { flex-shrink: 0; }
+.cmp-bar strong { flex: 1; min-width: 0; overflow: hidden; font-size: 1.4em; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
+@media (max-width: 460px) { .cmp-bar strong.is-long { font-size: 1.08em; } }
+.cmp-body { padding: 24px 20px 0; line-height: 1.55; }
+.cmp-body h1 { margin: 18px 0 12px; font-size: 1.7rem; line-height: 1.2; letter-spacing: -.02em; color: var(--text-strong); text-wrap: balance; }
+.cmp-body h2 { margin: 0 0 16px; font-size: 1.3rem; line-height: 1.25; letter-spacing: -.015em; color: var(--text-strong); text-wrap: balance; }
+.cmp-body section { margin-top: 44px; scroll-margin-top: 74px; }
+.cmp-body a { color: var(--accent-strong); }
+.cmp-intro { margin: 0 0 12px; }
+.cmp-portrait { border-radius: 50%; background: var(--side); object-fit: cover; flex-shrink: 0; }
+
+.cmp-listen { display: flex; align-items: center; gap: 8px; margin: 0 0 18px; }
+.cmp-listen button, .cmp-listen select {
+  min-height: 44px; border: none; border-radius: 22px; font: inherit; font-weight: 600; cursor: pointer;
+  color: var(--accent-strong); background: var(--bg-active);
+}
+.cmp-listen button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-width: 112px; padding: 0 20px; }
+.cmp-listen select {
+  -webkit-appearance: none; appearance: none; padding: 0 16px; text-align: center; text-align-last: center;
+  font-variant-numeric: tabular-nums; background: var(--bg-subtle);
+}
+.cmp-listen option { color: var(--text-strong); background: var(--bg-card); }
+.cmp-listen button:hover, .cmp-listen select:hover { background: var(--bg-hover); }
+.cmp-listen :focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+.cmp-listen small { margin-left: 4px; color: var(--text-muted); }
+
+.cmp-faces { display: flex; gap: 28px; }
+.cmp-faces a { display: grid; justify-items: center; align-content: start; gap: 2px; text-align: center; text-decoration: none; color: var(--text-primary); }
+.cmp-faces strong { margin-top: 6px; color: var(--text-strong); }
+.cmp-faces small { color: var(--text-muted); }
+.cmp-faces a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+
+.cmp-jump ol { margin: 24px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--divider); }
+.cmp-jump li { border-bottom: 1px solid var(--divider); }
+.cmp-jump a { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 11px 2px; text-decoration: none; }
+.cmp-jump strong { flex: 0 0 184px; color: var(--text-strong); }
+@media (max-width: 460px) { .cmp-jump strong { flex-basis: 100%; } }
+.cmp-jump span { flex: 1 1 220px; color: var(--text-secondary); }
+.cmp-jump a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+
+.cmp-kicker { margin: 0 0 4px; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+.cmp-passage { margin: 0 0 16px; padding: 16px 18px; border-radius: 14px; background: var(--bg-card); box-shadow: var(--shadow-card); border-left: 4px solid var(--side); }
+.cmp-passage blockquote {
+  margin: 0; font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  font-size: 1.08rem; line-height: 1.6; color: var(--text-strong);
+}
+.cmp-passage figcaption { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: .9rem; color: var(--text-secondary); }
+.cmp-passage figcaption strong { color: var(--text-strong); }
+.cmp-passage figcaption small { display: block; color: var(--text-muted); }
+.cmp-actions { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 6px 0 -8px 42px; }
+.cmp-actions a { padding: 8px 0; font-size: .9rem; font-weight: 600; text-decoration: none; }
+.cmp-actions a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cmp-debate a {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border-radius: 18px;
+  font-size: .9rem; font-weight: 600; text-decoration: none; background: var(--bg-subtle);
+}
+.cmp-debate a:hover { background: var(--bg-hover); }
+.cmp-note { margin: 0 0 8px; font-size: .9rem; color: var(--text-secondary); }
+.cmp-note em {
+  margin-right: 8px; padding: 2px 9px; border-radius: 999px; font-style: normal; font-size: .78rem; font-weight: 700;
+  color: var(--text-muted); background: var(--bg-subtle); white-space: nowrap;
+}
+.cmp-note em.is-direct { color: var(--accent-strong); background: var(--bg-active); }
+.cmp-stake { margin: 0; }
+
+.cmp-debate { padding: 20px; border-radius: 16px; background: var(--bg-card); box-shadow: var(--shadow-card); }
+.cmp-debate h2 { margin-bottom: 6px; }
+.cmp-debate p { margin: 0 0 14px; color: var(--text-secondary); }
+.cmp-debate a { min-height: 44px; padding: 8px 18px; border-radius: 22px; background: var(--bg-active); }
+
+.cmp-facts { width: 100%; border-collapse: collapse; font-size: .93rem; }
+.cmp-facts th, .cmp-facts td { padding: 10px 8px 10px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--divider); }
+.cmp-facts thead th { color: var(--text-strong); }
+.cmp-facts tbody th { width: 24%; font-weight: 600; color: var(--text-muted); }
+
+.cmp-works { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 20px 14px; margin: 16px 0 0; padding: 0; list-style: none; }
+.cmp-works a { display: block; text-decoration: none; color: var(--text-primary); }
+.cmp-works .hardback { display: block; aspect-ratio: 2 / 3; margin-bottom: 10px; background: var(--bg-subtle); }
+.cmp-works img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cmp-works strong, .cmp-works small { display: block; line-height: 1.25; }
+.cmp-works strong { font-size: .93rem; color: var(--text-strong); }
+.cmp-works small { margin-top: 3px; color: var(--text-muted); }
+.cmp-works a:hover strong { text-decoration: underline; text-underline-offset: 3px; }

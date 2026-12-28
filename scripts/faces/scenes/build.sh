@@ -20,7 +20,7 @@ for source in "$here"/*.sculta; do
 done
 
 if [[ $# -eq 0 ]]; then
-    set -- academy alps athens cafe fireside florence forest garden harvard lecture leviathan martinique salon tenements westminster
+    set -- academy alps athens cafe fireside florence forest garden harvard lecture leviathan martinique saintpierre salon tenements westminster
 fi
 
 for name in "$@"; do

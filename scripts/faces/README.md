@@ -2,7 +2,8 @@
 
 Run `npm ci` and `npm start` from the website root. Open
 `/face-filters` on localhost or HTTPS. Links such as
-`/face-filters?mask=machiavelli` and `/face-filters?mask=rawls` select a mask.
+`/face-filters?mask=machiavelli`, `/face-filters?mask=rawls` and
+`/face-filters?mask=rousseau` select a mask.
 
 The 3D preview needs WebGL 2. **Start camera** requests a front-facing video
 stream without audio. Once permission is granted, a worker loads MediaPipe
@@ -81,15 +82,16 @@ culling bounds in `scenes/build.py` before exporting.
 
 ### Blender masks
 
-Machiavelli and Rawls are modeled from the app’s sticker designs in
-[masks.py](masks.py). The script saves editable Blender files and exports
+Machiavelli, Rawls and Rousseau are modeled in [masks.py](masks.py) from
+the app’s sticker designs. Rousseau also uses the proportions of his
+gallery bust. The script saves editable Blender files and exports
 the heads with the same materials, pivots and naming as the SceneKit masks.
 Run it from the website root with Blender 5.1 and Node.js installed.
 
 ```sh
 work=$(mktemp -d)
 blender -b --factory-startup --python-exit-code 1 -P scripts/faces/masks.py -- "$work"
-for id in machiavelli rawls; do
+for id in machiavelli rawls rousseau; do
   npm exec --yes --package=gltfpack@1.3.0 -- gltfpack \
     -i "$work/$id.glb" -o "public/gallery/faces/$id.glb" -kn -ke -cc -ce ext -vpf
 done
@@ -99,7 +101,12 @@ Keep the `cheekPuff` shape key on the face and Rawls’s paired folds (`smileLin
 uses it to puff the cheeks while keeping the close-fitting hair in place.
 The optional `face.extras.fitScale` adjusts coverage around the wearer’s
 temples in camera mode. The preview always uses the neutral proportions.
-To rebuild their settings, pass `florence harvard` to the scene builder.
+
+On Rousseau, keep the two forehead lines as separate parts (`wrinkletop`
+and `wrinklebottom`) so they can lift with the brows. The crown and side
+rolls share the `hairtop` pivot.
+
+To rebuild these settings, pass `florence harvard saintpierre` to the scene builder.
 
 ### SceneKit masks
 

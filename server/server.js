@@ -6,7 +6,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const { SITE, hasOwnMeta, staticMetaFor, gallerySlugs, inject } = require('./meta');
+const { SITE, hasOwnMeta, staticMetaFor, gallerySlugs, compareSlugs, inject } = require('./meta');
 
 const PORT = Number(process.env.PORT || 80);
 const ROOT = path.resolve(process.env.STATIC_ROOT || path.join(__dirname, '..', 'build'));
@@ -28,6 +28,7 @@ const TYPES = {
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.mp3': 'audio/mpeg',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
@@ -121,14 +122,15 @@ function serveFile(req, res, pathname, { file, stat }) {
   };
   // The camera worker only needs the site's own runtime and model.
   if (pathname === '/gallery/faces/tracker.js') headers['content-security-policy'] = "connect-src 'self'";
-  const model = ext === '.glb' || ext === '.usdz';
-  if (model) headers['accept-ranges'] = 'bytes';
+  // Safari plays audio only from a server that answers for part of a file.
+  const ranged = ext === '.glb' || ext === '.usdz' || ext === '.mp3';
+  if (ranged) headers['accept-ranges'] = 'bytes';
   if (req.headers['if-none-match'] === etag) {
     res.writeHead(304, headers);
     return res.end();
   }
   const range = req.headers.range;
-  if (model && req.method === 'GET' && range && (!req.headers['if-range'] || req.headers['if-range'] === etag)) {
+  if (ranged && req.method === 'GET' && range && (!req.headers['if-range'] || req.headers['if-range'] === etag)) {
     const bounds = /^bytes=([0-9]*)-([0-9]*)$/.exec(range.trim());
     if (bounds && (bounds[1] || bounds[2])) {
       const first = bounds[1] ? Number(bounds[1]) : Math.max(0, stat.size - Number(bounds[2]));
@@ -172,10 +174,15 @@ const escapeXml = (s) =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;');
 
+// Pages the site itself knows about and the API's sitemap does not: gallery exhibits and comparison pages.
+const ownUrls = () => [
+  ...gallerySlugs().map((slug) => `${SITE}/gallery/${encodeURIComponent(slug)}`),
+  `${SITE}/search/compare`,
+  ...compareSlugs().map((slug) => `${SITE}/search/compare/${encodeURIComponent(slug)}`),
+];
+
 function mergeGalleryUrls(xml) {
-  const slugs = gallerySlugs();
-  const galleryEntries = slugs
-    .map((slug) => `${SITE}/gallery/${encodeURIComponent(slug)}`)
+  const galleryEntries = ownUrls()
     .filter((url) => !xml.includes(`<loc>${escapeXml(url)}</loc>`))
     .map((url) => `  <url><loc>${escapeXml(url)}</loc></url>`)
     .join('\n');
@@ -193,7 +200,7 @@ function fallbackSitemapXml() {
     `${SITE}/gallery`,
     `${SITE}/face-filters`,
     `${SITE}/search`,
-    ...gallerySlugs().map((slug) => `${SITE}/gallery/${encodeURIComponent(slug)}`),
+    ...ownUrls(),
   ];
   return (
     '<?xml version="1.0" encoding="UTF-8"?>\n' +

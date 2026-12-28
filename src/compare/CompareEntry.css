@@ -1,0 +1,12 @@
+.compare-entries { margin-bottom: 24px; }
+.compare-entries header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.compare-entries h2 { margin: 0; font-size: 1.2em; font-weight: 700; color: var(--text-primary); opacity: .85; }
+.compare-entries header a { padding: 8px 0; font-weight: 600; text-decoration: none; color: var(--accent-strong); }
+.compare-entries header a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.compare-entry { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; color: var(--text-primary); text-decoration: none; }
+.compare-entry-faces { display: flex; width: 66px; flex-shrink: 0; }
+.compare-entry-faces img { border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--bg); }
+.compare-entry-faces img + img { margin-left: -14px; }
+.compare-entry-words { flex: 1; min-width: 0; }
+.compare-entry-words strong { font-size: 1.16em; }
+.compare-entry-words small { display: block; margin-top: 4px; font-size: 1em; color: var(--text-muted); }
