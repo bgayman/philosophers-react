@@ -1,4 +1,5 @@
 import { GalleryLinks } from './gallery/Entry';
+import { ProfileComparisons } from './compare/CompareEntry';
 import React from 'react';
 import { gql, useLazyQuery } from '@apollo/client';
 import { useParams, useNavigate, Routes, Route, NavLink } from 'react-router-dom';
@@ -499,6 +500,7 @@ const Profile: React.FC = () => {
                         } as RandomQuote}
                     />
                 ))}
+                <ProfileComparisons username={data.philosopherByUsername.username} />
             </div>
         );
     };

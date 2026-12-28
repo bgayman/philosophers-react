@@ -10,3 +10,9 @@
 .compare-entry-words { flex: 1; min-width: 0; }
 .compare-entry-words strong { font-size: 1.16em; }
 .compare-entry-words small { display: block; margin-top: 4px; font-size: 1em; color: var(--text-muted); }
+/* On a profile the rows sit in a card of their own, apart from the quotes. */
+/* Padding, not a margin on the card: a last margin falls outside the page's scroller and leaves the card under the tab bar. */
+.profile-comparisons { padding: 20px 10px 96px; }
+.compare-entries.on-profile { margin: 0; padding: 14px 16px 18px; border-radius: 16px; background: var(--bg-card); box-shadow: var(--shadow-card); }
+.on-profile .compare-entry:last-child { margin-bottom: 0; }
+.on-profile .compare-entry-faces img { box-shadow: 0 0 0 2px var(--bg-card); }

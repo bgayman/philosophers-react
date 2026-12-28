@@ -90,3 +90,7 @@
 .cmp-works strong { font-size: .93rem; color: var(--text-strong); }
 .cmp-works small { margin-top: 3px; color: var(--text-muted); }
 .cmp-works a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+
+.cmp-more { margin: 28px 0 0; text-align: center; }
+.cmp-more a { display: inline-block; padding: 10px 0; font-weight: 600; text-decoration: none; }
+.cmp-more a:hover { text-decoration: underline; text-underline-offset: 3px; }

@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import CompareEntry from './CompareEntry';
+import CompareEntry, { ProfileComparisons } from './CompareEntry';
 import Comparisons from './Comparisons';
 import Compare, { Comparison, debateLink, readerLink } from './Compare';
 import * as player from '../audiobook/AudiobookPlayerContext';
@@ -88,4 +88,18 @@ test('Listen plays at the chosen speed and stops an audiobook', () => {
   expect((play.mock.instances[0] as unknown as HTMLAudioElement).playbackRate).toBe(1.5);
   fireEvent.change(screen.getByLabelText('Playback speed'), { target: { value: '2' } });
   expect(setPlaybackRate).toHaveBeenCalledWith(2);
+});
+
+test('a profile lists the comparisons its philosopher is in, and nothing for anyone else', () => {
+  const rows = (username: string) => {
+    const { container, unmount } = render(<MemoryRouter><ProfileComparisons username={username} /></MemoryRouter>);
+    const links = Array.from(container.querySelectorAll('.compare-entry')).map(link => link.getAttribute('href'));
+    unmount();
+    return links;
+  };
+  for (const side of pages.flatMap(page => page.sides)) {
+    const expected = pages.filter(page => page.sides.some(other => other.handle === side.handle)).map(page => `/search/compare/${page.slug}`);
+    expect(rows('@' + side.handle)).toEqual(expected);
+  }
+  expect(rows('@cynical')).toEqual([]);
 });

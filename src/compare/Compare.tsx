@@ -228,6 +228,8 @@ const Compare: React.FC = () => {
             <FontAwesomeIcon icon={faWandMagicSparkles} />{page.debate.first} and {page.debate.second} on “{page.debate.question}”
           </Link>
         </section>
+
+        <p className="cmp-more"><Link to="/search/compare">More comparisons</Link></p>
       </article>
     </main>
   );
