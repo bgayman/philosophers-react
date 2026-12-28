@@ -1187,7 +1187,10 @@
     "headline": "Augustine vs Aquinas: five disagreements, in their own words",
     "description": "Aquinas parts from Augustine on truth, the senses, happiness, government and pagan virtue. Cited passages opening in free ebooks and synced audiobooks.",
     "updated": "2026-12-27",
-    "audio": {"seconds": 435, "version": "123707ef6259"},
+    "audio": {
+      "seconds": 435,
+      "version": "123707ef6259"
+    },
     "sides": [
       {
         "name": "Augustine of Hippo",
@@ -1404,6 +1407,237 @@
         "translator": "the Fathers of the English Dominican Province",
         "bookId": 18755,
         "audiobookId": "9618"
+      }
+    ]
+  },
+  {
+    "slug": "bentham-vs-mill",
+    "title": "Bentham vs Mill",
+    "headline": "Bentham vs Mill: five disagreements, in their own words",
+    "description": "Where Mill revised Bentham’s utilitarianism, passage against passage: kinds of pleasure, calculation, conscience, aiming at happiness and the feelings. Cited and readable in free ebooks with synced audiobooks.",
+    "updated": "2026-12-28",
+    "audio": {"seconds": 551, "version": "54264e550dcb"},
+    "sides": [
+      {
+        "name": "Jeremy Bentham",
+        "handle": "panopticon",
+        "life": "1748–1832",
+        "portrait": "/Images/Jeremy-Bentham-Ill-small@3x.png",
+        "color": "lightOrange"
+      },
+      {
+        "name": "John Stuart Mill",
+        "handle": "jsm",
+        "life": "1806–1873",
+        "portrait": "/Images/John-Stuart-Mill-Ill-small@3x.png",
+        "color": "lightGreen"
+      }
+    ],
+    "intro": [
+      "They are on the same side. Bentham was a close friend of Mill’s father, and Mill was brought up on his principles; reading him at fifteen, Mill wrote, gave him “a creed, a doctrine, a philosophy”. He never gave up Bentham’s test of right and wrong, the greatest happiness.",
+      "What follows is a pupil’s revision of his teacher, made after a breakdown at twenty that Mill describes in his Autobiography. In these books he seldom names Bentham when he departs from him, so no section below is marked as a direct reply. Each note says how close the connection is. Bentham died when Mill was twenty-six, and could not answer."
+    ],
+    "facts": [
+      [
+        "Born",
+        "London, 1748",
+        "London, 1806"
+      ],
+      [
+        "Trained as",
+        "A barrister, though he never practised",
+        "His father’s pupil, taught at home on Bentham’s principles"
+      ],
+      [
+        "Tie to the other",
+        "Friend and ally of Mill’s father, James Mill",
+        "Edited Bentham’s papers on judicial evidence at eighteen"
+      ],
+      [
+        "Main work on ethics",
+        "An Introduction to the Principles of Morals and Legislation, 1789",
+        "Utilitarianism, 1861"
+      ],
+      [
+        "In the library",
+        "The Principles of Morals and Legislation and Not Paul, But Jesus",
+        "Utilitarianism, On Liberty, The Subjection of Women, A System of Logic and the Autobiography"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "kinds-of-pleasure",
+        "title": "Kinds of pleasure",
+        "question": "Are some pleasures better than others, or only greater?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "an-introduction-to-the-principles-of-morals-and-legislation-jeremy-bentham",
+            "place": "Chapter 4",
+            "text": "To a person considered by himself, the value of a pleasure or pain considered by itself, will be greater or less, according to the four following circumstances: Its intensity. Its duration. Its certainty or uncertainty. Its propinquity or remoteness."
+          },
+          {
+            "side": 1,
+            "work": "utilitarianism-john-stuart-mill",
+            "place": "Chapter 2",
+            "text": "It is quite compatible with the principle of utility to recognise the fact, that some kinds of pleasure are more desirable and more valuable than others. It would be absurd that while, in estimating all other things, quality is considered as well as quantity, the estimation of pleasures should be supposed to depend on quantity alone."
+          },
+          {
+            "side": 1,
+            "work": "utilitarianism-john-stuart-mill",
+            "place": "Chapter 2",
+            "text": "It is better to be a human being dissatisfied than a pig satisfied; better to be Socrates dissatisfied than a fool satisfied. And if the fool, or the pig, is of a different opinion, it is because they only know their own side of the question."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Mill does not name Bentham here. Just before this he says that “utilitarian writers in general” have put the superiority of mental pleasures in their circumstantial advantages and not in their nature.",
+        "stake": "Bentham’s measures are all measures of amount: how strong a pleasure is, how long it lasts, how sure and how near it is. Nothing in the list asks what kind of pleasure it is. Mill adds quality, and lets those who have known both kinds be the judges."
+      },
+      {
+        "id": "calculation",
+        "title": "Calculation",
+        "question": "Do we work out the consequences, or inherit the answer?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "an-introduction-to-the-principles-of-morals-and-legislation-jeremy-bentham",
+            "place": "Chapter 4",
+            "text": "Sum up all the values of all the pleasures on the one side, and those of all the pains on the other. The balance, if it be on the side of pleasure, will give the good tendency of the act upon the whole, with respect to the interests of that individual person; if on the side of pain, the bad tendency of it upon the whole."
+          },
+          {
+            "side": 0,
+            "work": "an-introduction-to-the-principles-of-morals-and-legislation-jeremy-bentham",
+            "place": "Chapter 4",
+            "text": "It is not to be expected that this process should be strictly pursued previously to every moral judgment, or to every legislative or judicial operation. It may, however, be always kept in view: and as near as the process actually pursued on these occasions approaches to it, so near will such process approach to the character of an exact one."
+          },
+          {
+            "side": 1,
+            "work": "utilitarianism-john-stuart-mill",
+            "place": "Chapter 2",
+            "text": "The answer to the objection is, that there has been ample time, namely, the whole past duration of the human species. During all that time mankind have been learning by experience the tendencies of actions; on which experience all the prudence, as well as all the morality of life, is dependent."
+          },
+          {
+            "side": 1,
+            "work": "utilitarianism-john-stuart-mill",
+            "place": "Chapter 2",
+            "text": "Nobody argues that the art of navigation is not founded on astronomy, because sailors cannot wait to calculate the Nautical Almanack. Being rational creatures, they go to sea with it ready calculated; and all rational creatures go out upon the sea of life with their minds made up on the common questions of right and wrong, as well as on many of the far more difficult questions of wise and foolish."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Mill is answering critics who say there is no time to calculate before acting. He is defending utilitarianism here, not correcting Bentham.",
+        "stake": "They are closer here than they are often said to be: Bentham grants that nobody can do the sum every time. The difference is in what each trusts. Bentham holds up the sum as the standard that every judgment should come near. Mill says the sum has largely been done already, and that the rules of ordinary morality are its results."
+      },
+      {
+        "id": "conscience",
+        "title": "Conscience",
+        "question": "What makes a person do what is right?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "an-introduction-to-the-principles-of-morals-and-legislation-jeremy-bentham",
+            "place": "Chapter 3",
+            "text": "There are four distinguishable sources from which pleasure and pain are in use to flow: considered separately they may be termed the physical, the political, the moral and the religious: and inasmuch as the pleasures and pains belonging to each of them are capable of giving a binding force to any law or rule of conduct, they may all of them [be] termed sanctions."
+          },
+          {
+            "side": 0,
+            "work": "an-introduction-to-the-principles-of-morals-and-legislation-jeremy-bentham",
+            "place": "Chapter 3",
+            "text": "If at the hands of such chance persons in the community, as the party in question may happen in the course of his life to have concerns with, according to each man’s spontaneous disposition, and not according to any settled or concerted rule, it may be said to issue from the moral or popular sanction."
+          },
+          {
+            "side": 1,
+            "work": "utilitarianism-john-stuart-mill",
+            "place": "Chapter 3",
+            "text": "The internal sanction of duty, whatever our standard of duty may be, is one and the same—a feeling in our own mind; a pain, more or less intense, attendant on violation of duty, which in properly cultivated moral natures rises, in the more serious cases, into shrinking from it as an impossibility."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Mill keeps Bentham’s word “sanction” and first goes through the external ones, “whether physical or moral, and whether proceeding from God or from our fellow men”. He does not name Bentham.",
+        "stake": "All four of Bentham’s sanctions reach a person from outside: nature, the magistrate, the neighbours, God. What he calls the moral sanction is other people’s opinion. Mill adds one that works from inside, the pain of going against one’s own sense of duty, and calls it the essence of conscience."
+      },
+      {
+        "id": "aiming-at-happiness",
+        "title": "Aiming at happiness",
+        "question": "Should you aim at your own happiness?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "an-introduction-to-the-principles-of-morals-and-legislation-jeremy-bentham",
+            "place": "Chapter 1",
+            "text": "Nature has placed mankind under the governance of two sovereign masters, pain and pleasure. It is for them alone to point out what we ought to do, as well as to determine what we shall do. On the one hand the standard of right and wrong, on the other the chain of causes and effects, are fastened to their throne. They govern us in all we do, in all we say, in all we think: every effort we can make to throw off our subjection, will serve but to demonstrate and confirm it."
+          },
+          {
+            "side": 1,
+            "work": "autobiography-john-stuart-mill",
+            "place": "Chapter 5",
+            "text": "I never, indeed, wavered in the conviction that happiness is the test of all rules of conduct, and the end of life. But I now thought that this end was only to be attained by not making it the direct end. Those only are happy (I thought) who have their minds fixed on some object other than their own happiness; on the happiness of others, on the improvement of mankind, even on some art or pursuit, followed not as a means, but as itself an ideal end. Aiming thus at something else, they find happiness by the way."
+          },
+          {
+            "side": 1,
+            "work": "autobiography-john-stuart-mill",
+            "place": "Chapter 5",
+            "text": "Ask yourself whether you are happy, and you cease to be so."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Mill is describing what he learned from his breakdown at twenty. The theory of life he gave up was the one he was raised on, but he does not name Bentham in this passage.",
+        "stake": "Bentham opens his book with pleasure and pain as the masters of everything we do. Mill keeps happiness as the test and the end, and denies that it can be the target. People who pursue it directly miss it, he says; it comes to those who are after something else."
+      },
+      {
+        "id": "the-feelings",
+        "title": "The feelings",
+        "question": "Is it enough to show people where their interest lies?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "an-introduction-to-the-principles-of-morals-and-legislation-jeremy-bentham",
+            "place": "Chapter 17",
+            "text": "In answer to this, it cannot but be admitted, that the only interests which a man at all times and upon all occasions is sure to find adequate motives for consulting, are his own. Notwithstanding this, there are no occasions in which a man has not some motives for consulting the happiness of other men."
+          },
+          {
+            "side": 1,
+            "work": "autobiography-john-stuart-mill",
+            "place": "Chapter 4",
+            "text": "While fully recognising the superior excellence of unselfish benevolence and love of justice, we did not expect the regeneration of mankind from any direct action on those sentiments, but from the effect of educated intellect, enlightening the selfish feelings."
+          },
+          {
+            "side": 1,
+            "work": "autobiography-john-stuart-mill",
+            "place": "Chapter 5",
+            "text": "The cultivation of the feelings became one of the cardinal points in my ethical and philosophical creed."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Mill’s “we” is the young Benthamites, himself among them. A few lines on he names Bentham, who “used to say that ‘all poetry is misrepresentation’”.",
+        "stake": "Bentham does not deny sympathy; he says self-interest is the only motive that can always be counted on. His followers drew the conclusion that people improve by learning where their interest lies. Mill came to think this left out half of human nature, and that the feelings need training as much as the intellect does, with poetry and art among the means."
+      }
+    ],
+    "debate": {
+      "first": "Jeremy Bentham",
+      "second": "John Stuart Mill",
+      "question": "Is it better to be Socrates dissatisfied than a fool satisfied?"
+    },
+    "works": [
+      {
+        "slug": "an-introduction-to-the-principles-of-morals-and-legislation-jeremy-bentham",
+        "side": 0,
+        "title": "An Introduction to the Principles of Morals and Legislation",
+        "bookId": 9000002,
+        "audiobookId": "2329"
+      },
+      {
+        "slug": "utilitarianism-john-stuart-mill",
+        "side": 1,
+        "title": "Utilitarianism",
+        "bookId": 11224,
+        "audiobookId": "868"
+      },
+      {
+        "slug": "autobiography-john-stuart-mill",
+        "side": 1,
+        "title": "Autobiography",
+        "bookId": 10378,
+        "audiobookId": "2850"
       }
     ]
   }

@@ -372,6 +372,7 @@ const CORE_LINKS = [
   ['Hume vs Kant', '/search/compare/hume-vs-kant'],
   ['Nietzsche vs Schopenhauer', '/search/compare/nietzsche-vs-schopenhauer'],
   ['Augustine vs Aquinas', '/search/compare/augustine-vs-aquinas'],
+  ['Bentham vs Mill', '/search/compare/bentham-vs-mill'],
   ['Search Library & Quotes', '/search'],
   ['Free Philosophy API (No Key)', 'https://philosophersapi.com'],
   ['Remote MCP Server', 'https://philosophersapi.com/mcp'],

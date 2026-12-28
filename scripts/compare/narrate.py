@@ -50,6 +50,7 @@ HEARD = {'the disagreements below are': 'the disagreements here are', 'Summa The
          'Summa Theologica, Part II-II,': 'Summa Theologica, the Second Part of the Second Part,',
          'Each section below gives': 'Each section gives', ' The capitals are how this edition prints his italics.': '',
          'the passages below are set': 'the passages here are set', ' Leviathan keeps its 1651 spelling.': '',
+         'so no section below is': 'so no section here is',
          'Each section below sets': 'Each section sets', 'The bracketed “Plato” is': 'The name “Plato” there is',
          'The “he” is Hume, named in the sentence before.': 'Kant is speaking of Hume, whom he names in the sentence before.'}
 
