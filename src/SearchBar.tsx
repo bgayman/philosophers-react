@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faLayerGroup, faSearch, faXmark } from '@fortawesome/free-solid-svg-icons';
 import colors from './color';
 import theme from './theme';
+import { categorySlug } from './categorySlug';
 import TintedImage from './TintedImage';
 import { getColorPairsForUUID } from './colorForUUID';
 
@@ -169,7 +170,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
         title: c.name,
         subtitle: c.description,
         image: c.images?.banner800x600 ?? '',
-        path: `/category/${c.id}`,
+        path: `/category/${categorySlug(c.name) || c.id}`,
       });
     }
 

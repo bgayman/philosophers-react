@@ -243,6 +243,18 @@ async function handle(req, res) {
     return send(req, res, 301, { location: '/face-filters' + (query ? '?' + query : ''), 'content-type': 'text/plain' }, 'Moved');
   }
 
+  // Legacy UUID category links (/category/<UUID>) permanently redirect to readable slugs (/category/ethics).
+  if (/^\/category\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/?$/i.test(pathname)) {
+    const meta = await fetchMeta(pathname);
+    if (meta && typeof meta.canonical === 'string' && meta.canonical.startsWith(`${SITE}/category/`)) {
+      const target = meta.canonical.slice(SITE.length);
+      if (target && target !== pathname.replace(/\/$/, '')) {
+        const query = (req.url || '').split('#')[0].split('?').slice(1).join('?');
+        return send(req, res, 301, { location: target + (query ? '?' + query : ''), 'content-type': 'text/plain' }, 'Moved');
+      }
+    }
+  }
+
   if (pathname === '/sitemap.xml') {
     const xml = await fetchSitemap();
     return sendCompressed(req, res, 200, { 'content-type': TYPES['.xml'], 'cache-control': 'public, max-age=3600' }, xml);

@@ -3,6 +3,7 @@ import TintedImage from './TintedImage';
 import theme from './theme';
 import { getColorPairsForUUID } from './colorForUUID';
 import { NavLink } from 'react-router-dom';
+import { categorySlug } from './categorySlug';
 
 interface Category {
     id?: string | null | undefined;
@@ -28,8 +29,9 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
     imageHeight = '60px',
     hideDescription = false }) => {
     const colorPair = getColorPairsForUUID(category.id ?? "")
+    const slug = categorySlug(category.name);
     return (
-        <NavLink to={`/category/${category.id ?? ''}`} style={{
+        <NavLink to={`/category/${slug || category.id || ''}`} style={{
             textDecoration: 'none',
             color: theme.textPrimary,
         }}>

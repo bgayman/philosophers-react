@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { gql, useQuery } from '@apollo/client';
 import { useParams, useNavigate } from 'react-router-dom';
+import { categorySlug } from './categorySlug';
 import colors from './color';
 import theme from './theme';
 import IconButton from './IconButton';
@@ -52,6 +53,14 @@ const Category: React.FC = () => {
     });
     usePageTitle(data?.category?.name);
     const navigate = useNavigate();
+
+    useEffect(() => {
+        if (!data?.category?.name) return;
+        const canonical = categorySlug(data.category.name);
+        if (canonical && categoryId !== canonical) {
+            navigate(`/category/${canonical}`, { replace: true });
+        }
+    }, [data?.category?.name, categoryId, navigate]);
     const colorPair = data?.category ? getColorPairsForUUID(data.category.id ?? '') : ['#fff', '#fff'];
 
     const handleBack = () => {
