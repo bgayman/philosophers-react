@@ -16,6 +16,10 @@ export const scenes = [
     name: 'sisyphus', title: 'This page rolled back down the hill.', line: 'One must imagine you happy.', home: 'Give up and go home',
     alt: 'Sisyphus pushing a boulder marked 404 up a hill.',
   },
+  {
+    name: 'plato', title: 'You’re looking at the shadow of a page.', line: 'The real one is in the world of Forms.', home: 'Leave the cave',
+    alt: 'Plato in a cave, pointing to the shadow of a page marked 404 on the wall. Outside, an olive tree stands in the sun.',
+  },
 ];
 
 // Question marks in the empty space: [across, down, size, turn]. On a wide window they stand either side, measured in
