@@ -31,6 +31,21 @@ const start = 0.5,
   finish = start + 4 * stride,
   climb = 300
 const sidestep = 8
+// The same pivot drives both steps, pelvis, chest and skull. Near and Far
+// name the original rig joints, not the side visible after a half-turn.
+export const turns = [
+  [8.08, 8.68, 9.28],
+  [14.02, 14.64, 15.26],
+]
+function pivot(t, [a, mid, b]) {
+  const u = clamp(t < mid ? (0.5 * (t - a)) / (mid - a) : 0.5 + (0.5 * (t - mid)) / (b - mid))
+  // Accelerate and ease out over the first and last fifths of the turn.
+  return u < 0.2 ? (u * u) / 0.32 : u > 0.8 ? 1 - (1 - u) ** 2 / 0.32 : (u - 0.1) / 0.8
+}
+function orientation(t) {
+  const turn = pivot(t, turns[0]) - pivot(t, turns[1])
+  return { turn, facing: cos(PI * turn), front: sin(PI * turn) }
+}
 const returnAt = 9.68,
   pace = 0.71,
   home = returnAt + 6 * pace
@@ -64,17 +79,19 @@ export function run(t) {
 function footprints(side) {
   const first = bind[side + 'LegEnd'][0] - bind.Stone[0],
     near = side === 'Near'
-  const poses = [[0, 0, first, 0, 1, 0]]
+  const poses = [[0, 0, first, 0, 0]]
   for (let n = near ? 0 : 1; n < 4; n += 2) {
     const s = start + stride * n
-    poses.push([s - 0.05, s + stride * 0.93, n === 3 ? first + climb : -159.1 + (n + 1) * 75 + 42, 0, 1, 23])
+    poses.push([s - 0.05, s + stride * 0.93, n === 3 ? first + climb : -159.1 + (n + 1) * 75 + 42, 0, 23])
   }
-  poses.push(near ? [8.58, 9.15, 114, sidestep, -1, 12] : [7.98, 8.58, 164, sidestep, -1, 13])
+  const [begin, face, exit] = turns[0]
+  poses.push(near ? [face, exit, 114, sidestep, 8] : [begin, face, 164, sidestep, 10])
   for (let n = near ? 1 : 0; n < 6; n += 2) {
     const s = returnAt + n * pace
-    poses.push([s, s + 0.95 * pace, 114 - (n + 1) * 50, sidestep, -1, 14])
+    poses.push([s, s + 0.95 * pace, 114 - (n + 1) * 50, sidestep, 14])
   }
-  poses.push(near ? [14.64, 15.36, first, 0, 1, 12] : [14.02, 14.64, first, 0, 1, 11])
+  const [enter, center, finish] = turns[1]
+  poses.push(near ? [center, finish, first, 0, 8] : [enter, center, first, 0, 10])
   return poses
 }
 const steps = { Near: footprints('Near'), Far: footprints('Far') }
@@ -89,18 +106,19 @@ function lowerForLanding(phase) {
   return landings.reduce((v, h, i) => v + h * arc((phase - i - 0.36) / 1.14), 0)
 }
 
-function foot(side, t) {
+function foot(side, t, turn, front) {
   const frames = steps[side]
-  let [, , x, lane, dir] = frames[0]
+  let [, , x, lane] = frames[0]
+  // A slight toe-out in front view. The supporting foot pivots on its heel.
+  const dir = cos(PI * turn + (side === 'Near' ? 1 : -1) * 0.2 * front)
   let lift = 0,
     tip = 0
-  for (const [a, b, end, y, f, h] of frames.slice(1)) {
+  for (const [a, b, end, y, h] of frames.slice(1)) {
     if (t < a) break
     const phase = clamp((t - a) / (b - a))
     const u = ease(phase)
     x = lerp(x, end, u)
     lane = lerp(lane, y, u)
-    dir = lerp(dir, f, u)
     lift = h * arc(phase)
     tip = 11 * wave(phase) * sin(PI * phase)
   }
@@ -128,19 +146,16 @@ export function pose(time) {
   const down = cycle < 0.5 ? 0.5 * ramp(cycle * 2) : cycle > 5.5 ? 6 - 0.5 * ramp((6 - cycle) * 2) : cycle
   const load = arc(step % 1),
     gait = sin(PI * down)
-  const turn = segment(8.36, 9.38) - segment(14.1, 15.18)
-  const gaze = cos(PI * (segment(8.59, 9.59) - segment(13.97, 15.04)))
-  const facing = cos(PI * turn),
-    front = sin(PI * turn)
+  const { turn, facing, front } = orientation(t)
   const relax = segment(endPush, 8.93) - segment(14.81, rejoin)
   const distanceUp = run(t)
   const stone = stoneAt(distanceUp)
-  const feet = sides.map((side) => foot(side, t))
+  const feet = sides.map((side) => foot(side, t, turn, front))
   let x = distanceUp - bind.Stone[0] + 1.6 - 9 * load + wave(step)
   if (t >= finish) x = key(finish, 142.5, 7.29, 137.2, 7.78, 146.6, 8.65, 138, returnAt, 140)
   if (t >= returnAt) x = 140 - 50 * (down - 0.018 * wave(down))
   if (t >= home) x = key(home, -160, 14.4, -165, 15.05, -164, 15.74, -155.9, 16, -157.5)
-  const lane = sidestep * (segment(7.98, 9.15) - segment(14.02, 15.36))
+  const lane = sidestep * (segment(turns[0][0], turns[0][2]) - segment(turns[1][0], turns[1][2]))
   const height =
     key(
       0,
@@ -171,16 +186,17 @@ export function pose(time) {
     5.2 * load +
     3.7 * gait * gait -
     lowerForLanding(down)
+  const roots = sides.map((s, i) => bind[s + 'LegUpper'][0] * facing + (i ? -1 : 1) * 8.8 * front)
   let above = height - lane
   feet.forEach(({ ankle: [fx, fy] }, i) => {
-    const dx = fx - x - bind[sides[i] + 'LegUpper'][0] - (i ? -1 : 1) * 7 * front
+    const dx = fx - x - roots[i]
     const reach = lengthOf(sides[i] + 'Leg') - 0.48
     above = smoothMin(above, ground(x) - fy + Math.sqrt(max(0, reach * reach - dx * dx)))
   })
   const hip = [x, ground(x) - above]
   const legs = sides.map((s, i) => {
-    const thigh = add(hip, [bind[s + 'LegUpper'][0] + (i ? -1 : 1) * 7 * front, 0])
-    const bend = -facing
+    const thigh = add(hip, [roots[i], 0])
+    const bend = -feet[i].dir
     return { ...feet[i], ...chain(s + 'Leg', thigh, feet[i].ankle, bend), side: s }
   })
 
@@ -223,10 +239,11 @@ export function pose(time) {
   const shoulders = (a) =>
     sides.map((s, i) => {
       const [u, v] = bind[s + 'ArmUpper']
+      const shoulderY = lerp(v - (i ? 0 : 1.5) * (1 - relax), -51.6, front * front)
       return at(
         hip,
-        facing * (u + (i ? 8.8 : -0.1) * (1 - relax)) + (i ? -1 : 1) * 17 * front,
-        v - (i ? 0 : 1.5) * (1 - relax),
+        facing * (u + (i ? 8.8 : -0.1) * (1 - relax)) + (i ? -1 : 1) * 18.2 * front,
+        shoulderY,
         a,
       )
     })
@@ -253,7 +270,7 @@ export function pose(time) {
   }
   const contact = relax > 0 && relax < 1 ? pose(t < 10 ? endPush : rejoin) : null
   if (contact) torso += (contact.torso - contact.lean) * (1 - relax)
-  const head = at(hip, 14.3 * facing, -63.1, torso)
+  const head = at(hip, 14.3 * facing, -63.1 - 2.75 * front * front, torso)
   const nod =
     key(
       0,
@@ -292,8 +309,8 @@ export function pose(time) {
     const k = side + 'Arm'
     const bent = chain(k, a, palms[i].wrist, 1)
     const stepSwing = sin(PI * (down + 0.43)) * max(0, min(1, down, 6 - down))
-    const upAngle = 90 + facing * (12 + (i ? 1 : -1) * 20 * stepSwing) + (i ? 1 : -1) * 15 * front
-    const lowAngle = upAngle - facing * (15 + 3 * stepSwing)
+    const upAngle = 90 + facing * (12 + (i ? 1 : -1) * 20 * stepSwing) + (i ? 1 : -1) * 9 * front
+    const lowAngle = upAngle - facing * (15 + 3 * stepSwing) - (i ? 1 : -1) * 5 * front
     const up = at(a, bent.u, 0, upAngle),
       end = at(up, bent.v, 0, lowAngle)
     const rest = 86 + facing * (i ? -8 : 8) - 6 * stepSwing
@@ -315,7 +332,6 @@ export function pose(time) {
     stone,
     hip,
     head,
-    gaze,
     lean,
     torso,
     nod,

@@ -14,7 +14,7 @@ const line = (d, w = 1.1, c = gold) => stroke(d, c, w)
 // The silhouette is the profile of the actual gallery head. A few curls,
 // the brow, and the bridge of the nose are exaggerated for small screens.
 function profile() {
-  const cut = group(
+  return group(
     null,
     path(shape.Head.d, ink),
     path(
@@ -26,46 +26,20 @@ function profile() {
       hair,
     ),
   )
-  const marks = group(
-    null,
-    line(
-      'M-12-10 C-8-15-5-11-2-17 S6-28 14-27 Q19-27 21-24 M-12-6 C-7-10-4-5 1-15 Q7-25 15-23 Q19-23 20-21',
-      1.16,
-    ),
-    line('M-4-18 C1-21 3-31 13-28 M-9-4 C-2-5 0-6 4-13 Q10-22 18-19', 0.83, bronze),
-    line('M9-9 Q10-14 6-11 Q4-8 8-6 M6-2 Q6 2 10 3 M11 1 Q11 4 14 5 M16 2 Q16 4 18 4', 1.02, bronze),
-    line('M14-13.3 Q16-14.1 19.5-12.6', 1.42),
-    circle([17.65, -10], 1.28, flax),
-    line('M16.8-3.1 Q18-4.4 20.8-3.1', 1.08, gold),
-    line('M3-4 Q3 4 12 6.5', 0.9, bronze),
-  )
-  return { cut, marks }
 }
-function frontHead() {
-  return group(
-    null,
-    ...[-1, 1].map((s) =>
-      scale(
-        s,
-        1,
-        line('M.1-25 Q5-22 11-22 M0-22 Q4-18 12-18 M2-13 Q6-15 9-14 M1-4 L6-3', 1.2),
-        circle([5, -10.4], 1.28, flax),
-        line('M4 1 L3 4 M8-3 L7 0', 1, bronze),
-      ),
-    ),
-    line('M-.5-11 L-1-7 H1', 0.96, bronze),
-  )
-}
+// Project the visible landmarks using the same yaw as the shoulders.
+// There is one pair of eyes throughout, including the three-quarter views.
 function head(p) {
-  const f = p.gaze
-  const a = p.torso * 0.55 + p.nod
-  const { cut, marks } = profile()
-  const face = ease((abs(f) - 0.28) / 0.52)
-  // The skull retains its volume as the profile rotates away.
+  const f = p.facing,
+    front = p.front
+  const side = ease((abs(f) - 0.62) / 0.36)
+  const a = (p.torso * 0.55 + p.nod) * (1 - front * 0.72)
   const skull = path(
-    'M-12-6 C-12-11-18-9-14-16 Q-18-29-7-29 Q-4-32 1-30 Q12-31 14-25 Q17-21 14-16 Q18-11 12-7 L10 1 Q7 6 0 7 Q-10 6-12-6Z',
+    'M-12-6 C-12-11-17-10-15-17 Q-16-28-7-29 Q-4-31 1-30 Q12-31 14-24 Q17-20 14-16 Q17-11 12-7 L10 1 Q7 6 0 7 Q-10 6-12-6Z',
     ink,
   )
+  const cut = profile()
+  const jaw = path('M-10-13 Q-11-8-9-2 Q-9 3-5 4 Q-3 7 1 7 Q7 7 8 2 L10-6 L10-16Z', ink)
   return group(
     'head',
     move(
@@ -75,25 +49,86 @@ function head(p) {
         scale(
           1.105,
           1.105,
-          move([8 * f, -4 * f * f], scale(1 - 0.32 * f * f, 1 - 0.3 * f * f, skull)),
+          move([6 * f, -3.5 * side], scale(1 - 0.3 * side, 1 - 0.26 * side, skull)),
+          move([13.2 * f, 0], scale(1 - 0.44 * f * f, 1, jaw)),
           ...[1, -1].map((s) => {
             const k = ease(s * f)
             return scale(s, 1, move([1 - k, -8 * (1 - k)], scale(0.1 + 0.9 * k, 0.26 + 0.74 * k, cut)))
           }),
-          move([9 * f, 0], fade(1 - face, frontHead())),
-          ...[1, -1].map((s) =>
-            fade(
-              s * f > 0 ? face : 0,
-              scale(
-                s,
-                1,
-                move([-5 * (1 - face), -1 * (1 - face)], scale(0.77 + 0.23 * face, 0.9 + 0.1 * face, marks)),
+          // The tip travels across the face on the same arc as the brow.
+          path(
+            tween(
+              'M-1-12 L1-12 L1-6 L-1-6Z',
+              f > 0 ? 'M16-12 L20-12 L24-6.6 L16-6Z' : 'M-20-12 L-16-12 L-16-6 L-24-6.6Z',
+              abs(f),
+            ),
+            ink,
+          ),
+          ...[1, -1].map((s) => faceSide(s, f, front)),
+          group(
+            'nose',
+            move(
+              [22 * f, 0],
+              fade(
+                1 - ease((abs(f) - 0.42) / 0.29),
+                line(
+                  tween('M-.5-11 L-1-7 H1', f > 0 ? 'M-2-11 L.9-7 H-2' : 'M2-11 L-.9-7 H2', abs(f)),
+                  1.04,
+                  bronze,
+                ),
               ),
             ),
           ),
+          move([18.75 * f, -3.05], scale(1 + 0.66 * front, 1, line('M-2.02 0 Q-.4-1.3 2.02 0', 1.08, gold))),
         ),
       ),
     ),
+  )
+}
+function faceSide(s, f, front) {
+  // Work on the screen-left half, then reflect the other half.
+  const k = s * f
+  const near = k > 0
+  const amount = abs(k)
+  const curl = tween(
+    'M0-26 C-4-24-6-23-9-23 Q-11-23-12-21 M0-22 C-4-19-7-20-10-19 Q-12-18-12-17',
+    near
+      ? 'M13-27 C2-27 1-19-3-16 Q-8-13-12-10 M13-23 C5-23 4-14-1-10 Q-5-7-12-6'
+      : 'M-13-27 C-16-27-17-27-19-26 Q-20-25-21-24 M-13-23 C-14-23-16-23-18-22 Q-19-22-20-21',
+    amount,
+  )
+  const eyeX = 17.65 * k - 5.1 * front
+  const visibility = ease((k + 0.68) / 0.23)
+  const jawX = 13.2 * k
+  return scale(
+    s,
+    1,
+    scale(1 - 0.088 * ease((amount - 0.25) / 0.38) * (1 - ease((amount - 0.74) / 0.2)), 1, line(curl, 1.15)),
+    fade(
+      ease((k - 0.63) / 0.35),
+      move(
+        [-3 * (1 - k), 0],
+        line('M-4-18 C1-21 3-31 13-28 M-9-4 C-2-5 0-6 4-13 Q10-22 18-19', 0.83, bronze),
+      ),
+    ),
+    fade(
+      ease((k - 0.06) / 0.43),
+      move([7.5 * k - 10.6 * front, -10], line('M1.5 1 Q2.5-4-1.5-1 Q-3.5 2 .5 4', 1.04, bronze)),
+    ),
+    fade(
+      visibility,
+      move(
+        [eyeX, -10 - 0.4 * front],
+        scale(
+          0.52 + 0.48 * visibility,
+          1,
+          line('M-3.65-3.3 Q-1.65-4.1 1.85-2.6', 1.42),
+          circle([0, 0], 1.28, flax),
+        ),
+      ),
+    ),
+    fade(ease((k + 0.48) / 0.38), move([jawX, 0], line('M-8-2 Q-8 1-5 3 M-3 1 Q-3 3-1.8 4.5', 1.04, bronze))),
+    fade(ease((k - 0.34) / 0.55), move([jawX, 0], line('M-10-4 Q-10 4-1 6.5 M2 2 Q2 4 4.2 4', 0.91, bronze))),
   )
 }
 
@@ -101,6 +136,7 @@ function torso(p) {
   const f = p.facing
   const side = (s) => {
     const k = s * f
+    const y = -63 + 4.8 * p.front ** 2
     const x = [
       13,
       11,
@@ -130,9 +166,13 @@ function torso(p) {
           x[5] +
           ' -47 Q' +
           x[6] +
-          ' -62 ' +
+          ' ' +
+          (y + 1) +
+          ' ' +
           x[7] +
-          ' -63 L' +
+          ' ' +
+          y +
+          ' L' +
           x[8] +
           ' -68 L' +
           (14.3 * k - 1) +
@@ -149,36 +189,93 @@ function torso(p) {
       side(-1),
       ...[1, -1].map((s) =>
         fade(
-          ease((f * s - 0.25) / 0.7),
+          ease((f * s - 0.38) / 0.52),
           scale(
             s,
             1,
-            line(
-              'M-3-52 C-6-39-1-36 4-33 M4-47 C7-40 15-38 21-40 M-7-33 Q-4-26 5-26 M-6-23 Q2-21 3-16',
-              1.22,
-              bronze,
-            ),
+            line('M-3-52 C-6-39-1-36 4-33 M-7-33 Q-4-26 5-26 M-6-23 Q2-21 3-16', 1.22, bronze),
             line('M3-37 Q3-30 10-30 M7-36 Q10-33 14-34 M10-27 Q7-24 8-20 M-4-48 Q-3-53-1-55', 1.06, gold),
           ),
         ),
       ),
-      fade(p.front ** 4, line('M-13-45 Q-9-41-2-44 M2-44 Q10-41 13-45 M-5-36 H5 M-4-28 H4', 1.2, bronze)),
+      // Follow the sternum across the chest. Each pectoral turns out of
+      // sight on the far side instead of showing two sets of rib lines.
+      move(
+        [17.7 * f, 0],
+        ...[1, -1].map((s) =>
+          scale(
+            s,
+            1,
+            fade(
+              ease((s * f + 0.89) / 0.46),
+              line(
+                tween('M-2-44 Q-8-41-14-45', f * s > 0 ? 'M3-40 Q-7-38-14-47' : 'M-1-44 Q-4-43-7-44', abs(f)),
+                1.25,
+                bronze,
+              ),
+            ),
+          ),
+        ),
+      ),
+      move(
+        [13 * f, 0],
+        fade(
+          1 - ease((abs(f) - 0.28) / 0.34),
+          line('M-10-53 Q-6-53-2-51 M2-51 Q6-53 10-53 M-5-36 H5 M-4-28 H4', 1.16, bronze),
+        ),
+      ),
     ),
   )
 }
 function robe(p) {
   const flutter = sin(p.step * PI) * 4 + p.gait * 6 - 1.7 * p.load
+  const f = p.facing,
+    spread = p.front * p.front
+  // The apron is tied at the front of the pelvis. Carry it between the
+  // two profiles, revealing the pleats on both sides at the middle.
+  const panels = [1, -1].map((s) => {
+    const visible = ease((s * f + 1) / 2)
+    const width = 0.47 + 0.53 * visible + 0.2 * spread
+    const height = 0.68 + 0.32 * visible + 0.12 * spread
+    return {
+      shape: scale(s * width, height, path(shape.Waist.d, wrap)),
+      folds: fade(
+        ease(visible * 2),
+        scale(
+          s * width,
+          height,
+          path('M-22 9 Q-17 18-5 15 L3 21 Q-1 25-8 21 L-18 25 L-23 20Z', ink),
+          line('M-20 1 Q-12 12 4 1 M-21 7 Q-15 17-3 11 L4 9 M-22 13 Q-16 22-7 17 L2 15', 1.28, bronze),
+        ),
+      ),
+    }
+  })
   return group(
     'waist',
     turn(
       flutter,
-      path(shape.Waist.d, wrap),
-      path('M-22 9 Q-17 18-5 15 L3 21 Q-1 25-8 21 L-18 25 L-23 20Z', ink),
-      line('M-20 1 Q-12 12 4 1 M-21 7 Q-15 17-3 11 L4 9 M-22 13 Q-16 22-7 17 L2 15', 1.28, bronze),
-      path('M-3-6 L14-6 L16 16 Q11 23 4 25 Q-2 23-2 16Z', ink),
-      line('M-3-5 Q-1 14 1 21 M1-4 Q2 14 6 22 M6-4 Q8 12 10 20 M11-5 Q14 8 14 17', 1.15, gold),
-      path('M-21-6 Q-18-17-10-15 Q3-13 15-16 Q22-12 21-5 Q21-2 12-3 Q-2-5-15-2 Q-22-1-21-6Z', ink),
-      line('M-17-11 C-12-17 6-9 16-13 M-20-8 C-10-5 2-12 18-9 M-20-5 C-8-1-3-9 19-5', 1.44, gold),
+      panels.map((p) => p.shape),
+      panels.map((p) => p.folds),
+      group(
+        'apron',
+        move(
+          [6.5 * f, 0],
+          turn(
+            4.6 * (1 - f),
+            move(
+              [-6.5, 0],
+              path('M-3-6 L14-6 L16 16 Q11 23 4 25 Q-2 23-2 16Z', ink),
+              line('M-3-5 Q-1 14 1 21 M1-4 Q2 14 6 22 M6-4 Q8 12 10 20 M11-5 Q14 8 14 17', 1.15, gold),
+            ),
+          ),
+        ),
+      ),
+      scale(
+        1 + 0.105 * spread,
+        1,
+        path('M-21-6 Q-18-17-10-15 Q3-13 15-16 Q22-12 21-5 Q21-2 12-3 Q-2-5-15-2 Q-22-1-21-6Z', ink),
+        line('M-17-11 C-12-17 6-9 16-13 M-20-8 C-10-5 2-12 18-9 M-20-5 C-8-1-3-9 19-5', 1.44, gold),
+      ),
     ),
   )
 }
@@ -199,12 +296,24 @@ function jointed({ a, m, b }, hip, upper, lower, tip) {
     ),
   )
 }
+// Change the shading on each physical limb as it passes the camera.
+function limb(id, pose, side, art) {
+  const amount = ease(0.5 + (side === 'Near' ? 1 : -1) * 0.92 * pose.facing)
+  const mix = (a, b) =>
+    'rgb(' +
+    [1, 3, 5]
+      .map((i) => Math.round(lerp(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), amount)))
+      .join(',') +
+    ')'
+  return node('g', { id, fill: mix(shadow, ink), color: mix(bronze, gold) }, art)
+}
 function arm(a, p) {
-  const far = a.side === 'Far',
-    fill = far ? shadow : ink,
-    glint = far ? bronze : gold
-  return group(
+  const fill = 'inherit',
+    glint = 'currentColor'
+  return limb(
     a.side + '-arm',
+    p,
+    a.side,
     jointed(
       a,
       p.hip,
@@ -226,8 +335,8 @@ function arm(a, p) {
 // of each grip. Bend the fingers together as the wrist comes away.
 function hand(a) {
   const far = a.side === 'Far'
-  const tone = far ? '#d18c54' : gold
-  const fill = far ? shadow : ink
+  const tone = 'currentColor'
+  const fill = 'inherit'
   const rest = ease(a.relax / 0.61)
   const thumb =
     'M-3.8-1.4 C-4.7-3.1-7-4.85-7.2-7.9 Q-7.4-9.4-6.2-9.2 C-5.2-9-5.1-7.1-3.3-6.9 L-3.8-13.8 Q-3.9-15.8-2.8-15.9 Q-1.7-15.9-1.4-14.2 L-.55-10.2 L-.42-16.4 Q-.33-17.8.75-17.7 Q1.75-17.6 1.74-16.1 L1.78-10.3 L2.64-15.1 Q3-16.5 4-16.2 Q4.95-15.9 4.67-14.2 L3.95-9.45 L5.47-12.6 Q6.05-13.9 7-13.4 Q7.85-12.9 7.25-11.45 L4.8-5.8 Q4.3-3.8 4-2.5 Q3.6-.25 3.2.46 L2.87.93'
@@ -286,11 +395,12 @@ function foot(l, fill, v) {
   )
 }
 function leg(l, p) {
-  const far = l.side === 'Far',
-    fill = far ? shadow : ink,
-    glint = far ? bronze : gold
-  return group(
+  const fill = 'inherit',
+    glint = 'currentColor'
+  return limb(
     l.side + '-leg',
+    p,
+    l.side,
     jointed(
       l,
       p.hip,
@@ -309,17 +419,32 @@ function leg(l, p) {
   )
 }
 export function figure(p) {
+  // Keep each limb on its own anatomical side. In the original uphill
+  // profile the right arm is in front. Downhill the left arm takes its place.
+  // WebKit can leave a frozen copy when a <use> refers to a group
+  // containing other <use> elements. Outline each layer directly.
+  const copy = (id) => node('use', { 'xlink:href': '#' + id })
+  const layer = (id, k) => fade(k, copy(id))
+  const outline = node(
+    'g',
+    { stroke: '#e3a367', 'stroke-width': 2.4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' },
+    ['Far-leg', 'Near-leg', 'Far-arm', 'Near-arm', 'body', 'waist', 'head'].map(copy),
+  )
   return group(
     'sisyphus',
     move(
       p.hip,
+      outline,
       leg(p.legs[0], p),
-      arm(p.arms[0], p),
       leg(p.legs[1], p),
+      layer('Far-leg', ease(0.5 - 2 * p.facing)),
+      arm(p.arms[0], p),
+      arm(p.arms[1], p),
       torso(p),
       robe(p),
       head(p),
-      arm(p.arms[1], p),
+      layer('Near-arm', ease((0.43 + p.facing) / 0.2)),
+      layer('Far-arm', ease((0.43 - p.facing) / 0.2)),
     ),
   )
 }

@@ -32,20 +32,7 @@ export function cameraX(t) {
   return lerp(x, y, ease(u)) + (b - a) * u * (u - 1) * ((u - 1) * m + u * n)
 }
 function art(p, badge) {
-  return group(
-    'slope',
-    hill(badge),
-    contact(p),
-    boulder(p, badge),
-    node('use', {
-      'xlink:href': '#sisyphus',
-      stroke: '#e3a367',
-      'stroke-width': 2.4,
-      'stroke-linejoin': 'round',
-      'stroke-linecap': 'round',
-    }),
-    figure(p),
-  )
+  return group('slope', hill(badge), contact(p), boulder(p, badge), figure(p))
 }
 export function drawing(t, badge) {
   const p = pose(t),

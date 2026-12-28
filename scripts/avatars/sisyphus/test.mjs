@@ -1,10 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, existsSync } from 'node:fs'
-import { pose, run, seconds, summit, endPush, rejoin } from './motion.mjs'
-import { shape, at, grade, ground, slope, angle, distance, stoneAt, rad } from './geometry.mjs'
-import { cameraX, zoom, svg } from './scene.mjs'
+import { pose, run, seconds, summit, endPush, rejoin, turns } from './motion.mjs'
+import { shape, at, grade, ground, slope, angle, distance, stoneAt, rad, rot, diff } from './geometry.mjs'
+import { cameraX, zoom, svg, drawing } from './scene.mjs'
 import { bounds } from './setting.mjs'
+import { figure } from './figure.mjs'
 
 const fps = 60
 const frames = Array.from({ length: seconds * fps + 1 }, (_, i) => pose(i / fps))
@@ -94,6 +95,64 @@ test('the stone rolls in both directions along the changing grade', () => {
     assert.ok(Math.abs(speed * radius - 1) < 0.003, 'rolling speed at ' + x)
   }
 })
+// A nested <use> can leave a stationary silhouette behind the animated
+// figure in WebKit. Exercise the whole scene, including the outer stroke.
+test('the outline and foreground limbs reference individual layers directly', () => {
+  const nodes = [drawing(turns[0][1], false)]
+  for (const node of nodes) nodes.push(...node.children)
+  const byId = new Map(nodes.filter((n) => n.attrs.id).map((n) => [n.attrs.id, n]))
+  const containsUse = (n) => n.tag === 'use' || n.children.some(containsUse)
+  for (const use of nodes.filter((n) => n.tag === 'use')) {
+    const id = use.attrs['xlink:href'].slice(1)
+    assert.ok(byId.has(id), 'missing layer ' + id)
+    assert.ok(!containsUse(byId.get(id)), 'nested reference in ' + id)
+  }
+})
+
+test('each turn takes the face, chest and drape through the same forward pose', () => {
+  function translationX(tree, id) {
+    const pending = [tree]
+    while (pending.length) {
+      const node = pending.pop()
+      if (node.attrs.id === id) {
+        const transform = node.children[0].attrs.transform
+        return Number(transform.match(/^translate\(([^ ]+)/)[1])
+      }
+      pending.push(...node.children)
+    }
+    assert.fail('Missing ' + id)
+  }
+
+  for (const [index, [a, mid, b]] of turns.entries()) {
+    const start = index === 0 ? 1 : -1
+    let previous = start
+    for (let frame = 0; frame <= 100; frame++) {
+      const t = frame === 50 ? mid : a + ((b - a) * frame) / 100
+      const p = pose(t)
+      const body = figure(p)
+      // Remove body lean, then compare signed projections at the pelvis,
+      // neck and nose. A separate head timeline would fail this check.
+      const neck = rot(diff(p.head, p.hip), -p.torso)[0] / 14.3
+      const apron = translationX(body, 'apron') / 6.5
+      const nose = translationX(body, 'nose') / 22
+      assert.ok(Math.abs(nose - neck) < 0.00002 && Math.abs(apron - neck) < 0.00002, 'alignment at ' + t)
+      assert.ok((previous - nose) * start >= -0.00001, 'direction at ' + t)
+      assert.ok(
+        p.legs.every((l) => Math.abs(l.dir - neck) < 0.21),
+        'heel pivot at ' + t,
+      )
+      if (frame === 50) {
+        assert.ok(Math.abs(nose) < 0.00001)
+        assert.ok(p.arms[0].a[0] > p.head[0] && p.arms[1].a[0] < p.head[0])
+        assert.ok(p.legs.every((l) => l.lift < 0.001))
+      }
+      if (frame === 0) assert.equal(nose, start)
+      if (frame === 100) assert.equal(nose, -start)
+      previous = nose
+    }
+  }
+})
+
 test('both variants close the loop, play on their own and have a matching still', () => {
   const standalone = existsSync(new URL('kiln-sky.svg', import.meta.url))
   for (const badge of [false, true]) {
