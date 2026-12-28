@@ -123,6 +123,17 @@ test('the page of all comparisons links to each one', () => {
   for (const slug of compareSlugs()) assert.ok(meta.bodyHTML.includes(`href="/search/compare/${slug}"`), slug);
 });
 
+test('every comparison is shared with its own card and a short title', () => {
+  const { compareSlugs } = require('./meta');
+  for (const slug of compareSlugs()) {
+    const tags = renderTags(staticMetaFor(`/search/compare/${slug}`));
+    assert.match(tags, new RegExp(`og:image" content="https://philosophers\\.app/compare/cards/${slug}\\.png\\?v=[0-9a-f]{12}"`), `${slug}: run scripts/compare/cards.py`);
+    assert.match(tags, /og:title" content="[^":]+, in their own words"/);
+    assert.ok(tags.includes('summary_large_image'));
+  }
+  assert.match(renderTags(staticMetaFor('/search/compare')), /compare\/cards\/all\.png\?v=/);
+});
+
 test('a comparison page is written out whole for crawlers', () => {
   const { compareSlugs } = require('./meta');
   assert.ok(compareSlugs().includes('plato-vs-aristotle'));

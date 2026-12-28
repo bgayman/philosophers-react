@@ -5,6 +5,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const SITE = 'https://philosophers.app';
 // Marker tags around the replaceable block in index.html (tags, because the build strips comments).
@@ -131,6 +132,20 @@ function compareSlugs() {
 const readerLink = (bookId, text) =>
   `/read/${bookId}?find=${encodeURIComponent(String(text).split(/\s+/).slice(0, 12).join(' '))}`;
 
+/** The picture for a shared comparison, drawn by scripts/compare/cards.py; nothing if it has none, which leaves the site's own. */
+function cardImage(name, imageAlt) {
+  for (const folder of ['build', 'public']) {
+    try {
+      const file = fs.readFileSync(path.join(__dirname, '..', folder, 'compare', 'cards', `${name}.png`));
+      const version = crypto.createHash('sha256').update(file).digest('hex').slice(0, 12);
+      return { image: `${SITE}/compare/cards/${name}.png?v=${version}`, imageWidth: 1200, imageHeight: 630, imageAlt };
+    } catch {
+      // Try next location.
+    }
+  }
+  return {};
+}
+
 /** The page listing every comparison (src/compare/Comparisons.tsx). */
 function allComparisonsMeta() {
   const pages = loadComparisons();
@@ -141,6 +156,7 @@ function allComparisonsMeta() {
     title,
     description,
     canonical,
+    ...cardImage('all', 'Six philosophers side by side under the question “Who do you agree with?”'),
     jsonLd: [
       {
         '@context': 'https://schema.org',
@@ -230,9 +246,11 @@ function compareMeta(page) {
   parts.push('</article></main>');
   return {
     title: page.headline,
+    shareTitle: `${page.title}, in their own words`,
     description: page.description,
     canonical,
     type: 'article',
+    ...cardImage(page.slug, `${page.sides[0].name} and ${page.sides[1].name} under the question “${page.debate.question}”`),
     jsonLd: [
       {
         '@context': 'https://schema.org',
@@ -542,6 +560,8 @@ function normalize(meta, pathname) {
   const clean = cleanPath(pathname);
   return {
     title: text(source.title, DEFAULT_META.title),
+    // The name on a link's card, where the page's own title is too long for one line of it.
+    shareTitle: text(source.shareTitle, text(source.title, DEFAULT_META.title)),
     description: text(source.description, DEFAULT_META.description),
     image,
     imageWidth: ownImage ? number(source.imageWidth) : DEFAULT_META.imageWidth,
@@ -570,14 +590,14 @@ function renderTags(meta) {
     `<meta property="og:site_name" content="Philosophers" />`,
     `<meta property="og:type" content="${e(m.type)}" />`,
     `<meta property="og:url" content="${e(m.canonical)}" />`,
-    `<meta property="og:title" content="${e(m.title)}" />`,
+    `<meta property="og:title" content="${e(m.shareTitle)}" />`,
     `<meta property="og:description" content="${e(m.description)}" />`,
     `<meta property="og:image" content="${e(m.image)}" />`,
     m.imageWidth ? `<meta property="og:image:width" content="${m.imageWidth}" />` : null,
     m.imageHeight ? `<meta property="og:image:height" content="${m.imageHeight}" />` : null,
     `<meta property="og:image:alt" content="${e(m.imageAlt)}" />`,
     `<meta name="twitter:card" content="${card}" />`,
-    `<meta name="twitter:title" content="${e(m.title)}" />`,
+    `<meta name="twitter:title" content="${e(m.shareTitle)}" />`,
     `<meta name="twitter:description" content="${e(m.description)}" />`,
     `<meta name="twitter:image" content="${e(m.image)}" />`,
     `<meta name="twitter:image:alt" content="${e(m.imageAlt)}" />`,
