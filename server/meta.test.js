@@ -148,6 +148,65 @@ test('a comparison page is written out whole for crawlers', () => {
   const out = inject(html + '<div id="root"></div>', meta, '/search/compare/plato-vs-aristotle');
   assert.ok(out.includes('"@type":"Article"') && out.includes('"@type":"BreadcrumbList"'));
   assert.ok(out.includes('<title>Plato vs Aristotle: five disagreements, in their own words — Philosophers</title>'));
-  // An address with no page behind it gets the site's defaults, not another page's words.
-  assert.strictEqual(staticMetaFor('/search/compare/nobody-vs-no-one').bodyHTML, undefined);
+  // An address with no page behind it gets the site's defaults, 404 status, and noindex.
+  const missing = staticMetaFor('/search/compare/nobody-vs-no-one');
+  assert.strictEqual(missing.bodyHTML, undefined);
+  assert.strictEqual(missing.status, 404);
+  assert.strictEqual(missing.robots, 'noindex');
+  assert.match(renderTags(missing), /<meta name="robots" content="noindex" \/>/);
+});
+
+test('comparisons expose complete Article/AudioObject JSON-LD and cross-links', () => {
+  const { enrichProfileMeta } = require('./meta');
+  const meta = staticMetaFor('/search/compare/kant-vs-mill');
+  const article = meta.jsonLd.find((entry) => entry['@type'] === 'Article');
+  assert.ok(article.image && article.image.includes('/compare/cards/kant-vs-mill.png?v='));
+  assert.strictEqual(article.datePublished, article.dateModified);
+  assert.strictEqual(article.author.name, 'Philosophers');
+  assert.strictEqual(article.audio['@type'], 'AudioObject');
+  assert.match(article.audio.contentUrl, /\/audio\/compare\/kant-vs-mill\.mp3\?v=/);
+  assert.match(article.audio.duration, /^PT\d+M\d*S?$/);
+  // Shared-philosopher comparison (Hume vs Kant) appears first in More comparisons.
+  const moreIdx = meta.bodyHTML.indexOf('<h2>More comparisons</h2>');
+  assert.ok(moreIdx > 0);
+  const moreHtml = meta.bodyHTML.slice(moreIdx);
+  assert.ok(moreHtml.includes('href="/search/compare"'));
+  assert.ok(moreHtml.indexOf('/search/compare/hume-vs-kant') < moreHtml.indexOf('/search/compare/plato-vs-aristotle'));
+
+  const indexMeta = staticMetaFor('/search/compare');
+  const collection = indexMeta.jsonLd.find((entry) => entry['@type'] === 'CollectionPage');
+  assert.ok(collection.image && collection.image.includes('/compare/cards/all.png?v='));
+
+  // Profile SSR HTML receives matching comparison links.
+  const kantProfile = enrichProfileMeta(
+    { title: 'Immanuel Kant', bodyHTML: '<main><article><h1>Immanuel Kant</h1></article></main>' },
+    '/profile/immaculateImmanuel'
+  );
+  assert.ok(kantProfile.bodyHTML.includes('href="/search/compare/kant-vs-mill"'));
+  assert.ok(kantProfile.bodyHTML.includes('href="/search/compare/hume-vs-kant"'));
+  const otherProfile = enrichProfileMeta(
+    { title: 'Seneca', bodyHTML: '<main><article><h1>Seneca</h1></article></main>' },
+    '/profile/Stoa'
+  );
+  assert.ok(!otherProfile.bodyHTML.includes('/search/compare/'));
+});
+
+test('/compare and /compare/:slug permanently redirect to /search/compare', async () => {
+  const { handle } = require('./server');
+  const run = (url) => new Promise((resolve) => {
+    let status = null;
+    let headers = {};
+    const res = {
+      writeHead(code, hdrs) { status = code; headers = hdrs; },
+      end() { resolve({ status, headers }); },
+    };
+    handle({ method: 'GET', url, headers: {} }, res);
+  });
+  const root = await run('/compare');
+  assert.strictEqual(root.status, 301);
+  assert.strictEqual(root.headers.location, '/search/compare');
+
+  const item = await run('/compare/plato-vs-aristotle/?utm=1');
+  assert.strictEqual(item.status, 301);
+  assert.strictEqual(item.headers.location, '/search/compare/plato-vs-aristotle?utm=1');
 });

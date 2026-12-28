@@ -146,17 +146,26 @@ function cardImage(name, imageAlt) {
   return {};
 }
 
+/** ISO-8601 duration (e.g. PT7M25S) for AudioObject structured data. */
+function isoDuration(seconds) {
+  const total = Math.max(1, Math.round(Number(seconds) || 0));
+  const mins = Math.floor(total / 60);
+  const secs = total % 60;
+  return `PT${mins ? `${mins}M` : ''}${secs || !mins ? `${secs}S` : ''}`;
+}
+
 /** The page listing every comparison (src/compare/Comparisons.tsx). */
 function allComparisonsMeta() {
   const pages = loadComparisons();
   const canonical = `${SITE}/search/compare`;
   const title = 'Philosophers compared, in their own words';
   const description = `${pages.map((page) => page.title).slice(0, 3).join(', ')}: what each of them wrote on the questions they disagree on. Every quotation is cited and opens in a free ebook.`;
+  const card = cardImage('all', 'Six philosophers side by side under the question “Who do you agree with?”');
   return {
     title,
     description,
     canonical,
-    ...cardImage('all', 'Six philosophers side by side under the question “Who do you agree with?”'),
+    ...card,
     jsonLd: [
       {
         '@context': 'https://schema.org',
@@ -164,6 +173,7 @@ function allComparisonsMeta() {
         name: title,
         url: canonical,
         description,
+        ...(card.image && { image: card.image }),
         mainEntity: {
           '@type': 'ItemList',
           itemListElement: pages.map((page, index) => ({
@@ -203,6 +213,7 @@ function allComparisonsMeta() {
 function compareMeta(page) {
   const e = escapeHtml;
   const canonical = `${SITE}/search/compare/${encodeURIComponent(page.slug)}`;
+  const card = cardImage(page.slug, `${page.sides[0].name} and ${page.sides[1].name} under the question “${page.debate.question}”`);
   const works = new Map(page.works.map((work) => [work.slug, work]));
   const parts = [`<main><article><h1>${e(page.headline)}</h1>`];
   for (const paragraph of page.intro) parts.push(`<p>${e(paragraph)}</p>`);
@@ -243,6 +254,21 @@ function compareMeta(page) {
         .join('') +
       '</ul></section>'
   );
+  const pageHandles = new Set(page.sides.map((side) => side.handle.toLowerCase()));
+  const related = loadComparisons()
+    .filter((other) => other && other.slug !== page.slug)
+    .sort((a, b) => {
+      const aShared = a.sides.some((side) => pageHandles.has(side.handle.toLowerCase())) ? 1 : 0;
+      const bShared = b.sides.some((side) => pageHandles.has(side.handle.toLowerCase())) ? 1 : 0;
+      return bShared - aShared;
+    });
+  if (related.length) {
+    parts.push(
+      '<section><h2>More comparisons</h2><ul>' +
+        related.map((other) => `<li><a href="/search/compare/${e(other.slug)}">${e(other.title)}</a></li>`).join('') +
+        '</ul><p><a href="/search/compare">All comparisons</a></p></section>'
+    );
+  }
   parts.push('</article></main>');
   return {
     title: page.headline,
@@ -250,7 +276,7 @@ function compareMeta(page) {
     description: page.description,
     canonical,
     type: 'article',
-    ...cardImage(page.slug, `${page.sides[0].name} and ${page.sides[1].name} under the question “${page.debate.question}”`),
+    ...card,
     jsonLd: [
       {
         '@context': 'https://schema.org',
@@ -259,8 +285,11 @@ function compareMeta(page) {
         description: page.description,
         url: canonical,
         mainEntityOfPage: canonical,
+        ...(card.image && { image: card.image }),
+        datePublished: page.updated,
         dateModified: page.updated,
         isAccessibleForFree: true,
+        author: { '@type': 'Organization', name: 'Philosophers', url: SITE },
         publisher: { '@type': 'Organization', name: 'Philosophers', url: SITE },
         about: page.sides.map((side) => ({ '@type': 'Person', name: side.name, url: `${SITE}/profile/${side.handle}` })),
         citation: page.works.map((work) => ({
@@ -270,6 +299,15 @@ function compareMeta(page) {
           ...(work.translator && { translator: { '@type': 'Person', name: work.translator } }),
           url: `${SITE}/library/${work.slug}`,
         })),
+        ...(page.audio && {
+          audio: {
+            '@type': 'AudioObject',
+            name: `${page.title} — narrated comparison`,
+            contentUrl: `${SITE}/audio/compare/${encodeURIComponent(page.slug)}.mp3?v=${encodeURIComponent(page.audio.version)}`,
+            encodingFormat: 'audio/mpeg',
+            duration: isoDuration(page.audio.seconds),
+          },
+        }),
       },
       {
         '@context': 'https://schema.org',
@@ -284,6 +322,32 @@ function compareMeta(page) {
     ],
     bodyHTML: parts.join(''),
   };
+}
+
+/** Appends matching comparison links to a philosopher profile's SSR fallback HTML (mirrors ProfileComparisons). */
+function enrichProfileMeta(meta, pathname) {
+  if (!meta || typeof meta !== 'object') return meta;
+  const match = /^\/profile\/([^/]+)$/.exec(cleanPath(pathname));
+  if (!match) return meta;
+  let handle;
+  try {
+    handle = decodeURIComponent(match[1]).replace(/^@/, '').toLowerCase();
+  } catch {
+    return meta;
+  }
+  const matches = loadComparisons().filter(
+    (page) => page && Array.isArray(page.sides) && page.sides.some((side) => side.handle.toLowerCase() === handle)
+  );
+  if (!matches.length || typeof meta.bodyHTML !== 'string' || !meta.bodyHTML.trim()) return meta;
+  const e = escapeHtml;
+  const section =
+    '<section><h2>Comparisons</h2><ul>' +
+    matches.map((page) => `<li><a href="/search/compare/${e(page.slug)}">${e(page.title)}</a></li>`).join('') +
+    '</ul></section>';
+  const bodyHTML = meta.bodyHTML.includes('</article>')
+    ? meta.bodyHTML.replace('</article>', `${section}</article>`)
+    : meta.bodyHTML + section;
+  return { ...meta, bodyHTML };
 }
 
 // The questions answered on the face filters page (src/gallery/faces/FaceFilters.tsx shows the same words).
@@ -328,14 +392,7 @@ const STATIC_ROUTES = {
     bodyHTML: fallbackBody({
       heading: 'Free Classic Philosophy Ebooks & Synced Audiobooks',
       paragraphs: ['Read classic philosophy texts and listen along with word-level synced narration free in your browser.'],
-      links: [
-        ['Philosophy Timeline', '/timeline'],
-        ['World Map of Philosophers', '/map'],
-        ['3D Busts & Gallery', '/gallery'],
-        ['Explore Philosophers', '/'],
-        ['Free Philosophy API (No Key)', 'https://philosophersapi.com'],
-        ['Remote MCP Server', 'https://philosophersapi.com/mcp'],
-      ],
+      links: CORE_LINKS,
     }),
   },
   '/': {
@@ -545,6 +602,7 @@ function staticMetaFor(pathname) {
   if (compareMatch) {
     const page = loadComparisons().find((entry) => entry && entry.slug === compareMatch[1]);
     if (page) return compareMeta(page);
+    return { ...DEFAULT_META, canonical: SITE + clean, status: 404, robots: 'noindex' };
   }
 
   return { ...DEFAULT_META, canonical: SITE + (clean === '/' ? '' : clean) };
@@ -570,6 +628,7 @@ function normalize(meta, pathname) {
     type: /^[a-z.]+$/.test(source.type || '') ? source.type : DEFAULT_META.type,
     canonical: isHttpUrl(source.canonical) ? source.canonical : SITE + (clean === '/' ? '' : clean),
     card: source.card === 'summary' || source.card === 'summary_large_image' ? source.card : null,
+    robots: typeof source.robots === 'string' && /^[a-z,\s-]+$/i.test(source.robots.trim()) ? source.robots.trim() : null,
     activity: isHttpUrl(source.activity) ? source.activity : null,
     jsonLd: safeJsonLd(source.jsonLd),
     bodyHTML: typeof source.bodyHTML === 'string' && source.bodyHTML.trim() ? source.bodyHTML.trim() : null,
@@ -586,6 +645,7 @@ function renderTags(meta) {
   const card = m.card || (wide ? 'summary_large_image' : 'summary');
   const lines = [
     `<meta name="description" content="${e(m.description)}" />`,
+    m.robots ? `<meta name="robots" content="${e(m.robots)}" />` : null,
     `<link rel="canonical" href="${e(m.canonical)}" />`,
     `<meta property="og:site_name" content="Philosophers" />`,
     `<meta property="og:type" content="${e(m.type)}" />`,
@@ -633,6 +693,7 @@ module.exports = {
   staticMetaFor,
   gallerySlugs,
   compareSlugs,
+  enrichProfileMeta,
   escapeHtml,
   normalize,
   renderTags,

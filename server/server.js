@@ -6,7 +6,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const { SITE, hasOwnMeta, staticMetaFor, gallerySlugs, compareSlugs, inject } = require('./meta');
+const { SITE, hasOwnMeta, staticMetaFor, gallerySlugs, compareSlugs, enrichProfileMeta, inject } = require('./meta');
 
 const PORT = Number(process.env.PORT || 80);
 const ROOT = path.resolve(process.env.STATIC_ROOT || path.join(__dirname, '..', 'build'));
@@ -233,9 +233,11 @@ async function fetchSitemap() {
 
 async function serveApp(req, res, pathname) {
   let html = readIndex();
-  const meta = hasOwnMeta(pathname) ? (await fetchMeta(pathname)) || staticMetaFor(pathname) : staticMetaFor(pathname);
+  const rawMeta = hasOwnMeta(pathname) ? (await fetchMeta(pathname)) || staticMetaFor(pathname) : staticMetaFor(pathname);
+  const meta = enrichProfileMeta(rawMeta, pathname);
   if (meta) html = inject(html, meta, pathname);
-  sendCompressed(req, res, 200, { 'content-type': TYPES['.html'], 'cache-control': 'no-cache' }, html);
+  const status = meta && Number.isInteger(meta.status) ? meta.status : 200;
+  sendCompressed(req, res, status, { 'content-type': TYPES['.html'], 'cache-control': 'no-cache' }, html);
 }
 
 async function handle(req, res) {
@@ -248,6 +250,13 @@ async function handle(req, res) {
   if (pathname.replace(/\/$/, '') === '/gallery/face-filters') {
     const query = (req.url || '').split('#')[0].split('?').slice(1).join('?');
     return send(req, res, 301, { location: '/face-filters' + (query ? '?' + query : ''), 'content-type': 'text/plain' }, 'Moved');
+  }
+
+  // Shorthand /compare and /compare/:slug links permanently redirect to /search/compare...
+  const cleanCompare = pathname.replace(/\/$/, '');
+  if (cleanCompare === '/compare' || /^\/compare\/[^/]+$/.test(cleanCompare)) {
+    const query = (req.url || '').split('#')[0].split('?').slice(1).join('?');
+    return send(req, res, 301, { location: '/search' + cleanCompare + (query ? '?' + query : ''), 'content-type': 'text/plain' }, 'Moved');
   }
 
   // Legacy UUID category links (/category/<UUID>) permanently redirect to readable slugs (/category/ethics).
