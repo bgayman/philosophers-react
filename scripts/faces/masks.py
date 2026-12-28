@@ -294,7 +294,7 @@ def hair(rawls):
     )
 
 
-def peruke():
+def peruke(*, in_the_round=False):
     """Sweep the crown from the hairline to the nape, with a soft side part."""
     # Depth, width, top and bottom of each section, setback at temples, comb direction.
     sections = [
@@ -314,6 +314,9 @@ def peruke():
         (-190, 39, 62, -47, -6, -8),
         (-193, 18, 39, -20, -2, -11),
     ]
+    if in_the_round:
+        # On a rotating bust the back is visible. Close the swept locks at the nape.
+        sections.append((-194, 6, 19, -1, 0, -11))
     rings = []
     for z, width, top, bottom, bow, comb in sections:
         ring = []
@@ -324,6 +327,8 @@ def peruke():
             # Broad, curved ridges flow back from the slightly off-center part.
             wave = (1 + cos((x - comb + 8 * u**2) * tau / 58)) / 2
             lock = (wave**0.37 - 0.55) * max(0, c)
+            if in_the_round:
+                lock *= max(0, min(1, (190 + z) / 42))
             fringe = max(0, 1 + z / 38)
             y += lock * (18 - fringe * 13) + fringe * 9 * sin(pi * u) ** 2
             front = z - bow * u**2 + lock * (16 - fringe * 11)
@@ -379,7 +384,7 @@ def peruke():
     bpy.ops.object.join()
 
 
-def rousseau():
+def rousseau(*, in_the_round=False):
     # Gallery bust proportions relative to the eye line, scaled to the wearable heads.
     skull(
         [
@@ -413,7 +418,7 @@ def rousseau():
             depth = 6.4 - 8 * abs(t) ** 2.5 - 0.13 * max(0, height - 63)
             line.append((52 * t, height, depth, 2.5 - 2 * t**6))
         stroke(part, (0.914, 0.367, 0.252), line, (0, y, 5))
-    peruke()
+    peruke(in_the_round=in_the_round)
 
 
 def glasses():
@@ -511,7 +516,8 @@ def build(folder, name):
     )
 
 
-work = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
-work.mkdir(parents=True, exist_ok=True)
-for mask in ("machiavelli", "rawls", "rousseau"):
-    build(work, mask)
+if __name__ == "__main__":
+    work = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
+    work.mkdir(parents=True, exist_ok=True)
+    for mask in ("machiavelli", "rawls", "rousseau"):
+        build(work, mask)

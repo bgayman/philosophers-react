@@ -874,13 +874,14 @@
   },
   {
     "file": "rousseauBust",
-    "version": "cc2edc282bbe",
+    "version": "f3a1189a6132",
     "slug": "rousseau-portrait",
     "title": "Jean-Jacques Rousseau",
     "person": "Jean-Jacques Rousseau",
     "handle": "@JJRousseau",
     "kind": "statue",
     "height": 29.2,
+    "alt": "A white marble bust of Jean-Jacques Rousseau on a turned pedestal. Four curls frame each side of his face. A folded cravat rests between the lapels of his coat.",
     "description": null,
     "views": [
       {

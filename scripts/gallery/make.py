@@ -11,11 +11,18 @@ import bpy
 sys.dont_write_bytecode = True
 folder = Path(__file__).resolve().parent
 sys.path.insert(0, str(folder))
+sys.path.insert(1, str(folder.parent))
 import bench
 import clay as c
 
+EXHIBITS = {
+    "blackSwan": ("The Black Swan", "lagoon", 24, 0.027),
+    "trolleyProblem": ("The Trolley Problem", "railway", 14, 0.025),
+    "rousseauBust": ("Jean-Jacques Rousseau", "rousseau", 0, 0.025),
+}
+
 p = argparse.ArgumentParser()
-p.add_argument("scene", choices=["blackSwan", "trolleyProblem"])
+p.add_argument("scene", choices=EXHIBITS)
 p.add_argument("--out", type=Path, default=folder.parent)
 p.add_argument("--frame", type=int, default=None)
 p.add_argument("--size", type=int, default=1000)
@@ -40,9 +47,8 @@ def info(msg):
     print("GALLERY", round(time.perf_counter() - start, 2), msg, flush=True)
 
 
-is_pond = args.scene == "blackSwan"
-show = importlib.import_module("lagoon" if is_pond else "railway")
-title = "The Black Swan" if is_pond else "The Trolley Problem"
+title, module, duration, scale = EXHIBITS[args.scene]
+show = importlib.import_module(module)
 if args.from_blend:
     if args.save:
         p.error("Omit --save when exporting a hand-edited project.")
@@ -57,7 +63,7 @@ if args.from_blend:
     c.FPS = c.scene.render.fps / c.scene.render.fps_base
     c.fc = c.scene.collection
 else:
-    root = c.start(title, 24 if is_pond else 14, 0.027 if is_pond else 0.025)
+    root = c.start(title, duration, scale)
     bench.palette()
     show.build(args)
 sc = c.scene
@@ -82,12 +88,11 @@ sc.render.resolution_x = sc.render.resolution_y = args.size
 sc.cycles.samples = args.samples
 sc.cycles.adaptive_threshold = 0.012 if args.samples > 32 else 0.035
 if args.save:
-    beats = (
-        [(0, "The visitor"), (120, "Count the swans"), (214, "Look up"), (394, "Check the ledger")]
-        if is_pond
-        else [(0, "The choice"), (96, "The trolley slows"), (127, "Wind back"), (220, "At rest")]
-    )
-    for frame, label in beats:
+    beats = {
+        "blackSwan": [(0, "The visitor"), (120, "Count the swans"), (214, "Look up"), (394, "Check the ledger")],
+        "trolleyProblem": [(0, "The choice"), (96, "The trolley slows"), (127, "Wind back"), (220, "At rest")],
+    }
+    for frame, label in beats.get(args.scene, []):
         sc.timeline_markers.new(label, frame=frame)
     bpy.ops.wm.save_as_mainfile(
         filepath=str(args.out / "Models" / (args.scene + ".blend")), compress=True, relative_remap=False

@@ -1,4 +1,4 @@
-"""Sculpting tools for the two animated gallery pieces. Coordinates are Z-up.
+"""Sculpting tools for the gallery pieces. Coordinates are Z-up.
 Objects remain named and editable in the studio. Only the exports are batched.
 """
 

@@ -352,7 +352,7 @@ def batches(mesh):
     yield from partition(mesh["tri"])
 
 
-def write_glb(target, work, parts):
+def write_glb(target, work, parts, finish):
     binary = bytearray()
     access = []
     views = []
@@ -394,7 +394,7 @@ def write_glb(target, work, parts):
         images.append(dict(name=tex, mimeType="image/png", bufferView=view((work / (tex + ".png")).read_bytes())))
     materials = [
         dict(
-            name="Painted clay and brass",
+            name=finish,
             pbrMetallicRoughness=dict(baseColorTexture={"index": 0}, metallicRoughnessTexture={"index": 1}),
             emissiveFactor=[1.0, 1.0, 1.0],
             emissiveTexture={"index": 2},
@@ -456,6 +456,8 @@ def write_glb(target, work, parts):
         bufferViews=views,
         accessors=access,
     )
+    if not animation["channels"]:
+        del gltf["animations"]
     buf = json.dumps(gltf, ensure_ascii=False, separators=(",", ":")).encode()
     buf += b" " * (-len(buf) % 4)
     target.write_bytes(
@@ -472,10 +474,11 @@ def write_usdz(target, work, parts):
     path = work / (target.stem + ".usdc")
     typ = Sdf.ValueTypeNames
     st = Usd.Stage.CreateNew(str(path))
-    st.SetStartTimeCode(0)
-    st.SetEndTimeCode(c.scene.frame_end)
-    st.SetTimeCodesPerSecond(c.FPS)
-    st.SetFramesPerSecond(c.FPS)
+    if c.scene.frame_end > 0:
+        st.SetStartTimeCode(0)
+        st.SetEndTimeCode(c.scene.frame_end)
+        st.SetTimeCodesPerSecond(c.FPS)
+        st.SetFramesPerSecond(c.FPS)
     UsdGeom.SetStageUpAxis(st, UsdGeom.Tokens.y)
     UsdGeom.SetStageMetersPerUnit(st, 1.0)
     root = "/" + target.stem
@@ -603,7 +606,8 @@ def package(args, root, info):
             parts.append((obj, dad, move, meshes))
         coords = np.vstack([g["world"] for g in others]) * c.scale_m
         info(("Dimensions in cm", np.round((coords.max(0) - coords.min(0)) * 100, 3)))
-        write_glb(folder / (name + ".glb"), work, parts)
+        finish = materials[0].name if len(materials) == 1 else "Painted clay and brass"
+        write_glb(folder / (name + ".glb"), work, parts, finish)
         info("GLB packed")
         write_usdz(folder / (name + ".usdz"), work, parts)
         info("USDZ packed")

@@ -236,25 +236,39 @@ def camera(az, el, span, target, aspect=1):
     camera.location = V(target) + v * 32
     camera.rotation_euler = (-v).to_track_quat("-Z", "Y").to_euler()
     camera.data.clip_end = 1000
+    if sweep := scene.objects.get("Portrait backdrop"):
+        sweep.rotation_euler.z = rad(az)
+
+
+def portrait_studio(area, bg):
+    # The marble portraits are photographed at eye level against a seamless grey sweep.
+    panel = [(-100, 0), (15, 0)]
+    panel += [(15 + 22 * sin(rad(a)), 22 * (1 - cos(rad(a)))) for a in range(3, 91, 3)]
+    panel.append((37, 100))
+    verts = [(x, y, z - 0.001) for y, z in panel for x in (-100, 100)]
+    mesh = bpy.data.meshes.new("Sweep")
+    mesh.from_pydata(verts, [], [(i, i + 1, i + 3, i + 2) for i in range(0, len(verts) - 2, 2)])
+    mesh.shade_smooth()
+    mesh.materials.append(paint("999DA3"))
+    backdrop = bpy.data.objects.new("Portrait backdrop", mesh)
+    c.fc.objects.link(backdrop)
+    backdrop.display_type = "WIRE"
+    bg.inputs[0].default_value = (0.74, 0.8, 1.0, 1)
+    bg.inputs[1].default_value = 0.20
+    at = (0, 0, 5.37)
+    area("Softbox", (-17, -20.5, 27.6), 8940, 15.8, "FFF3E5", at)
+    area("Bounce", (24.78, -3.82, 14.016), 1330, 22.2, "E2EFFF", at)
+    area("Edge", (8.5, 18.9, 20.4), 6500, 11.6, "F5FAFF", at)
+    area("Reflector", (19.27, -11.28, 7.767), 700, 7.42, "F0F5FF", at)
 
 
 def studio(name, view, metal=True):
     layer("90   •   Photography")
     scene = c.scene
-    camera(*view)
-    floor = bpy.data.meshes.new("Sweep")
-    floor.from_pydata(
-        [(-100, -100, -0.001), (100, -100, -0.001), (100, 100, -0.001), (-100, 100, -0.001)], [], [(0, 1, 2, 3)]
-    )
-    floor.materials.append(paint("DDD8D4"))
-    backdrop = bpy.data.objects.new("Studio floor", floor)
-    c.fc.objects.link(backdrop)
-    backdrop.display_type = "WIRE"
+    portrait = name.endswith("Bust")
     scene.world = bpy.data.worlds.new("Softbox")
     scene.world.use_nodes = True
     bg = scene.world.node_tree.nodes.get("Background")
-    bg.inputs[0].default_value = (0.88, 0.904, 1.0, 1)
-    bg.inputs[1].default_value = 0.44
 
     def area(name, at, w, size, hexcode, target=(0, 0, 1)):
         l = bpy.data.lights.new(name, "AREA")
@@ -267,11 +281,27 @@ def studio(name, view, metal=True):
         ob.location = at
         ob.rotation_euler = (V(target) - V(at)).to_track_quat("-Z", "Y").to_euler()
 
-    area("Warm key", (-8.5, -8, 15), 1740, 7, "FFE3C3")
-    area("Window", (9, -5, 10), 760, 11, "E1EBFF")
-    area("Honey edge", (-5, 7.8, 11.4), 3050, 4.2, "FFD09A", (0, 0, 2.5))
-    area("Edge light", (4.6, 4.8, 13.5), 1080, 4.5, "FFF0D2", (0, 1, 1.8))
-    area("Lettering bounce", (0, -13, 4.2), 445, 8, "FFF0D9", (0, -4, 1.4))
+    if portrait:
+        portrait_studio(area, bg)
+    else:
+        bg.inputs[0].default_value = (0.88, 0.904, 1.0, 1)
+        bg.inputs[1].default_value = 0.44
+        floor = bpy.data.meshes.new("Sweep")
+        floor.from_pydata(
+            [(-100, -100, -0.001), (100, -100, -0.001), (100, 100, -0.001), (-100, 100, -0.001)],
+            [],
+            [(0, 1, 2, 3)],
+        )
+        floor.materials.append(paint("DDD8D4"))
+        backdrop = bpy.data.objects.new("Studio floor", floor)
+        c.fc.objects.link(backdrop)
+        backdrop.display_type = "WIRE"
+        area("Warm key", (-8.5, -8, 15), 1740, 7, "FFE3C3")
+        area("Window", (9, -5, 10), 760, 11, "E1EBFF")
+        area("Honey edge", (-5, 7.8, 11.4), 3050, 4.2, "FFD09A", (0, 0, 2.5))
+        area("Edge light", (4.6, 4.8, 13.5), 1080, 4.5, "FFF0D2", (0, 1, 1.8))
+        area("Lettering bounce", (0, -13, 4.2), 445, 8, "FFF0D9", (0, -4, 1.4))
+    camera(*view)
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 96
     scene.cycles.max_bounces = 5
@@ -287,7 +317,7 @@ def studio(name, view, metal=True):
     scene.render.filepath = "//../Previews/" + name + ".png"
     scene.view_settings.view_transform = "AgX"
     try:
-        scene.view_settings.look = "AgX - High Contrast"
+        scene.view_settings.look = "AgX - Medium High Contrast" if portrait else "AgX - High Contrast"
     except TypeError:
         pass
     scene.view_settings.exposure = -0.02
