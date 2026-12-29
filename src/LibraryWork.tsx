@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faArrowLeft,
   faArrowUpFromBracket,
+  faArrowUpRightFromSquare,
   faBookOpen,
   faDownload,
   faHeadphones,
@@ -66,6 +67,7 @@ interface LibraryEditionDetail {
   description?: string | null;
   coverURL?: string | null;
   epubURL?: string | null;
+  externalURL?: string | null;
   hasEBook: boolean;
   hasAudio: boolean;
   isNarrated: boolean;
@@ -81,6 +83,15 @@ interface LibraryEditionDetail {
 function formatYear(year?: number | null): string | null {
   if (year === null || year === undefined) return null;
   return year < 0 ? `${Math.abs(year)} BCE` : String(year);
+}
+
+function formatExternalHost(url?: string | null): string | null {
+  if (!url) return null;
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return null;
+  }
 }
 
 const LibraryWork: React.FC = () => {
@@ -195,7 +206,9 @@ const LibraryWork: React.FC = () => {
   const handle = edition.philosopherHandle || recording?.philosopherByAudiobookID?.philosopher?.username.replace(/^@/, '') || null;
   const primaryAudio = edition.audiobooks[0] || null;
   const yearLabel = formatYear(edition.year);
-  const readerUrl = edition.book ? `/read/${edition.book.id}` : null;
+  const externalUrl = edition.externalURL || null;
+  const externalHost = formatExternalHost(externalUrl);
+  const readerUrl = edition.book && !externalUrl ? `/read/${edition.book.id}` : null;
   const audioUrl =
     primaryAudio && handle ? `/profile/${handle}/audiobooks/${primaryAudio.id}` : null;
 
@@ -385,6 +398,30 @@ const LibraryWork: React.FC = () => {
             </div>
 
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+              {externalUrl && (
+                <a
+                  href={externalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '11px 18px',
+                    borderRadius: '999px',
+                    border: 'none',
+                    backgroundColor: colors.darkBlue,
+                    color: colors.white,
+                    fontWeight: 700,
+                    fontSize: '0.92rem',
+                    textDecoration: 'none',
+                  }}
+                >
+                  <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
+                  {externalHost ? `Read on ${externalHost}` : 'Read on Original Site'}
+                </a>
+              )}
+
               {readerUrl && (
                 <button
                   type="button"

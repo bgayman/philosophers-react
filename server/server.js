@@ -297,6 +297,33 @@ async function handle(req, res) {
     }
   }
 
+  // Removed Project Gutenberg audio-only entries redirect permanently to their proper text editions.
+  const removedBookRedirects = {
+    '20685': '1974',
+    '22978': '575',
+    '26228': '19942',
+    '26289': '205',
+  };
+  const removedLibrarySlugRedirects = {
+    '/library/poetics-aristotle': '/library/the-poetics-of-aristotle',
+    '/library/the-essays-of-francis-bacon': '/library/the-essays-or-counsels-civil-and-moral-francis-bacon',
+    '/library/candide-voltaire-26228': '/library/candide-voltaire',
+    '/library/walden-henry-david-thoreau': '/library/walden-and-on-the-duty-of-civil-disobedience-henry-david-thoreau',
+  };
+  const cleanPath = pathname.replace(/\/$/, '');
+  const query = (req.url || '').split('#')[0].split('?').slice(1).join('?');
+  if (removedLibrarySlugRedirects[cleanPath]) {
+    return send(req, res, 301, { location: removedLibrarySlugRedirects[cleanPath] + (query ? '?' + query : ''), 'content-type': 'text/plain' }, 'Moved');
+  }
+  const removedReadMatch = /^\/read\/(\d+)$/.exec(cleanPath);
+  if (removedReadMatch && removedBookRedirects[removedReadMatch[1]]) {
+    return send(req, res, 301, { location: `/read/${removedBookRedirects[removedReadMatch[1]]}` + (query ? '?' + query : ''), 'content-type': 'text/plain' }, 'Moved');
+  }
+  const removedShelfMatch = /^\/profile\/([^/]+)\/ebooks\/(\d+)$/.exec(cleanPath);
+  if (removedShelfMatch && removedBookRedirects[removedShelfMatch[2]]) {
+    return send(req, res, 301, { location: `/profile/${removedShelfMatch[1]}/ebooks/${removedBookRedirects[removedShelfMatch[2]]}` + (query ? '?' + query : ''), 'content-type': 'text/plain' }, 'Moved');
+  }
+
   if (pathname === '/sitemap.xml') {
     const xml = await fetchSitemap();
     return sendCompressed(req, res, 200, { 'content-type': TYPES['.xml'], 'cache-control': 'public, max-age=3600' }, xml);

@@ -254,3 +254,33 @@ test('/compare and /compare/:slug permanently redirect to /search/compare', asyn
   assert.strictEqual(item.status, 301);
   assert.strictEqual(item.headers.location, '/search/compare/plato-vs-aristotle?utm=1');
 });
+
+test('removed Gutenberg audio-only books permanently redirect to their text editions', async () => {
+  const { handle } = require('./server');
+  const run = (url) => new Promise((resolve) => {
+    let status = null;
+    let headers = {};
+    const res = {
+      writeHead(code, hdrs) { status = code; headers = hdrs; },
+      end() { resolve({ status, headers }); },
+    };
+    handle({ method: 'GET', url, headers: {} }, res);
+  });
+
+  for (const [from, to] of [
+    ['/library/poetics-aristotle', '/library/the-poetics-of-aristotle'],
+    ['/library/the-essays-of-francis-bacon/', '/library/the-essays-or-counsels-civil-and-moral-francis-bacon'],
+    ['/library/candide-voltaire-26228', '/library/candide-voltaire'],
+    ['/library/walden-henry-david-thoreau', '/library/walden-and-on-the-duty-of-civil-disobedience-henry-david-thoreau'],
+    ['/read/20685', '/read/1974'],
+    ['/read/22978?find=truth', '/read/575?find=truth'],
+    ['/read/26228', '/read/19942'],
+    ['/read/26289', '/read/205'],
+    ['/profile/notOnassis/ebooks/20685', '/profile/notOnassis/ebooks/1974'],
+    ['/profile/bacon/ebooks/22978', '/profile/bacon/ebooks/575'],
+  ]) {
+    const res = await run(from);
+    assert.strictEqual(res.status, 301, from);
+    assert.strictEqual(res.headers.location, to, from);
+  }
+});

@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faArrowLeft,
+  faArrowUpRightFromSquare,
   faBook,
   faChevronLeft,
   faChevronRight,
@@ -62,6 +63,7 @@ interface ReaderBookMeta {
   authors?: { name: string }[];
   coverImage?: string | null;
   epubUrl?: string | null;
+  externalUrl?: string | null;
 }
 
 function toHttpsUrl(url?: string | null): string | null {
@@ -468,11 +470,13 @@ const BookReader: React.FC = () => {
           id: number;
           title: string;
           authors?: { name: string }[];
+          mirrored?: boolean;
           coverURL?: string | null;
           thumbnailURL?: string | null;
           formats?: {
             image?: string | null;
             thumbnail?: string | null;
+            html?: string | null;
             epubZip?: string | null;
             'application/epub+zip'?: string | null;
           };
@@ -487,12 +491,15 @@ const BookReader: React.FC = () => {
           const epubUrl = toHttpsUrl(
             json.formats?.['application/epub+zip'] || json.formats?.epubZip || null
           );
+          const externalUrl =
+            json.mirrored === false && json.formats?.html ? toHttpsUrl(json.formats.html) : null;
           setMeta({
             id: json.id,
             title: json.title,
             authors: json.authors,
             coverImage,
             epubUrl,
+            externalUrl,
           });
         }
       } catch {
@@ -1904,31 +1911,57 @@ const BookReader: React.FC = () => {
             }}
           >
             <div style={{ fontSize: '16px', fontWeight: 600, marginBottom: '8px' }}>
-              Couldn’t open this book
+              {meta?.externalUrl ? 'Available on its original publisher site' : 'Couldn’t open this book'}
             </div>
             <div style={{ fontSize: '14px', color: theme.mutedText, marginBottom: '18px' }}>
-              {fetchError}
+              {meta?.externalUrl
+                ? 'This work is linked externally rather than hosted in the in-app reader.'
+                : fetchError}
             </div>
-            <button
-              type="button"
-              onClick={() => setRetryCounter((c) => c + 1)}
-              style={{
-                border: 'none',
-                borderRadius: '9px',
-                padding: '9px 16px',
-                backgroundColor: theme.accent,
-                color: '#FFFFFF',
-                fontSize: '14px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-              }}
-            >
-              <FontAwesomeIcon icon={faRotateRight} size="sm" />
-              Try again
-            </button>
+            {meta?.externalUrl ? (
+              <a
+                href={meta.externalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  border: 'none',
+                  borderRadius: '9px',
+                  padding: '9px 16px',
+                  backgroundColor: theme.accent,
+                  color: '#FFFFFF',
+                  fontSize: '14px',
+                  fontWeight: 600,
+                  textDecoration: 'none',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                }}
+              >
+                <FontAwesomeIcon icon={faArrowUpRightFromSquare} size="sm" />
+                Open external page
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setRetryCounter((c) => c + 1)}
+                style={{
+                  border: 'none',
+                  borderRadius: '9px',
+                  padding: '9px 16px',
+                  backgroundColor: theme.accent,
+                  color: '#FFFFFF',
+                  fontSize: '14px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                }}
+              >
+                <FontAwesomeIcon icon={faRotateRight} size="sm" />
+                Try again
+              </button>
+            )}
           </div>
         )}
 
