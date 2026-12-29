@@ -9,6 +9,7 @@ import { assetURL, GalleryLinks, people } from './Entry';
 const pieces = [
   { slug: 'black-swan', title: 'The Black Swan', names: ['David Hume', 'John Stuart Mill', 'Karl Popper'] },
   { slug: 'trolley-problem', title: 'The Trolley Problem', names: ['Jeremy Bentham', 'John Stuart Mill', 'Immanuel Kant'] },
+  { slug: 'owl-of-minerva', title: 'The Owl of Minerva', names: ['Georg Wilhelm Friedrich Hegel'] },
 ];
 
 test.each(pieces)('$title links from each philosopher’s profile', ({ slug, title, names }) => {
@@ -45,6 +46,20 @@ test('Rousseau’s portrait is a static model grounded at its catalog height', (
   const bounds = accessors[surface.attributes.POSITION];
   expect(bounds.min[1]).toBeCloseTo(0, 5);
   expect(bounds.max[1] * 100).toBeCloseTo(rousseau.height, 2);
+});
+
+test('the owl’s head, wings, eyelids and breathing share one 16-second loop', () => {
+  const owl = catalog.find(item => item.slug === 'owl-of-minerva')!;
+  const glb = readFileSync('public/gallery/models/' + owl.file + '.glb');
+  const { animations, accessors } = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12)));
+  expect(animations).toHaveLength(1);
+  const [loop] = animations;
+  expect(loop.channels).toHaveLength(8);
+  for (const { sampler } of loop.channels) {
+    const times = accessors[loop.samplers[sampler].input];
+    expect(times.min).toEqual([0]);
+    expect(times.max).toEqual([16]);
+  }
 });
 
 test('other pieces keep their single author', () => {

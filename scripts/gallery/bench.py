@@ -265,7 +265,7 @@ def portrait_studio(area, bg):
 def studio(name, view, metal=True):
     layer("90   •   Photography")
     scene = c.scene
-    portrait = name.endswith("Bust")
+    portrait = name.endswith("Bust") or name == "owlOfMinerva"
     scene.world = bpy.data.worlds.new("Softbox")
     scene.world.use_nodes = True
     bg = scene.world.node_tree.nodes.get("Background")

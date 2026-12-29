@@ -173,9 +173,17 @@ def tint(g, lookup, ncols, ao):
     mat = g["material"]
     ramp = 1.01 + 0.11 * n[:, 2] - 0.106 * n[:, 0] - 0.026 * n[:, 1]
     if ao is not None:
+        # Moving lids sit behind the face when open. Their parked shadows
+        # cannot describe the visible surface during a blink.
+        if g["obj"].get("skip_occlusion"):
+            ramp = np.ones_like(ao)
+            ao = np.full_like(ao, 0.94)
         ramp *= 0.182 + 0.815 * ao**1.127
     else:
         ramp *= 0.868 + 0.154 * n[:, 2]
+    if "Glaze" in g["obj"].data.color_attributes:
+        strength = field(g["obj"].data.color_attributes["Glaze"].data, "color", 4)
+        ramp *= strength[g["vert"], 0]
     v = np.clip((ramp - 0.14) / 1.22, 0.01, 0.99)
     x, y, z = w.T
     surface = np.sin(4 * x + 2.6 * y + np.cos(12.8 * z)) * np.sin(11.5 * z + 3.27 * x) + 0.42 * np.sin(
@@ -279,7 +287,7 @@ def bake(groups, info):
     def allocation(g):
         a = g["obj"]
         while a:
-            if a.name.startswith(("Gliding", "Streetcar")):
+            if a.name.startswith(("Gliding", "Streetcar")) or a.get("separate_bake"):
                 return "mobile"
             a = a.parent
         return "fixed"

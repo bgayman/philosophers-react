@@ -7,6 +7,7 @@ The gallery models below are built from editable geometry in Blender. The concep
 | `blackSwan` | 24 seconds | 33.0 × 32.6 × 20.3 cm |
 | `trolleyProblem` | 14 seconds | 38.5 × 23.5 × 18.6 cm |
 | `rousseauBust` | Static | 18.4 × 14.5 × 29.2 cm |
+| `owlOfMinerva` | 16 seconds | 19.1 × 17.7 × 24.0 cm |
 
 ## Build
 
@@ -17,6 +18,7 @@ work="$(mktemp -d)"
 ./build.zsh blackSwan "$work"
 ./build.zsh trolleyProblem "$work"
 ./build.zsh rousseauBust "$work"
+RAYS=224 ./build.zsh owlOfMinerva "$work"
 open "$work"
 ```
 
@@ -28,6 +30,7 @@ To install an existing build in a local website checkout, run the following. Pro
 python3 install.py blackSwan "$work" /path/to/philosophers-react
 python3 install.py trolleyProblem "$work" /path/to/philosophers-react
 python3 install.py rousseauBust "$work" /path/to/philosophers-react
+python3 install.py owlOfMinerva "$work" /path/to/philosophers-react
 ```
 
 The installer validates the AR file, copies the three delivery assets and updates the exhibit’s version in `src/gallery/catalog.json`. The version is the first 12 hex digits of the SHA-256 digest of GLB, USDZ and WebP bytes concatenated in that order. If you change the dimensions, update the physical height and camera targets in the catalog as well. Targets use centimeters with Y pointing up.
@@ -37,6 +40,8 @@ The installer validates the AR file, copies the three delivery assets and update
 Open the project in Blender. The photography collection holds the camera and lighting. The top-level empty under collection 00 is the root of the sculpture. Keep geometry parented beneath it. In the animated scenes, press Space to play and use the timeline markers to find the main poses.
 
 Rousseau shares the neutral face and wig in [the face filter generator](../faces/masks.py). Keep the two script directories alongside each other. Changes to the shared shapes affect both models on their next build. The bust alone uses a rounded nape, a carved neckcloth, a coat and a turned base. It has one frame at zero, with no facial rig or animation tracks. To check the portrait from multiple angles, run `make.py` with `--view cover,front,profile,reverse,face,detail`.
+
+The owl’s feet stay fixed to the capital. The `Breath` pivot moves the torso, wings and head together. `Lookout` turns the head above the shoulders. The four eyelids rotate around the centers of the eyes. Keep the `Glaze` point color attribute on each iris, the `separate_bake` property on the head and `skip_occlusion` on the moving lids. These prevent shadows from the resting pose appearing during a turn or a blink. Use `--view cover,front,wing,back,side,face,perch,top` for stills. Append a frame number to a view to study a pose, as in `--view face:36,wing:148,cover:282`.
 
 To export a saved edit, supply the project path. The original Blender file stays untouched.
 
@@ -51,5 +56,6 @@ The exporter reads mesh data and samples object transforms at each frame. Apply 
 - `lagoon.py` builds the pond, willow, landing and four birds. The drinking swan sends out two rings at each dip.
 - `railway.py` lays the track, builds the tram and bridge, and synchronizes wheel rotation and the gestures. The carriage winds back before it reaches the switch.
 - `rousseau.py` fits the shared head to the original bust height, builds the clothes and pedestal, and applies the marble finish.
+- `minerva.py` sculpts the owl, the Ionic capital and the olive branch, and animates the bird.
 - `figures.py`, `botany.py`, `clay.py` and `bench.py` provide the people, planting, modeling tools, cases and studio.
 - `make.py` assembles a scene, saves it and renders camera views. `delivery.py` bakes lighting, groups rigid parts, and writes the same motion hierarchy to glTF and USD. Only the web model uses 16-bit local mesh indices and normalized 16-bit texture coordinates.

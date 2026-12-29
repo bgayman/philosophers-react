@@ -16,6 +16,7 @@ import bench
 import clay as c
 
 EXHIBITS = {
+    "owlOfMinerva": ("The Owl of Minerva", "minerva", 16, 0.02),
     "blackSwan": ("The Black Swan", "lagoon", 24, 0.027),
     "trolleyProblem": ("The Trolley Problem", "railway", 14, 0.025),
     "rousseauBust": ("Jean-Jacques Rousseau", "rousseau", 0, 0.025),
@@ -57,7 +58,7 @@ if args.from_blend:
     if not root or root.type != "EMPTY":
         p.error(f"Expected the root object {title!r} in {args.from_blend}")
     c.scene = bpy.context.scene
-    # Blender stores the two nominal unit scales (0.027 and 0.025) as float32.
+    # Blender stores the nominal unit scales as float32.
     # Recover their decimal values for the same coordinates after a save and reload.
     c.scale_m = round(c.scene.unit_settings.scale_length, 8)
     c.FPS = c.scene.render.fps / c.scene.render.fps_base
@@ -82,6 +83,8 @@ info(
 )
 if not args.from_blend:
     bench.studio(args.scene, show.VIEWS["cover"], not args.cpu)
+    if hasattr(show, "light"):
+        show.light()
 elif args.cpu:
     sc.cycles.device = "CPU"
 sc.render.resolution_x = sc.render.resolution_y = args.size
@@ -89,6 +92,10 @@ sc.cycles.samples = args.samples
 sc.cycles.adaptive_threshold = 0.012 if args.samples > 32 else 0.035
 if args.save:
     beats = {
+        "owlOfMinerva": [
+            (0, "At dusk"), (70, "Listen"), (148, "Over the shoulder"),
+            (215, "Stir"), (273, "The olive branch"), (348, "Stillness"),
+        ],
         "blackSwan": [(0, "The visitor"), (120, "Count the swans"), (214, "Look up"), (394, "Check the ledger")],
         "trolleyProblem": [(0, "The choice"), (96, "The trolley slows"), (127, "Wind back"), (220, "At rest")],
     }
