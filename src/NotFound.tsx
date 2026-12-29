@@ -24,6 +24,10 @@ export const scenes = [
     name: 'sartre', title: 'No exit.', line: 'Hell is other people’s links.', home: 'Actually, there’s an exit',
     alt: 'Jean-Paul Sartre glances at the rattling handle of door 404. The door stays shut under a No Exit sign.',
   },
+  {
+    name: 'nietzsche', title: 'You gazed into the 404.', line: 'It gazed back.', home: 'Back away slowly',
+    alt: 'Nietzsche stands beside a chasm that forms the zero in 404. Two eyes in the darkness look back at you.',
+  },
 ];
 
 // Question marks in the empty space: [across, down, size, turn]. On a wide window they stand either side, measured in

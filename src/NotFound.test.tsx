@@ -31,3 +31,17 @@ test('every scene has its drawing, and a still one', () => {
     expect(read(`${name}-still.svg`)).not.toContain('<animate');
   }
 });
+
+test('the abyss looks back even when the visitor prefers reduced motion', () => {
+  localStorage.setItem('notFoundScene', String(scenes.findIndex(scene => scene.name === 'nietzsche')));
+  render(<MemoryRouter><NotFound /></MemoryRouter>);
+
+  expect(screen.getByRole('heading')).toHaveTextContent('You gazed into the 404.');
+  expect(screen.getByText('It gazed back.')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Back away slowly' })).toHaveAttribute('href', '/');
+  const image = screen.getByRole('img', { name: /Nietzsche/ });
+  expect(image).toHaveAttribute('src', '/not-found/nietzsche.svg');
+  const still = image.closest('picture')?.querySelector('source');
+  expect(still).toHaveAttribute('media', '(prefers-reduced-motion: reduce)');
+  expect(still).toHaveAttribute('srcset', '/not-found/nietzsche-still.svg');
+});
