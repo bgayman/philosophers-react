@@ -24,6 +24,20 @@ test('a stored value that makes no sense starts from the beginning', () => {
   expect(visit()).toBe(scenes[0].title);
 });
 
+test('Sartre’s No Exit scene offers a way home, with a still for reduced motion', () => {
+  const index = scenes.findIndex(scene => scene.name === 'sartre');
+  expect(index).toBeGreaterThanOrEqual(0);
+  localStorage.setItem('notFoundScene', String(index));
+  render(<MemoryRouter><NotFound /></MemoryRouter>);
+  expect(screen.getByRole('heading')).toHaveTextContent('No exit.');
+  expect(screen.getByText('Hell is other people’s links.')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Actually, there’s an exit' })).toHaveAttribute('href', '/');
+  const image = screen.getByRole('img', { name: /Sartre.*404.*same room/ });
+  expect(image).toHaveAttribute('src', '/not-found/sartre.svg');
+  expect(image.closest('picture')?.querySelector('source[media="(prefers-reduced-motion: reduce)"]'))
+    .toHaveAttribute('srcset', '/not-found/sartre-still.svg');
+});
+
 test('every scene has its drawing, and a still one', () => {
   for (const { name } of scenes) {
     const read = (file: string) => fs.readFileSync(path.join('public/not-found', file), 'utf8');
