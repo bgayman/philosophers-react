@@ -43,6 +43,8 @@ def quoted(text):
     for old, new in SPOKEN.items():
         text = re.sub(rf'\b{old}\b', lambda m: new[0].upper() + new[1:] if m[0][0].isupper() else new, text, flags=re.I)
     text = re.sub(r'\bviz\.', 'namely', text)
+    text = re.sub(r'\bi\. ?e\.,?', 'that is,', text)
+    text = text.replace('Philosophy of Law, p. xix, are', 'Philosophy of Law are')
     text = text.replace('(by Def. vi.)', '(by Definition 6)').replace('(in the note to Prop. x.)', '(in the note to Proposition 10)')
     text = re.sub(r'\b[A-Z]{4,}\b', lambda m: m[0].lower(), text)  # capitals for stress, which the voice might spell out
     text = text.replace(', II. 495”', '”').replace(', II. 495—', '—').replace('attachment In this', 'attachment. In this').replace('(—who', '(who')
@@ -71,6 +73,10 @@ HEARD = {'the disagreements below are': 'the disagreements here are', 'Summa The
          ' again, in part 3, opening.': ' again, at the opening of part 3.',
          'Walking, opening.': 'the opening of Walking.', 'Disobedience, opening paragraph.': 'Disobedience, the opening paragraph.',
          ' again, in mid-essay.': ' again, later in the essay.', 'Excursions, Biographical Sketch.': 'the biographical sketch of Thoreau, in Excursions.',
+         'Memories and Studies, Herbert Spencer’s Autobiography.': 'Memories and Studies, the essay on Herbert Spencer’s autobiography.',
+         'Selections from the Writings of Kierkegaard, ': '', 'Hegel, The Logic of Hegel, ': 'Hegel, the Logic, ',
+         'These words are not Kierkegaard’s own view.': 'The words from Kierkegaard there are not his own view.',
+         'The first follows directly on the passage above that does.': 'The first follows directly on the earlier passage that does.',
          'So every section below is': 'So every section here is', ' (Works, volume 3)': '', ' (Works, volume 1)': '',
          'so no section below is': 'so no section here is',
          'Each section below sets': 'Each section sets', 'The bracketed “Plato” is': 'The name “Plato” there is',

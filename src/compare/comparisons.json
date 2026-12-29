@@ -3387,7 +3387,10 @@
     "headline": "Thoreau vs Emerson: five differences, in their own words",
     "description": "Emerson taught self-reliance and Thoreau went to the woods to live it. Where they part on nature, solitude, wealth and the state, in cited passages from free ebooks.",
     "updated": "2026-12-29",
-    "audio": {"seconds": 526, "version": "cea23f5db032"},
+    "audio": {
+      "seconds": 526,
+      "version": "cea23f5db032"
+    },
     "sides": [
       {
         "name": "Henry David Thoreau",
@@ -3675,6 +3678,754 @@
         "title": "The Conduct of Life",
         "bookId": 39827,
         "audiobookId": "6674"
+      }
+    ]
+  },
+  {
+    "slug": "spencer-vs-william-james",
+    "title": "Spencer vs William James",
+    "headline": "Spencer vs William James: five disagreements, in their own words",
+    "description": "William James taught from Herbert Spencer’s books and spent thirty years arguing with them: on great men, the mind, evolution, religion and progress. Cited passages.",
+    "updated": "2026-12-29",
+    "audio": {
+      "seconds": 653,
+      "version": "391c26cd0318"
+    },
+    "sides": [
+      {
+        "name": "Herbert Spencer",
+        "handle": "SurvivalOfTheFittest",
+        "life": "1820–1903",
+        "portrait": "/Images/Herbert-Spencer-Ill-small@3x.png",
+        "color": "lightBlue"
+      },
+      {
+        "name": "William James",
+        "handle": "HenrysBro",
+        "life": "1842–1910",
+        "portrait": "/Images/William-James-Ill-small@3x.png",
+        "color": "lightOrange"
+      }
+    ],
+    "intro": [
+      "In the 1870s Herbert Spencer was the most widely read philosopher in the English-speaking world. He set out to explain everything, from stars to societies to morals, by a single law of evolution. William James read him with enthusiasm as a young man, used his books in his Harvard classes, and argued with them for the rest of his life.",
+      "The argument runs one way. Each section gives Spencer first and then James, who names him in all five. James’s criticisms come from three lectures collected in The Will to Believe, from Pragmatism, and from the essay he wrote on Spencer’s autobiography in 1904, the year after Spencer died. That essay is also generous: James admired Spencer’s courage and his defence of individual liberty."
+    ],
+    "facts": [
+      [
+        "Born",
+        "Derby, England",
+        "New York City"
+      ],
+      [
+        "Trained as",
+        "Railway engineer; never went to university",
+        "Medicine; taught at Harvard"
+      ],
+      [
+        "Known for",
+        "The phrase “survival of the fittest”",
+        "Pragmatism and The Principles of Psychology"
+      ],
+      [
+        "Explains change by",
+        "The environment and one universal law",
+        "Individuals, and variations no one can predict"
+      ],
+      [
+        "In the library",
+        "Social Statics, First Principles, The Data of Ethics and his Essays",
+        "Pragmatism, The Will to Believe and The Varieties of Religious Experience"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "great-men",
+        "title": "Great men",
+        "question": "Do individuals change history, or does history make them?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "essays-scientific-political-speculative-vol-1-of-3-library-herbert-spencer",
+            "place": "The Social Organism",
+            "text": "Those who regard the histories of societies as the histories of their great men, and think that these great men shape the fates of their societies, overlook the truth that such great men are the products of their societies. Without certain antecedents—without a certain average national character, they neither could have been generated nor could have had the culture which formed them."
+          },
+          {
+            "side": 1,
+            "work": "the-will-to-believe-and-other-essays-in-popular-philosophy-william-james",
+            "place": "Great Men and Their Environment",
+            "text": "I shall reply to this problem, The difference is due to the accumulated influences of individuals, of their examples, their initiatives, and their decisions. The Spencerian school replies, The changes are irrespective of persons, and independent of individual control. They are due to the environment, to the circumstances, the physical geography, the ancestral conditions, the increasing experience of outer relations; to everything, in fact, except the Grants and the Bismarcks, the Joneses and the Smiths."
+          },
+          {
+            "side": 1,
+            "work": "the-will-to-believe-and-other-essays-in-popular-philosophy-william-james",
+            "place": "Great Men and Their Environment",
+            "text": "Can it be that Mr. Spencer holds the convergence of sociological pressures to have so impinged on Stratford-upon-Avon about the 26th of April, 1564, that a W. Shakespeare, with all his mental peculiarities, had to be born there,—as the pressure of water outside a certain boat will cause a stream of a certain form to ooze into a particular leak?"
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "James names Spencer and quotes him. The book he quotes, The Study of Sociology, is not in the library; Spencer makes the same claim in the essay quoted here.",
+        "stake": "Spencer says a great man is an effect before he is a cause, so the real explanation of any change lies in the society that produced him. James grants that everything has antecedents and says that is why the answer explains nothing. A society can accept or reject a genius once he appears, but what produces him is as invisible to the sociologist as the cause of a variation is to Darwin."
+      },
+      {
+        "id": "the-mind",
+        "title": "The mind",
+        "question": "Does the mind only adapt to the world?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "first-principles-herbert-spencer",
+            "place": "Section 25",
+            "text": "Divesting this conception of all superfluities and reducing it to its most abstract shape, we see that Life is definable as the continuous adjustment of internal relations to external relations."
+          },
+          {
+            "side": 1,
+            "work": "memories-and-studies-william-james",
+            "place": "Herbert Spencer’s Autobiography",
+            "text": "Spencer broke new ground here in insisting that, since mind and its environment have evolved together, they must be studied together. He gave to the study of mind in isolation a definitive quietus, and that certainly is a great thing to have achieved. To be sure he overdid the matter, as usual, and left no room for any mental structure at all, except that which passively resulted from the storage of impressions received from the outer world in the order of their frequency by fathers and transmitted to their sons."
+          },
+          {
+            "side": 1,
+            "work": "the-will-to-believe-and-other-essays-in-popular-philosophy-william-james",
+            "place": "Great Men and Their Environment",
+            "text": "And I can easily show that throughout the whole extent of those mental departments which are highest, which are most characteristically human, Spencer’s law is violated at every step; and that as a matter of fact the new conceptions, emotions, and active tendencies which evolve are originally produced in the shape of random images, fancies, accidental out-births of spontaneous variation in the functional activity of the excessively instable human brain, which the outer environment simply confirms or refutes, adopts or rejects, preserves or destroys,—selects, in short, just as it selects morphological and social variations due to molecular accidents of an analogous sort."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "James names Spencer in both passages. “Spencer’s law” is the claim, from The Principles of Psychology, that ideas stick together in the mind as often as things occur together outside it.",
+        "stake": "For Spencer, life and intelligence are one thing at different levels: the inside coming to match the outside. James gives him credit for bringing the environment into psychology, then objects that this leaves the mind nothing to contribute. New ideas, he says, begin as accidents inside a restless brain. The world only decides which of them survive."
+      },
+      {
+        "id": "evolution",
+        "title": "The law of evolution",
+        "question": "Can one law explain everything that changes?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "first-principles-herbert-spencer",
+            "place": "Section 57",
+            "text": "Evolution is a change from an indefinite, incoherent homogeneity, to a definite, coherent heterogeneity; through continuous differentiations and integrations."
+          },
+          {
+            "side": 1,
+            "work": "memories-and-studies-william-james",
+            "place": "Herbert Spencer’s Autobiography",
+            "text": "Measured by these requirements of mechanics Spencer’s attempt has lamentably failed. His terms are vagueness and ambiguity incarnate, and he seems incapable of keeping the mechanical point of view in mind for five pages consecutively. “Definite,” for example, is hardly a physical idea at all. Every motion and every arrangement of matter is definitely what it is,—a fog or an irregular scrawl, as much so as a billiard ball or a straight line."
+          },
+          {
+            "side": 1,
+            "work": "pragmatism-a-new-name-for-some-old-ways-of-thinking-william-james",
+            "place": "Lecture I",
+            "text": "The case of Herbert Spencer’s system is much to the point here. Rationalists feel his fearful array of insufficiencies. His dry schoolmaster temperament, the hurdy-gurdy monotony of him, his preference for cheap makeshifts in argument, his lack of education even in mechanical principles, and in general the vagueness of all his fundamental ideas, his whole system wooden, as if knocked together out of cracked hemlock boards—and yet the half of England wants to bury him in Westminster Abbey."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "James is criticising this formula from First Principles, which he quotes in the same essay.",
+        "stake": "Spencer’s formula is meant to cover the solar system, living bodies, minds and societies alike. James’s complaint is that it can do so only because its words shift meaning from one case to the next. A fog is as “definite” as a billiard ball, physically speaking; the word is really about what people notice and name. In Pragmatism he goes on to say why Spencer is honoured anyway: his books keep their face turned towards facts."
+      },
+      {
+        "id": "the-unknowable",
+        "title": "The Unknowable",
+        "question": "Can science and religion be reconciled by admitting a mystery?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "first-principles-herbert-spencer",
+            "place": "Section 14",
+            "text": "If Religion and Science are to be reconciled, the basis of reconciliation must be this deepest, widest, and most certain of all facts—that the Power which the Universe manifests to us is utterly inscrutable."
+          },
+          {
+            "side": 1,
+            "work": "memories-and-studies-william-james",
+            "place": "Herbert Spencer’s Autobiography",
+            "text": "The latter’s way of reconciling science and religion is, moreover, too absurdly naif. Find, he says, a fundamental abstract truth on which they can agree, and that will reconcile them. Such a truth, he thinks, is that there is a mystery. The trouble is that it is over just such common truths that quarrels begin. Did the fact that both believed in the existence of the Pope reconcile Luther and Ignatius Loyola?"
+          },
+          {
+            "side": 1,
+            "work": "the-will-to-believe-and-other-essays-in-popular-philosophy-william-james",
+            "place": "The Sentiment of Rationality",
+            "text": "There can be no greater incongruity than for a disciple of Spencer to proclaim with one breath that the substance of things is unknowable, and with the next that the thought of it should inspire us with awe, reverence, and a willingness to add our co-operative push in the direction toward which its manifestations seem to be drifting."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "James names Spencer and describes this step of First Principles. “The latter” in the first James passage is Spencer.",
+        "stake": "Spencer offers both sides a truce: science admits that what lies behind appearances cannot be known, and religion accepts that this unknown is all it ever meant. James thinks the truce settles nothing, because what the mystery is like is the very thing in dispute. And if the Unknowable is supposed to call for reverence, he adds, then something is being claimed about it after all."
+      },
+      {
+        "id": "progress",
+        "title": "Progress",
+        "question": "Is evolution carrying us towards perfection?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "social-statics-herbert-spencer",
+            "place": "Part I, chapter 2, section 4",
+            "text": "Progress, therefore, is not an accident, but a necessity. Instead of civilization being artificial, it is a part of nature; all of a piece with the development of the embryo or the unfolding of a flower."
+          },
+          {
+            "side": 0,
+            "work": "social-statics-herbert-spencer",
+            "place": "Part I, chapter 2, section 4",
+            "text": "so surely must the things we call evil and immorality disappear; so surely must man become perfect."
+          },
+          {
+            "side": 1,
+            "work": "the-will-to-believe-and-other-essays-in-popular-philosophy-william-james",
+            "place": "The Dilemma of Determinism",
+            "text": "The white-robed harp-playing heaven of our sabbath-schools, and the ladylike tea-table elysium represented in Mr. Spencer’s Data of Ethics, as the final consummation of progress, are exactly on a par in this respect,—lubberlands, pure and simple, one and all."
+          },
+          {
+            "side": 1,
+            "work": "pragmatism-a-new-name-for-some-old-ways-of-thinking-william-james",
+            "place": "Lecture III",
+            "text": "But is the matter by which Mr. Spencer’s process of cosmic evolution is carried on any such principle of never-ending perfection as this? Indeed it is not, for the future end of every cosmically evolved thing or system of things is foretold by science to be death and tragedy; and Mr. Spencer, in confining himself to the aesthetic and ignoring the practical side of the controversy, has really contributed nothing serious to its relief."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "James names Spencer in both passages. His first is aimed at The Data of Ethics, written twenty-eight years after Social Statics; the picture of a perfected future is the same in both.",
+        "stake": "The young Spencer held that evil is a misfit between people and their conditions, and that adaptation must in the end remove it. James makes two objections. A world with nothing left to struggle for is not one a human being could want. And on Spencer’s own physics the story does not end in perfection: every evolved thing runs down, and the universe gives no promise about what we care for."
+      }
+    ],
+    "debate": {
+      "first": "Herbert Spencer",
+      "second": "William James",
+      "question": "Do great individuals change history?"
+    },
+    "works": [
+      {
+        "slug": "first-principles-herbert-spencer",
+        "side": 0,
+        "title": "First Principles",
+        "bookId": 55046
+      },
+      {
+        "slug": "essays-scientific-political-speculative-vol-1-of-3-library-herbert-spencer",
+        "side": 0,
+        "title": "Essays: Scientific, Political, and Speculative, volume 1",
+        "bookId": 29869
+      },
+      {
+        "slug": "social-statics-herbert-spencer",
+        "side": 0,
+        "title": "Social Statics",
+        "bookId": 9000074,
+        "audiobookId": "6244"
+      },
+      {
+        "slug": "the-will-to-believe-and-other-essays-in-popular-philosophy-william-james",
+        "side": 1,
+        "title": "The Will to Believe",
+        "bookId": 26659
+      },
+      {
+        "slug": "memories-and-studies-william-james",
+        "side": 1,
+        "title": "Memories and Studies",
+        "bookId": 20768
+      },
+      {
+        "slug": "pragmatism-a-new-name-for-some-old-ways-of-thinking-william-james",
+        "side": 1,
+        "title": "Pragmatism",
+        "bookId": 5116,
+        "audiobookId": "3933"
+      }
+    ]
+  },
+  {
+    "slug": "kierkegaard-vs-hegel",
+    "title": "Kierkegaard vs Hegel",
+    "headline": "Kierkegaard vs Hegel: five disagreements, in their own words",
+    "description": "Hegel said reason could comprehend faith, history and the state. Kierkegaard said the individual before God escapes every system. Cited passages from free ebooks.",
+    "updated": "2026-12-29",
+    "audio": {"seconds": 444, "version": "97842c071799"},
+    "sides": [
+      {
+        "name": "Søren Kierkegaard",
+        "handle": "Kierkegaard",
+        "life": "1813–1855",
+        "portrait": "/Images/Soren-Kierkegaard-Ill-small@3x.png",
+        "color": "lightGreen"
+      },
+      {
+        "name": "Georg Wilhelm Friedrich Hegel",
+        "handle": "GWFHegel",
+        "life": "1770–1831",
+        "portrait": "/Images/Georg-Wilhelm-Friedrich-Hegel-Ill-small@3x.png",
+        "color": "lightRed"
+      }
+    ],
+    "intro": [
+      "Hegel died in 1831, when Kierkegaard was eighteen, and they never met. By the time Kierkegaard began to write, Hegel’s philosophy was the fashion among Copenhagen’s professors and clergy, and much of what Kierkegaard wrote is an argument with it. So the argument runs one way: each section gives Hegel first, then Kierkegaard.",
+      "Kierkegaard names Hegel in the first section. In the others he is attacking positions that Hegel held and the Danish Hegelians taught, without naming him. Two more things to know: Kierkegaard published Fear and Trembling under an invented author’s name, and the library has his work only in a book of selections."
+    ],
+    "facts": [
+      [
+        "Born",
+        "Copenhagen, Denmark",
+        "Stuttgart, in Württemberg"
+      ],
+      [
+        "Position",
+        "Private writer, living on an inheritance",
+        "Professor of philosophy at Berlin"
+      ],
+      [
+        "Wrote in",
+        "Danish",
+        "German"
+      ],
+      [
+        "Starting point",
+        "The single individual before God",
+        "Reason, working itself out in the world"
+      ],
+      [
+        "In the library",
+        "A book of selections, and In Vino Veritas",
+        "The Logic, The Phenomenology of Mind and the Introduction to the Philosophy of History"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "faith-and-philosophy",
+        "title": "Faith and philosophy",
+        "question": "Can philosophy go further than faith?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "the-logic-of-hegel-georg-wilhelm-friedrich-hegel",
+            "place": "Section 1",
+            "text": "The objects of philosophy, it is true, are upon the whole the same as those of religion. In both the object is Truth, in that supreme sense in which God and God only is the Truth."
+          },
+          {
+            "side": 0,
+            "work": "selections-from-the-writings-of-kierkegaard-søren-kierkegaard",
+            "place": "Fear and Trembling",
+            "text": "It is said to be difficult to understand the philosophy of Hegel; but to understand Abraham, why, that is an easy matter! To proceed further than Hegel is a wonderful feat, but to proceed further than Abraham, why, nothing is easier!",
+            "audiobookId": "15560"
+          },
+          {
+            "side": 0,
+            "work": "selections-from-the-writings-of-kierkegaard-søren-kierkegaard",
+            "place": "Fear and Trembling",
+            "text": "It is by no means my intention to maintain that faith is something inferior, but, on the contrary, that it is the highest of all things; also that it is dishonest in philosophy to offer something else instead, and to pour scorn on faith; but it ought to understand its own nature in order to know what it can offer.",
+            "audiobookId": "15560"
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Kierkegaard names Hegel. He is being sarcastic: everyone finds Hegel hard and Abraham easy, and he thinks it should be the other way round.",
+        "stake": "For Hegel, religion and philosophy have the same content. Religion holds it in stories and images, and philosophy grasps the same truth in thought, which is the higher form. Kierkegaard’s objection is that this makes faith a stage to pass through on the way to understanding. Faith, he says, is the highest thing a person can reach, and nobody gets beyond it."
+      },
+      {
+        "id": "reason",
+        "title": "Reason and the absurd",
+        "question": "Is everything real within the reach of reason?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "the-logic-of-hegel-georg-wilhelm-friedrich-hegel",
+            "place": "Section 6",
+            "text": "In the preface to my Philosophy of Law, p. xix, are found the propositions: What is reasonable is actual; and, What is actual is reasonable."
+          },
+          {
+            "side": 0,
+            "work": "selections-from-the-writings-of-kierkegaard-søren-kierkegaard",
+            "place": "Fear and Trembling",
+            "text": "At every moment I am aware of the enormous paradox which forms the content of Abraham’s life, at every moment I am repulsed, and my thought, notwithstanding its passionate attempts, cannot penetrate into it, cannot forge on the breadth of a hair.",
+            "audiobookId": "15560"
+          },
+          {
+            "side": 0,
+            "work": "selections-from-the-writings-of-kierkegaard-søren-kierkegaard",
+            "place": "Fear and Trembling",
+            "text": "Now the absurd is not one of the categories which belong to the understanding proper. It is not identical with the improbable, the unforeseen, the unexpected.",
+            "audiobookId": "15560"
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Kierkegaard does not name Hegel in these lines. The first follows directly on the passage above that does.",
+        "stake": "Hegel holds that the world is rational through and through, so that what truly exists can in principle be understood. Kierkegaard’s test case is Abraham, who was ready to kill his son because God told him to. No reasoning makes that right, and Kierkegaard will not explain it away. Faith acts “by virtue of the absurd”: on something that thought cannot get inside at all."
+      },
+      {
+        "id": "history",
+        "title": "History",
+        "question": "Does history show us the truth?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "introduction-to-the-philosophy-of-history-georg-wilhelm-friedrich-hegel",
+            "place": "on reason in history",
+            "text": "The only Thought which Philosophy brings with it to the contemplation of History, is the simple conception of Reason; that Reason is the Sovereign of the World; that the history of the world, therefore, presents us with a rational process."
+          },
+          {
+            "side": 1,
+            "work": "introduction-to-the-philosophy-of-history-georg-wilhelm-friedrich-hegel",
+            "place": "on reason in history",
+            "text": "God governs the world; the actual working of his government – the carrying out of his plan – is the History of the World. This plan philosophy strives to comprehend;"
+          },
+          {
+            "side": 0,
+            "work": "selections-from-the-writings-of-kierkegaard-søren-kierkegaard",
+            "place": "Preparation for a Christian Life",
+            "text": "The brilliant consequences in the history of the world which are sufficient, almost, to convince even a professor of history that he was God, these brilliant consequences surely do not represent his return in glory!"
+          },
+          {
+            "side": 0,
+            "work": "selections-from-the-writings-of-kierkegaard-søren-kierkegaard",
+            "place": "Preparation for a Christian Life",
+            "text": "He is the paradox which history never will be able to digest or convert into a general syllogism."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Kierkegaard’s target is anyone who argues from Christianity’s success in history to its truth. He does not name Hegel.",
+        "stake": "Hegel reads world history as God’s plan unfolding, which philosophy can follow after the fact. Kierkegaard denies that eighteen centuries of results prove anything about Christ. The claim that a particular man was God is as hard to believe now as it was for those who met him, and each person faces it alone, as if no time had passed."
+      },
+      {
+        "id": "the-individual",
+        "title": "The individual",
+        "question": "Does the single individual count for more than the whole?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "introduction-to-the-philosophy-of-history-georg-wilhelm-friedrich-hegel",
+            "place": "on the state",
+            "text": "It must further be understood that all the worth which the human being possesses – all spiritual reality, he possesses only through the State."
+          },
+          {
+            "side": 1,
+            "work": "introduction-to-the-philosophy-of-history-georg-wilhelm-friedrich-hegel",
+            "place": "on the state",
+            "text": "The State is the Divine Idea as it exists on Earth."
+          },
+          {
+            "side": 0,
+            "work": "selections-from-the-writings-of-kierkegaard-søren-kierkegaard",
+            "place": "Preparation for a Christian Life",
+            "text": "The race, the universal, the total, is God; but the race surely is not an individual! Generally speaking, that is the impudent assumption of subjectivity, which claims that the individual is something extraordinary."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "These words are not Kierkegaard’s own view. He puts them in the mouth of an imagined philosopher who meets Christ and dismisses him, and the vocabulary is Hegel’s.",
+        "stake": "For Hegel a person becomes fully human only as a member of something larger: a people, its laws, its state. Kierkegaard turns this round. His philosopher cannot see that God might come as one man, because he has decided beforehand that only the universal matters. For Kierkegaard the single individual, standing alone before God, is higher than any whole he belongs to."
+      },
+      {
+        "id": "church-and-state",
+        "title": "Church and state",
+        "question": "Should Christianity and the state support each other?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "introduction-to-the-philosophy-of-history-georg-wilhelm-friedrich-hegel",
+            "place": "on religion and the state",
+            "text": "The Catholic confession, although sharing the Christian name with the Protestant, does not concede to the State an inherent Justice and Morality – a concession which in the Protestant principle is fundamental."
+          },
+          {
+            "side": 0,
+            "work": "selections-from-the-writings-of-kierkegaard-søren-kierkegaard",
+            "place": "The Present Moment",
+            "text": "Now, however, just to confine ourselves to Denmark, the way is as broad as a road can possibly be; in fact, the broadest in Denmark, for it is the road we all travel."
+          },
+          {
+            "side": 0,
+            "work": "selections-from-the-writings-of-kierkegaard-søren-kierkegaard",
+            "place": "The Present Moment",
+            "text": "What Christianity needs is not the stifling protection of the state—ah no, it needs fresh air, it needs persecution and—the protection of God."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Kierkegaard is attacking the Danish state church in the last year of his life. Hegel is not named.",
+        "stake": "Hegel thinks a Protestant country has got this right: faith and public life agree, and the state itself has moral standing. Kierkegaard thinks that agreement is how Christianity was lost. The New Testament says the way is narrow and few find it. In Denmark everyone is a Christian by birth and the clergy are paid by the state, so the thing itself has disappeared."
+      }
+    ],
+    "debate": {
+      "first": "Georg Wilhelm Friedrich Hegel",
+      "second": "Søren Kierkegaard",
+      "question": "Can reason understand faith?"
+    },
+    "works": [
+      {
+        "slug": "selections-from-the-writings-of-kierkegaard-søren-kierkegaard",
+        "side": 0,
+        "title": "Selections from the Writings of Kierkegaard",
+        "translator": "Lee M. Hollander",
+        "bookId": 60333
+      },
+      {
+        "slug": "the-logic-of-hegel-georg-wilhelm-friedrich-hegel",
+        "side": 1,
+        "title": "The Logic of Hegel",
+        "translator": "William Wallace",
+        "bookId": 55108,
+        "audiobookId": "10809"
+      },
+      {
+        "slug": "introduction-to-the-philosophy-of-history-georg-wilhelm-friedrich-hegel",
+        "side": 1,
+        "title": "Introduction to the Philosophy of History",
+        "translator": "J. Sibree",
+        "bookId": 9000004,
+        "audiobookId": "1670"
+      }
+    ]
+  },
+  {
+    "slug": "marx-vs-hegel",
+    "title": "Marx vs Hegel",
+    "headline": "Marx vs Hegel: five disagreements, in their own words",
+    "description": "Marx said he found Hegel’s dialectic standing on its head and turned it right side up. Five disputes, from history to the state, in cited passages you can read and hear.",
+    "updated": "2026-12-29",
+    "audio": {"seconds": 451, "version": "1edf3c14320f"},
+    "sides": [
+      {
+        "name": "Karl Marx",
+        "handle": "MarxTheSpot",
+        "life": "1818–1883",
+        "portrait": "/Images/Karl-Marx-Ill-small@3x.png",
+        "color": "lightRed"
+      },
+      {
+        "name": "Georg Wilhelm Friedrich Hegel",
+        "handle": "GWFHegel",
+        "life": "1770–1831",
+        "portrait": "/Images/Georg-Wilhelm-Friedrich-Hegel-Ill-small@3x.png",
+        "color": "lightBlue"
+      }
+    ],
+    "intro": [
+      "Hegel died in 1831, when Marx was thirteen. Marx studied in Berlin a few years later, where Hegel had taught and his followers still set the terms of debate, and he began as one of them. He kept Hegel’s method for the rest of his life and rejected what Hegel had built with it.",
+      "So the argument runs one way. Each section gives Hegel first and then Marx, who names him in four of the five. Marx’s fullest statement comes late, in the afterword he added to Capital in 1873, where he calls himself “the pupil of that mighty thinker” in the same passage where he says what Hegel got wrong."
+    ],
+    "facts": [
+      [
+        "Born",
+        "Trier, in Prussia’s Rhine province",
+        "Stuttgart, in Württemberg"
+      ],
+      [
+        "Position",
+        "Journalist and exile, living in London",
+        "Professor of philosophy at Berlin"
+      ],
+      [
+        "Wrote in",
+        "German, and English for newspapers",
+        "German"
+      ],
+      [
+        "What drives history",
+        "Material life and the struggle of classes",
+        "Reason, coming to know itself as free"
+      ],
+      [
+        "In the library",
+        "Capital, The Communist Manifesto and The Eighteenth Brumaire",
+        "The Logic, The Phenomenology of Mind and the Introduction to the Philosophy of History"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "dialectic",
+        "title": "The dialectic",
+        "question": "Is Hegel’s method sound, or upside down?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "the-logic-of-hegel-georg-wilhelm-friedrich-hegel",
+            "place": "Section 81",
+            "text": "Wherever there is movement, wherever there is life, wherever anything is carried into effect in the actual world, there Dialectic is at work. It is also the soul of all knowledge which is truly scientific."
+          },
+          {
+            "side": 0,
+            "work": "capital-volume-i-karl-marx",
+            "place": "Afterword to the second German edition",
+            "text": "My dialectic method is not only different from the Hegelian, but is its direct opposite."
+          },
+          {
+            "side": 0,
+            "work": "capital-volume-i-karl-marx",
+            "place": "Afterword to the second German edition",
+            "text": "The mystification which dialectic suffers in Hegel’s hands, by no means prevents him from being the first to present its general form of working in a comprehensive and conscious manner. With him it is standing on its head. It must be turned right side up again, if you would discover the rational kernel within the mystical shell."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Marx names Hegel and is describing his own debt to him.",
+        "stake": "Dialectic is the idea that things develop through their own inner conflicts. Hegel finds it everywhere, and Marx agrees that he was the first to set it out properly. What Marx rejects is the direction. In Hegel the conflicts are between ideas, and the world follows. Marx keeps the pattern and puts real conditions first."
+      },
+      {
+        "id": "ideas-and-matter",
+        "title": "Ideas and material life",
+        "question": "Do ideas shape the world, or does the world shape ideas?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "introduction-to-the-philosophy-of-history-georg-wilhelm-friedrich-hegel",
+            "place": "on reason in history",
+            "text": "On the one hand, Reason is the substance of the Universe; viz., that by which and in which all reality has its being and subsistence. On the other hand, it is the Infinite Energy of the Universe; since Reason is not so powerless as to be incapable of producing anything but a mere ideal, a mere intention – having its place outside reality, nobody knows where; something separate and abstract, in the heads of certain human beings."
+          },
+          {
+            "side": 0,
+            "work": "capital-volume-i-karl-marx",
+            "place": "Afterword to the second German edition",
+            "text": "To Hegel, the life process of the human brain, i.e., the process of thinking, which, under the name of “the Idea,” he even transforms into an independent subject, is the demiurgos of the real world, and the real world is only the external, phenomenal form of “the Idea.” With me, on the contrary, the ideal is nothing else than the material world reflected by the human mind, and translated into forms of thought."
+          },
+          {
+            "side": 0,
+            "work": "a-contribution-to-the-critique-of-political-economy-karl-marx",
+            "place": "Preface",
+            "text": "The mode of production in material life determines the general character of the social, political and spiritual processes of life."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Marx names Hegel and states his view fairly: for Hegel, thought is no mere product of human heads.",
+        "stake": "Hegel insists that reason is not just something in people’s heads. It is what the world is made of and what moves it. Marx answers that this is exactly backwards. Thinking is what human brains do, and what they think reflects how they live. How a society produces its food, goods and wealth comes first, and its laws, politics and ideas follow from that."
+      },
+      {
+        "id": "history",
+        "title": "History",
+        "question": "What is history the story of?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "introduction-to-the-philosophy-of-history-georg-wilhelm-friedrich-hegel",
+            "place": "on freedom",
+            "text": "The History of the world is none other than the progress of the consciousness of Freedom;"
+          },
+          {
+            "side": 0,
+            "work": "the-communist-manifesto-karl-marx",
+            "place": "Section 1",
+            "text": "The history of all hitherto existing societies is the history of class struggles."
+          },
+          {
+            "side": 0,
+            "work": "the-eighteenth-brumaire-of-louis-bonaparte-karl-marx",
+            "place": "Chapter 1",
+            "text": "Hegel says somewhere that all great historic facts and personages recur twice. He forgot to add: “Once as tragedy, and again as farce.”"
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "The Manifesto does not name Hegel, though its first line is built like his. The Eighteenth Brumaire names him in a joke at his expense.",
+        "stake": "Both think history has a shape and moves forward through conflict. For Hegel it is the story of humanity slowly realising that it is free: first one is free, then some, then all. For Marx the actors are classes, and what they fight over is who works and who owns. Freedom in thought, on his account, is no use to people who are not free in fact."
+      },
+      {
+        "id": "the-state",
+        "title": "The state",
+        "question": "What is the state?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "introduction-to-the-philosophy-of-history-georg-wilhelm-friedrich-hegel",
+            "place": "on the state",
+            "text": "The Idea is the inner spring of action; the State is the actually existing, realized moral life."
+          },
+          {
+            "side": 0,
+            "work": "a-contribution-to-the-critique-of-political-economy-karl-marx",
+            "place": "Preface",
+            "text": "I was led by my studies to the conclusion that legal relations as well as forms of state could neither be understood by themselves, nor explained by the so-called general progress of the human mind, but that they are rooted in the material conditions of life, which are summed up by Hegel after the fashion of the English and French of the eighteenth century under the name “civic society;” the anatomy of that civic society is to be sought in political economy."
+          },
+          {
+            "side": 0,
+            "work": "the-communist-manifesto-karl-marx",
+            "place": "Section 1",
+            "text": "The executive of the modern State is but a committee for managing the common affairs of the whole bourgeoisie."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Marx names Hegel, and says just before this passage that his starting point was a critical study of Hegel’s philosophy of law.",
+        "stake": "Hegel sees the state as the place where a people’s shared moral life becomes real, standing above the scramble of private interests that he called civil society. Marx borrows that term and reverses the order. The scramble is the foundation, and the state grows out of it and serves whoever is winning. To understand a state, he says, study its economy."
+      },
+      {
+        "id": "philosophy",
+        "title": "The task of philosophy",
+        "question": "Is philosophy for understanding the world or for changing it?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "the-logic-of-hegel-georg-wilhelm-friedrich-hegel",
+            "place": "Section 6",
+            "text": "Similarly it may be held the highest and final aim of philosophic science to bring about, through the ascertainment of this harmony, a reconciliation of the self-conscious reason with the reason which is in the world,—in other words, with actuality."
+          },
+          {
+            "side": 0,
+            "work": "capital-volume-i-karl-marx",
+            "place": "Afterword to the second German edition",
+            "text": "In its mystified form, dialectic became the fashion in Germany, because it seemed to transfigure and to glorify the existing state of things."
+          },
+          {
+            "side": 0,
+            "work": "eleven-theses-on-feuerbach-karl-marx",
+            "place": "Thesis 11",
+            "text": "Philosophers have only interpreted the world in different ways. What is crucial, however, is to change it."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "The line from Capital is about Hegel’s dialectic. The thesis on Feuerbach is aimed at philosophers in general.",
+        "stake": "Hegel’s philosopher looks at what exists and finds the reason in it, so that thought and the world are reconciled. Marx hears in that a blessing on things as they are. Understood properly, he says, the same method shows that every social order is temporary and will break up. And once you see that, understanding is only the first half of the job."
+      }
+    ],
+    "debate": {
+      "first": "Georg Wilhelm Friedrich Hegel",
+      "second": "Karl Marx",
+      "question": "Do ideas drive history?"
+    },
+    "works": [
+      {
+        "slug": "capital-volume-i-karl-marx",
+        "side": 0,
+        "title": "Capital, Volume I",
+        "translator": "Samuel Moore and Edward Aveling",
+        "bookId": 9000066,
+        "audiobookId": "1010"
+      },
+      {
+        "slug": "a-contribution-to-the-critique-of-political-economy-karl-marx",
+        "side": 0,
+        "title": "A Contribution to the Critique of Political Economy",
+        "translator": "N. I. Stone",
+        "bookId": 46423,
+        "audiobookId": "16029"
+      },
+      {
+        "slug": "the-communist-manifesto-karl-marx",
+        "side": 0,
+        "title": "The Communist Manifesto",
+        "translator": "Samuel Moore",
+        "bookId": 61,
+        "audiobookId": "461"
+      },
+      {
+        "slug": "the-eighteenth-brumaire-of-louis-bonaparte-karl-marx",
+        "side": 0,
+        "title": "The Eighteenth Brumaire of Louis Bonaparte",
+        "translator": "Daniel De Leon",
+        "bookId": 1346,
+        "audiobookId": "9100002"
+      },
+      {
+        "slug": "eleven-theses-on-feuerbach-karl-marx",
+        "side": 0,
+        "title": "Eleven Theses on Feuerbach",
+        "translator": "Carl Manchester",
+        "bookId": 9000048,
+        "audiobookId": "1522"
+      },
+      {
+        "slug": "the-logic-of-hegel-georg-wilhelm-friedrich-hegel",
+        "side": 1,
+        "title": "The Logic of Hegel",
+        "translator": "William Wallace",
+        "bookId": 55108,
+        "audiobookId": "10809"
+      },
+      {
+        "slug": "introduction-to-the-philosophy-of-history-georg-wilhelm-friedrich-hegel",
+        "side": 1,
+        "title": "Introduction to the Philosophy of History",
+        "translator": "J. Sibree",
+        "bookId": 9000004,
+        "audiobookId": "1670"
       }
     ]
   }

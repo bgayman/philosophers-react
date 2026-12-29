@@ -219,7 +219,7 @@ const Compare: React.FC = () => {
           <p className="cmp-intro">
             {page.works.every(work => work.audiobookId)
               ? 'Every book quoted above is free to read here, with an audiobook that follows the text.'
-              : 'Every book quoted above is free to read here, most with an audiobook that follows the text.'}
+              : `Every book quoted above is free to read here, ${page.works.filter(work => work.audiobookId).length * 2 > page.works.length ? 'most' : 'some'} with an audiobook that follows the text.`}
           </p>
           <ul className="cmp-works">
             {page.works.map(work => (
