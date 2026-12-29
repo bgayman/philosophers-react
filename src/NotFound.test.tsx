@@ -45,3 +45,18 @@ test('the abyss looks back even when the visitor prefers reduced motion', () => 
   expect(still).toHaveAttribute('media', '(prefers-reduced-motion: reduce)');
   expect(still).toHaveAttribute('srcset', '/not-found/nietzsche-still.svg');
 });
+
+test('the initial image request also respects reduced motion before the picture is mounted', () => {
+  const original = window.matchMedia;
+  window.matchMedia = jest.fn().mockReturnValue({ matches: true });
+  try {
+    render(<MemoryRouter><NotFound /></MemoryRouter>);
+    expect(window.matchMedia).toHaveBeenCalledWith('(prefers-reduced-motion: reduce)');
+    const image = screen.getByRole('img');
+    expect(image).toHaveAttribute('src', '/not-found/diogenes-still.svg');
+    const animation = image.closest('picture')?.querySelector('source:not([media])');
+    expect(animation).toHaveAttribute('srcset', '/not-found/diogenes.svg');
+  } finally {
+    window.matchMedia = original;
+  }
+});

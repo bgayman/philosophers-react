@@ -56,6 +56,7 @@ const Marks: React.FC = () => (
 );
 
 const NEXT = 'notFoundScene';
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 const nextScene = () => {
   try {
     return (Number(localStorage.getItem(NEXT)) || 0) % scenes.length;
@@ -85,13 +86,19 @@ const NotFound: React.FC = () => {
     }
   }, [index]);
   const scene = scenes[index];
+  const animated = `/not-found/${scene.name}.svg`;
+  const still = `/not-found/${scene.name}-still.svg`;
+  // WebKit can fetch img.src before React attaches it to <picture>. Match that
+  // first request to the preference, then let the sources handle any changes.
+  const initialSrc = window.matchMedia?.(REDUCED_MOTION).matches ? still : animated;
 
   return (
     <main className="not-found">
       <Marks />
       <picture>
-        <source media="(prefers-reduced-motion: reduce)" srcSet={`/not-found/${scene.name}-still.svg`} />
-        <img src={`/not-found/${scene.name}.svg`} width={440} height={440} alt={scene.alt} />
+        <source media={REDUCED_MOTION} srcSet={still} />
+        <source srcSet={animated} />
+        <img src={initialSrc} width={440} height={440} alt={scene.alt} />
       </picture>
       <h1>{scene.title}</h1>
       <p>{scene.line}</p>
