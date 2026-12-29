@@ -1,7 +1,5 @@
 import { node, group, path, move, scale, stroke, fade, rect, circle } from '../svg.mjs'
-import { doorPose } from './motion.mjs'
-import { doorway, eye, reduction } from './perspective.mjs'
-import { leaf, trim } from './door.mjs'
+import { door, trim } from './door.mjs'
 
 const gold = '#ffa953',
   bronze = '#bd6b38',
@@ -11,14 +9,10 @@ const gold = '#ffa953',
 const oval = (cx, cy, rx, ry, fill) => node('ellipse', { cx, cy, rx, ry, fill })
 const stop = (offset, color, a = 1) => node('stop', { offset, 'stop-color': color, 'stop-opacity': a })
 export function definitions() {
-  const { left, right, top, bottom } = doorway
   return node(
     'defs',
     {},
-    group('suite', wall(), floor(), trim()),
-    group('seating', chairs()),
     node('clipPath', { id: 'round' }, circle([220, 220], 220, 'white')),
-    node('clipPath', { id: 'jamb' }, rect(left, top, right - left, bottom - top, 'white')),
     node(
       'linearGradient',
       { id: 'curl', x1: 0, y1: 1, x2: 0, y2: 0 },
@@ -43,7 +37,6 @@ export function definitions() {
       stop(0.65, '#ffe794'),
       stop(1, '#ffb846'),
     ),
-    node('linearGradient', { id: 'pool', x2: 0, y2: 1 }, stop(0, '#ffed9d', 0.93), stop(1, '#ff9836', 0.05)),
     // A small wallpaper repeat, kept behind the plaster mouldings.
     node(
       'pattern',
@@ -78,10 +71,10 @@ function lamp() {
     ),
   )
 }
-const colors = ['#963b40', '#b54f3f', '#893045']
 function wall() {
   return group(
     null,
+    rect(-145, -135, 740, 470, '#963b40'),
     fade(0.19, rect(-145, -99, 740, 345, 'url(#silk)')),
     rect(-145, 229, 740, 96, wood),
     rect(-145, 231, 740, 5, '#432038'),
@@ -105,13 +98,14 @@ function wall() {
 }
 function floor() {
   const seam = '#8d433a'
+  const vanishingX = 103
   return group(
     null,
     rect(-140, 324, 740, 300, '#ad5644'),
     rect(-140, 324, 740, 7, '#76363a'),
     Array.from({ length: 10 }, (_, i) => {
       const x = -38 + i * 52,
-        p = eye[0] + (x - eye[0]) * 1.95
+        p = vanishingX + (x - vanishingX) * 1.95
       return path('M' + x + ' 331 L' + p + ' 466 h4 L' + (x + 2) + ' 331Z', seam)
     }),
     rect(-140, 346, 740, 2, seam),
@@ -156,48 +150,18 @@ function seat(x, y, size, side, colors) {
   )
 }
 
-const coral = ['#803043', '#cb4841', '#f6744e', '#ffad6b']
-const teal = ['#184051', '#247679', '#48ac99', '#99d8b5']
+const claret = ['#532138', '#a22d45', '#e65852', '#ffab76']
+const green = ['#1e4343', '#20815f', '#51b87f', '#bbe497']
 const blue = ['#253058', '#405387', '#6785ba', '#9eacdb']
 function chairs() {
-  return group(null, seat(11, 231, 0.76, 1, blue), seat(441, 248, 1, -1, teal), seat(63, 299, 1.04, 1, coral))
-}
-function spill(t, level) {
-  const a = doorPose(t, level).angle / 85
-  return fade(
-    0.82 * a,
-    path('M65 324 H' + (65 + 110 * a) + ' L' + (47 + 202 * a) + ' 456 H12Z', 'url(#pool)'),
+  return group(
+    null,
+    seat(11, 231, 0.76, 1, blue),
+    seat(441, 248, 1, -1, green),
+    seat(63, 299, 1.04, 1, claret),
   )
 }
 
-// Each room has the same vanishing point. Only the static scenery is
-// reused. The two moving doors have their own hinges and timing.
-const use = (id) => node('use', { 'xlink:href': '#' + id })
-export function room(t, level = 0, live = false) {
-  const angle = doorPose(t, level).angle
-  const more = level < 2 && (live || angle > 0)
-  const nested = more
-    ? node(
-        'g',
-        { 'clip-path': 'url(#jamb)' },
-        fade(
-          Math.min(1, angle / 2),
-          rect(62, 94, 160, 232, '#602533'),
-          move(
-            eye.map((x) => x * (1 - reduction)),
-            scale(reduction, reduction, room(t, level + 1, live)),
-          ),
-          path('M65 96 H215 V106 H70 V324 H65Z', '#542335', { opacity: 0.44 }),
-        ),
-      )
-    : group(null)
-  return group(
-    'room-' + level,
-    rect(-145, -135, 740, 470, colors[level]),
-    use('suite'),
-    nested,
-    leaf(t, level),
-    spill(t, level),
-    use('seating'),
-  )
+export function room(t) {
+  return group('room', wall(), floor(), trim(), door(t), chairs())
 }

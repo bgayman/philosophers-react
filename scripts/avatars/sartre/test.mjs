@@ -1,8 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { doorPose, duration } from './motion.mjs'
-import { doorway, eye, project, reduction } from './perspective.mjs'
+import { duration, handleAngle } from './motion.mjs'
+import { room } from './room.mjs'
+import { animate } from '../animate.mjs'
+import { xml } from '../svg.mjs'
 import { rig } from './portrait.mjs'
 import { plume } from './smoke.mjs'
 import { svg } from './scene.mjs'
@@ -10,31 +12,21 @@ import { svg } from './scene.mjs'
 const times = Array.from({ length: duration * 60 + 1 }, (_, i) => i / 60)
 const distance = ([x, y], [a, b]) => Math.hypot(x - a, y - b)
 
-test('the right jamb stays fixed and the doors open one at a time', () => {
-  const { left, right, top, bottom } = doorway
-  const nextRight = eye[0] + (right - eye[0]) * reduction
-  for (const level of [0, 1]) {
-    const states = times.map((t) => doorPose(t, level))
-    const opening = states.findIndex((s) => s.angle > 0)
-    assert.ok(opening > 0 && states.slice(0, opening).some((s) => s.handle > 20))
-    assert.deepEqual(states[0], states.at(-1))
-    let revealed = false
-    for (const { angle } of states) {
-      const map = project(angle)
-      for (const y of [top, bottom]) {
-        assert.deepEqual(map(right, y), [right, y])
-        const [x, v] = map(left, y)
-        assert.ok(x >= left && x < right && v >= top && v <= bottom)
-        if (x > nextRight) revealed = true
-      }
-    }
-    assert.ok(revealed, 'show the next door')
-  }
-  for (const t of times) {
-    if (doorPose(t, 1).angle > 0) assert.ok(doorPose(t, 0).angle > 80)
-    assert.equal(doorPose(t, 2).angle, 0)
-  }
+test('the handle rattles and settles while the door and the rest of the room stay still', () => {
+  const background = xml(animate(room, duration, 0, 24))
+  assert.equal(background.match(/<animate/g)?.length, 1)
+  assert.match(
+    background,
+    /id="handle">\s*<g transform="rotate\(0\)">\s*<animateTransform [^>]*type="rotate"/,
+  )
+  const angles = times.map(handleAngle)
+  assert.equal(angles[0], 0)
+  assert.equal(angles.at(-1), 0)
+  assert.ok(angles.every((a) => a >= -4 && a <= 32))
+  assert.ok(handleAngle(0.9) > 20 && handleAngle(1.1) < 0 && handleAngle(1.3) > 20)
+  assert.equal(handleAngle(6.5), 0)
 })
+
 test('the pipe moves continuously and the smoke follows its rim', () => {
   let last = rig(0)
   for (const t of times) {
@@ -42,7 +34,7 @@ test('the pipe moves continuously and the smoke follows its rim', () => {
     const { x, y } = plume(t, 0)
     assert.ok(distance([x, y], p.bowl) < 0.0001, 'smoke at ' + t)
     assert.ok(distance(last.bowl, p.bowl) < 1.5, 'bowl at ' + t)
-    assert.ok(p.bowl[0] > doorway.left + 100 && p.bowl[1] > doorway.top + 170)
+    assert.ok(p.bowl[0] > 165 && p.bowl[1] > 266, 'pipe clear of the handle and numbers')
     last = p
   }
   assert.equal(rig(5).look, 1)
@@ -53,7 +45,6 @@ test('the pipe moves continuously and the smoke follows its rim', () => {
 test('the drawing is self-contained and every motion meets at the loop boundary', () => {
   const live = svg(0, true)
   assert.doesNotMatch(live, /NaN|Infinity|undefined|<script|<image|<foreignObject|href="[^#]/)
-  assert.match(live, /id="door-2"/)
   const ids = [...live.matchAll(/ id="([^"]+)"/g)].map((m) => m[1])
   assert.equal(ids.length, new Set(ids).size)
   for (const [, ref] of live.matchAll(/(?:url\(#|href="#)([\w-]+)/g)) assert.ok(ids.includes(ref), ref)
@@ -75,11 +66,11 @@ test('the drawing is self-contained and every motion meets at the loop boundary'
     assert.equal(values[0], values.at(-1))
   }
 })
-test('the still omits the hidden rooms and both published SVGs are current', () => {
+test('the still matches the first frame and both published SVGs are current', () => {
   const first = svg()
   assert.equal(first, svg(duration))
-  assert.doesNotMatch(first, /<animate|id="room-[12]"/)
-  assert.match(first, /id="door-0"/)
+  assert.doesNotMatch(first, /<animate/)
+  assert.match(first, /id="door"/)
   for (const live of [false, true]) {
     const file = live ? 'sartre.svg' : 'sartre-still.svg'
     const bytes = readFileSync(new URL('../../../public/not-found/' + file, import.meta.url), 'utf8')

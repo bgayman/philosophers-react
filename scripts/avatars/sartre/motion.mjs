@@ -1,4 +1,4 @@
-// The first latch catches twice. The same action happens one room deeper.
+// The handle and the portrait run on the same clock.
 export const duration = 10
 export const radians = Math.PI / 180
 export const lerp = (a, b, u) => a + (b - a) * u
@@ -16,15 +16,14 @@ function cue(t, ...points) {
   return points.at(-1)
 }
 
-export function doorPose(time, level = 0) {
-  if (level > 1) return { angle: 0, handle: 0 }
+// A quick double rattle, a patient press and one last, smaller try.
+// Each starts just before a glance or a raised eyebrow.
+export function handleAngle(time) {
   const t = cycle(time)
-  const start = level === 0 ? 0.76 : 3.06
-  const latch = cue(t - start, 0, 0, 0.21, 26, 0.4, -5, 0.52, 1, 0.63, 0, 0.88, 37, 1.04, 37, 1.3, -4, 1.5, 0)
-  const end = level === 0 ? 8.93 : 7.65
-  const click = cue(t - end, -0.15, 0, 0.03, 8, 0.18, -3, 0.35, 0)
-  const angle = cue(t, start + 0.94, 0, start + 2.31, 85, start + 2.76, 83, end - 1.35, 83, end, 0)
-  return { angle, handle: latch + click }
+  const rattle = cue(t, 0.72, 0, 0.92, 23, 1.08, -3, 1.28, 25, 1.46, -2, 1.61, 0)
+  const press = cue(t, 3.36, 0, 3.79, 31, 4.09, 31, 4.26, -3, 4.45, 0)
+  const lastTry = cue(t, 7.41, 0, 7.61, 15, 7.78, -2, 7.95, 0)
+  return rattle + press + lastTry
 }
 
 export function pose(time) {

@@ -32,7 +32,7 @@ test('Sartre’s No Exit scene offers a way home, with a still for reduced motio
   expect(screen.getByRole('heading')).toHaveTextContent('No exit.');
   expect(screen.getByText('Hell is other people’s links.')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Actually, there’s an exit' })).toHaveAttribute('href', '/');
-  const image = screen.getByRole('img', { name: /Sartre.*404.*same room/ });
+  const image = screen.getByRole('img', { name: /Sartre.*rattling handle.*404.*stays shut/ });
   expect(image).toHaveAttribute('src', '/not-found/sartre.svg');
   expect(image.closest('picture')?.querySelector('source[media="(prefers-reduced-motion: reduce)"]'))
     .toHaveAttribute('srcset', '/not-found/sartre-still.svg');

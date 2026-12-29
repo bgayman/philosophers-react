@@ -22,7 +22,7 @@ export const scenes = [
   },
   {
     name: 'sartre', title: 'No exit.', line: 'Hell is other people’s links.', home: 'Actually, there’s an exit',
-    alt: 'Jean-Paul Sartre smokes his pipe beside door 404. Behind it is the same room with the same No Exit sign.',
+    alt: 'Jean-Paul Sartre glances at the rattling handle of door 404. The door stays shut under a No Exit sign.',
   },
 ];
 
