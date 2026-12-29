@@ -1310,7 +1310,8 @@
             "side": 1,
             "work": "summa-theologica-part-i-ii-pars-prima-secundae-from-the-thomas-aquinas",
             "place": "Question 3, article 4",
-            "text": "So, therefore, the essence of happiness consists in an act of the intellect: but the delight that results from happiness pertains to the will. In this sense Augustine says (Confess. x, 23) that happiness is “joy in truth,” because, to wit, joy itself is the consummation of happiness."
+            "text": "So, therefore, the essence of happiness consists in an act of the intellect: but the delight that results from happiness pertains to the will. In this sense Augustine says (Confess. x, 23) that happiness is “joy in truth,” because, to wit, joy itself is the consummation of happiness.",
+            "audiobookId": "8847"
           }
         ],
         "engagement": "direct",
@@ -1354,7 +1355,8 @@
             "side": 1,
             "work": "summa-theologica-part-ii-ii-secunda-secundae-translated-by-thomas-aquinas",
             "place": "Question 23, article 7",
-            "text": "If, on the other hand, this particular good be a true good, for instance the welfare of the state, or the like, it will indeed be a true virtue, imperfect, however, unless it be referred to the final and perfect good."
+            "text": "If, on the other hand, this particular good be a true good, for instance the welfare of the state, or the like, it will indeed be a true virtue, imperfect, however, unless it be referred to the final and perfect good.",
+            "audiobookId": "9621"
           }
         ],
         "engagement": "indirect",
@@ -1416,7 +1418,10 @@
     "headline": "Bentham vs Mill: five disagreements, in their own words",
     "description": "Where Mill revised Bentham’s utilitarianism, passage against passage: kinds of pleasure, calculation, conscience, aiming at happiness and the feelings. Cited and readable in free ebooks with synced audiobooks.",
     "updated": "2026-12-28",
-    "audio": {"seconds": 551, "version": "54264e550dcb"},
+    "audio": {
+      "seconds": 551,
+      "version": "54264e550dcb"
+    },
     "sides": [
       {
         "name": "Jeremy Bentham",
@@ -1638,6 +1643,464 @@
         "title": "Autobiography",
         "bookId": 10378,
         "audiobookId": "2850"
+      }
+    ]
+  },
+  {
+    "slug": "hobbes-vs-rousseau",
+    "title": "Hobbes vs Rousseau",
+    "headline": "Hobbes vs Rousseau: five disagreements, in their own words",
+    "description": "Rousseau answers Hobbes by name on human nature, the passions, pity, liberty and the church. Cited passages that open in free ebooks with synced audiobooks.",
+    "updated": "2026-12-28",
+    "audio": {
+      "seconds": 483,
+      "version": "fc15cdc0b4bd"
+    },
+    "sides": [
+      {
+        "name": "Thomas Hobbes",
+        "handle": "Calvin_n_ThomasHobbes",
+        "life": "1588–1679",
+        "portrait": "/Images/Thomas-Hobbes-Ill-small@3x.png",
+        "color": "lightOrange"
+      },
+      {
+        "name": "Jean-Jacques Rousseau",
+        "handle": "JJRousseau",
+        "life": "1712–1778",
+        "portrait": "/Images/Jean-Jacques-Rousseau-Ill-small@3x.png",
+        "color": "lightPurple"
+      }
+    ],
+    "intro": [
+      "Hobbes died in 1679, thirty-three years before Rousseau was born. So the argument runs one way: Rousseau can answer Hobbes, and does so by name, in the Discourse on the Origin of Inequality of 1755 and again in The Social Contract of 1762.",
+      "Both begin from people living without government, and they describe opposite scenes. Each section below sets a passage of Leviathan beside Rousseau’s reply and says how openly he is replying. Leviathan is quoted in its seventeenth-century spelling. Rousseau is quoted in G. D. H. Cole’s translation, and both his works are in one volume in the library."
+    ],
+    "facts": [
+      [
+        "Born",
+        "Westport, near Malmesbury, Wiltshire",
+        "Geneva"
+      ],
+      [
+        "Earned a living as",
+        "Tutor and secretary to the Cavendish family",
+        "Secretary, music copyist and writer"
+      ],
+      [
+        "Main political work",
+        "Leviathan, 1651",
+        "The Social Contract, 1762"
+      ],
+      [
+        "Written against the background of",
+        "The English Civil War",
+        "The absolute monarchy of France and the small republic of Geneva"
+      ],
+      [
+        "In the library",
+        "Leviathan, De Cive and six volumes of the English Works",
+        "The Social Contract, the Discourses, Emile and the Confessions"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "natural-man",
+        "title": "Natural man",
+        "question": "Are people naturally wicked?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "leviathan-thomas-hobbes",
+            "place": "Part I, chapter 13",
+            "text": "So that in the nature of man, we find three principall causes of quarrel. First, Competition; Secondly, Diffidence; Thirdly, Glory. The first, maketh men invade for Gain; the second, for Safety; and the third, for Reputation."
+          },
+          {
+            "side": 0,
+            "work": "leviathan-thomas-hobbes",
+            "place": "Part I, chapter 13",
+            "text": "The Desires, and other Passions of man, are in themselves no Sin. No more are the Actions, that proceed from those Passions, till they know a Law that forbids them; which till Lawes be made they cannot know: nor can any Law be made, till they have agreed upon the Person that shall make it."
+          },
+          {
+            "side": 1,
+            "work": "the-social-contract-discourses-jean-jacques-rousseau",
+            "place": "Discourse on the Origin of Inequality, first part",
+            "audiobookId": "1349",
+            "text": "Above all, let us not conclude, with Hobbes, that because man has no idea of goodness, he must be naturally wicked; that he is vicious because he does not know virtue; that he always refuses to do his fellow-creatures services which he does not think they have a right to demand; or that by virtue of the right he truly claims to everything he needs, he foolishly imagines himself the sole proprietor of the whole universe."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Rousseau names Hobbes. The second Hobbes passage is there because Hobbes does not quite say what Rousseau has him say.",
+        "stake": "Rousseau charges Hobbes with calling natural man wicked. Hobbes’s own claim is narrower: people left to themselves will fight, from competition, mistrust and pride, and none of it is sin until there is a law. Rousseau denies the fighting too. For him natural man is neither good nor bad, and is peaceful because he wants so little."
+      },
+      {
+        "id": "the-passions",
+        "title": "The passions",
+        "question": "Do pride and greed come from nature or from society?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "leviathan-thomas-hobbes",
+            "place": "Part I, chapter 13",
+            "text": "Againe, men have no pleasure, (but on the contrary a great deale of griefe) in keeping company, where there is no power able to over-awe them all. For every man looketh that his companion should value him, at the same rate he sets upon himselfe: And upon all signes of contempt, or undervaluing, naturally endeavours, as far as he dares (which amongst them that have no common power, to keep them in quiet, is far enough to make them destroy each other,) to extort a greater value from his contemners, by dommage; and from others, by the example."
+          },
+          {
+            "side": 1,
+            "work": "the-social-contract-discourses-jean-jacques-rousseau",
+            "place": "Discourse on the Origin of Inequality, first part",
+            "audiobookId": "1349",
+            "text": "In reasoning on the principles he lays down, he ought to have said that the state of nature, being that in which the care for our own preservation is the least prejudicial to that of others, was consequently the best calculated to promote peace, and the most suitable for mankind. He does say the exact opposite, in consequence of having improperly admitted, as a part of savage man’s care for self-preservation, the gratification of a multitude of passions which are the work of society, and have made laws necessary."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "“He” is Hobbes, named in the sentence before.",
+        "stake": "This is Rousseau’s main objection. Hobbes’s natural man already cares how others rate him and will kill over a slight. Rousseau says that is a portrait of a man formed by society, moved back to a time before it. Take away the passions that company breeds, and what remains is a creature looking after itself and troubling nobody."
+      },
+      {
+        "id": "pity",
+        "title": "Pity",
+        "question": "Is pity natural, or self-interest in disguise?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "leviathan-thomas-hobbes",
+            "place": "Part I, chapter 6",
+            "text": "Griefe, for the calamity of another is PITTY; and ariseth from the imagination that the like calamity may befall himselfe; and therefore is called also COMPASSION, and in the phrase of this present time a FELLOW-FEELING: and therefore for Calamity arriving from great wickedness, the best men have the least Pitty; and for the same Calamity, those have least Pitty, that think themselves least obnoxious to the same."
+          },
+          {
+            "side": 1,
+            "work": "the-social-contract-discourses-jean-jacques-rousseau",
+            "place": "Discourse on the Origin of Inequality, first part",
+            "audiobookId": "1349",
+            "text": "There is another principle which has escaped Hobbes; which, having been bestowed on mankind, to moderate, on certain occasions, the impetuosity of egoism, or, before its birth, the desire of self-preservation, tempers the ardour with which he pursues his own welfare, by an innate repugnance at seeing a fellow-creature suffer."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Rousseau names Hobbes. He is not answering this definition in particular, and may not have had it in mind.",
+        "stake": "Hobbes does have an account of pity: it is imagining the same misfortune happening to oneself. Rousseau makes pity a feeling of its own, older than reflection and found even in animals, and gives it the work that law does later: it holds people back from hurting one another."
+      },
+      {
+        "id": "giving-up-liberty",
+        "title": "Giving up liberty",
+        "question": "Can a people hand over its freedom for good?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "leviathan-thomas-hobbes",
+            "place": "Part II, chapter 17",
+            "text": "I Authorise and give up my Right of Governing my selfe, to this Man, or to this Assembly of men, on this condition, that thou give up thy Right to him, and Authorise all his Actions in like manner."
+          },
+          {
+            "side": 0,
+            "work": "leviathan-thomas-hobbes",
+            "place": "Part II, chapter 17",
+            "text": "This is the Generation of that great LEVIATHAN, or rather (to speake more reverently) of that Mortall God, to which wee owe under the Immortall God, our peace and defence."
+          },
+          {
+            "side": 1,
+            "work": "the-social-contract-discourses-jean-jacques-rousseau",
+            "place": "The Social Contract, Book I, chapter 4",
+            "text": "To renounce liberty is to renounce being a man, to surrender the rights of humanity and even its duties. For him who renounces everything no indemnity is possible. Such a renunciation is incompatible with man’s nature; to remove all liberty from his will is to remove all morality from his acts. Finally, it is an empty and contradictory convention that sets up, on the one side, absolute authority, and, on the other, unlimited obedience."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "The writer Rousseau names in this chapter is Grotius. Two chapters earlier he puts the two together: “The reasoning of Caligula agrees with that of Hobbes and Grotius.”",
+        "stake": "Hobbes’s commonwealth begins when everyone gives up the right to govern himself and authorises whatever the sovereign does. Rousseau says no such bargain can bind: a person who gives up everything gets nothing back, so it is not a contract at all. In his own contract the people remain the sovereign."
+      },
+      {
+        "id": "church-and-state",
+        "title": "Church and state",
+        "question": "Can the state bring the church under its rule?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "leviathan-thomas-hobbes",
+            "place": "Part III, chapter 39",
+            "text": "Temporall and Spirituall Government, are but two words brought into the world, to make men see double, and mistake their Lawfull Soveraign.",
+            "audiobookId": "1875"
+          },
+          {
+            "side": 1,
+            "work": "the-social-contract-discourses-jean-jacques-rousseau",
+            "place": "The Social Contract, Book IV, chapter 8",
+            "text": "Of all Christian writers, the philosopher Hobbes alone has seen the evil and how to remedy it, and has dared to propose the reunion of the two heads of the eagle, and the restoration throughout of political unity, without which no State or government will ever be rightly constituted. But he should have seen that the masterful spirit of Christianity is incompatible with his system, and that the priestly interest would always be stronger than that of the State."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Rousseau names Hobbes, and begins by praising him.",
+        "stake": "Here Rousseau agrees with Hobbes about the disease: a church that commands beside the state gives people two masters. He doubts the cure. Hobbes puts religion under the sovereign. Rousseau thinks a Christian clergy will never stay there, and proposes a short civil creed in its place."
+      }
+    ],
+    "debate": {
+      "first": "Thomas Hobbes",
+      "second": "Jean-Jacques Rousseau",
+      "question": "Are people naturally at war with one another?"
+    },
+    "works": [
+      {
+        "slug": "leviathan-thomas-hobbes",
+        "side": 0,
+        "title": "Leviathan",
+        "bookId": 3207,
+        "audiobookId": "875"
+      },
+      {
+        "slug": "the-social-contract-discourses-jean-jacques-rousseau",
+        "side": 1,
+        "title": "The Social Contract & Discourses",
+        "translator": "G. D. H. Cole",
+        "bookId": 46333,
+        "audiobookId": "2230"
+      }
+    ]
+  },
+  {
+    "slug": "marx-vs-adam-smith",
+    "title": "Marx vs Adam Smith",
+    "headline": "Marx vs Adam Smith: five disagreements, in their own words",
+    "description": "Marx answers The Wealth of Nations on exchange, the division of labour, work, the origin of capital and self-interest. Cited passages that open in free ebooks with audiobooks.",
+    "updated": "2026-12-28",
+    "audio": {
+      "seconds": 532,
+      "version": "291d947fd0aa"
+    },
+    "sides": [
+      {
+        "name": "Karl Marx",
+        "handle": "MarxTheSpot",
+        "life": "1818–1883",
+        "portrait": "/Images/Karl-Marx-Ill-small@3x.png",
+        "color": "lightRed"
+      },
+      {
+        "name": "Adam Smith",
+        "handle": "InvisibleHand",
+        "life": "1723–1790",
+        "portrait": "/Images/Adam-Smith-Ill-small@3x.png",
+        "color": "lightPurple"
+      }
+    ],
+    "intro": [
+      "Smith died in 1790, twenty-eight years before Marx was born. So the argument runs one way. Marx read The Wealth of Nations closely, quotes it throughout Capital, and treats Smith as a scientist to be corrected, not as an enemy.",
+      "Each section below gives Smith first and then Marx’s answer, and says how openly Marx is answering. In two of the five, Smith had already seen part of what Marx would say. Smith wrote in 1776, before the steam-powered factory; Marx wrote in London ninety years later, with the factory inspectors’ reports on his desk."
+    ],
+    "facts": [
+      [
+        "Born",
+        "Trier, in Prussia",
+        "Kirkcaldy, in Scotland"
+      ],
+      [
+        "Earned a living as",
+        "Journalist, with money from Friedrich Engels",
+        "Professor of moral philosophy at Glasgow, later a commissioner of customs"
+      ],
+      [
+        "Main work",
+        "Capital, volume I, 1867",
+        "The Wealth of Nations, 1776"
+      ],
+      [
+        "Wrote in the age of",
+        "The steam-powered factory",
+        "The workshop and the merchant"
+      ],
+      [
+        "In the library",
+        "Capital, The Communist Manifesto, the Critique of Political Economy and The Poverty of Philosophy",
+        "The Wealth of Nations, The Theory of Moral Sentiments and the Essays"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "exchange",
+        "title": "Exchange",
+        "question": "Is trading part of human nature?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "an-inquiry-into-the-nature-and-causes-of-the-wealth-of-nations-adam-smith",
+            "place": "Book I, chapter 2",
+            "text": "It is the necessary, though very slow and gradual, consequence of a certain propensity in human nature, which has in view no such extensive utility; the propensity to truck, barter, and exchange one thing for another.",
+            "audiobookId": "1756"
+          },
+          {
+            "side": 1,
+            "work": "an-inquiry-into-the-nature-and-causes-of-the-wealth-of-nations-adam-smith",
+            "place": "Book I, chapter 6",
+            "text": "If among a nation of hunters, for example, it usually costs twice the labour to kill a beaver which it does to kill a deer, one beaver should naturally exchange for or be worth two deer.",
+            "audiobookId": "1756"
+          },
+          {
+            "side": 0,
+            "work": "a-contribution-to-the-critique-of-political-economy-karl-marx",
+            "place": "Introduction to the Critique of Political Economy, section 1",
+            "text": "The individual and isolated hunter or fisher who forms the starting point with Smith and Ricardo, belongs to the insipid illusions of the eighteenth century."
+          },
+          {
+            "side": 0,
+            "work": "a-contribution-to-the-critique-of-political-economy-karl-marx",
+            "place": "Introduction to the Critique of Political Economy, section 1",
+            "text": "To the prophets of the eighteenth century, on whose shoulders Smith and Ricardo are still standing, this eighteenth century individual, constituting the joint product of the dissolution of the feudal form of society and of the new forces of production which had developed since the sixteenth century, appears as an ideal whose existence belongs to the past; not as a result of history, but as its starting point."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Marx names Smith and his hunter. The Introduction is a draft of 1857 that Marx left unpublished; it is printed at the end of this volume.",
+        "stake": "Smith’s “it” is the division of labour, which he traces to a disposition to trade found in all people, and he pictures the first hunters already exchanging beaver for deer. Marx says the independent trader is a recent product of history, read back into its beginning. If he is right, the market is one arrangement among others and not the natural one."
+      },
+      {
+        "id": "division-of-labour",
+        "title": "The division of labour",
+        "question": "What does dividing up work do to the worker?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "an-inquiry-into-the-nature-and-causes-of-the-wealth-of-nations-adam-smith",
+            "place": "Book I, chapter 1",
+            "text": "The greatest improvements in the productive powers of labour, and the greater part of the skill, dexterity, and judgment, with which it is anywhere directed, or applied, seem to have been the effects of the division of labour.",
+            "audiobookId": "1756"
+          },
+          {
+            "side": 1,
+            "work": "an-inquiry-into-the-nature-and-causes-of-the-wealth-of-nations-adam-smith",
+            "place": "Book V, chapter 1, part 3, article 2",
+            "text": "The man whose whole life is spent in performing a few simple operations, of which the effects, too, are perhaps always the same, or very nearly the same, has no occasion to exert his understanding, or to exercise his invention, in finding out expedients for removing difficulties which never occur. He naturally loses, therefore, the habit of such exertion, and generally becomes as stupid and ignorant as it is possible for a human creature to become."
+          },
+          {
+            "side": 0,
+            "work": "capital-volume-i-karl-marx",
+            "place": "Chapter 14, section 5",
+            "text": "It converts the labourer into a crippled monstrosity, by forcing his detail dexterity at the expense of a world of productive capabilities and instincts; just as in the States of La Plata they butcher a whole beast for the sake of his hide or his tallow."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Marx quotes this passage of Smith’s a few pages later in the same section, and notes the remedy Smith proposed.",
+        "stake": "They agree about the damage, and Marx takes his evidence from Smith. Smith treats it as a cost of progress, to be offset by schools paid for by the public. For Marx (his “it” is manufacture) the crippling is how the system works: the workshop grows rich in skill by making each worker poor in it."
+      },
+      {
+        "id": "work",
+        "title": "Work",
+        "question": "Is work a sacrifice?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "an-inquiry-into-the-nature-and-causes-of-the-wealth-of-nations-adam-smith",
+            "place": "Book I, chapter 5",
+            "text": "Equal quantities of labour, at all times and places, may be said to be of equal value to the labourer. In his ordinary state of health, strength, and spirits; in the ordinary degree of his skill and dexterity, he must always lay down the same portion of his ease, his liberty, and his happiness.",
+            "audiobookId": "1756"
+          },
+          {
+            "side": 0,
+            "work": "capital-volume-i-karl-marx",
+            "place": "Chapter 1, footnote 16",
+            "text": "On the other hand he has a presentiment, that labour, so far as it manifests itself in the value of commodities, counts only as expenditure of labour power, but he treats this expenditure as the mere sacrifice of rest, freedom, and happiness, not as at the same time the normal activity of living beings. But then, he has the modern wage-labourer in his eye."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Marx quotes this sentence of Smith’s in the footnote, in his own wording, and answers it.",
+        "stake": "For Smith an hour of work costs the worker the same every time: so much ease, liberty and happiness given up. Marx objects that working is also what living things normally do. Work feels like pure loss, he says, to someone who works for wages, and Smith has taken that case for the general one."
+      },
+      {
+        "id": "origin-of-capital",
+        "title": "The origin of capital",
+        "question": "Where did the first capital come from?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "an-inquiry-into-the-nature-and-causes-of-the-wealth-of-nations-adam-smith",
+            "place": "Book II, introduction",
+            "text": "As the accumulation of stock must, in the nature of things, be previous to the division of labour, so labour can be more and more subdivided in proportion only as stock is previously more and more accumulated.",
+            "audiobookId": "2222"
+          },
+          {
+            "side": 1,
+            "work": "an-inquiry-into-the-nature-and-causes-of-the-wealth-of-nations-adam-smith",
+            "place": "Book II, chapter 3",
+            "text": "Parsimony, and not industry, is the immediate cause of the increase of capital. Industry, indeed, provides the subject which parsimony accumulates; but whatever industry might acquire, if parsimony did not save and store up, the capital would never be the greater.",
+            "audiobookId": "2222"
+          },
+          {
+            "side": 0,
+            "work": "capital-volume-i-karl-marx",
+            "place": "Chapter 26",
+            "text": "This primitive accumulation plays in Political Economy about the same part as original sin in theology. Adam bit the apple, and thereupon sin fell on the human race. Its origin is supposed to be explained when it is told as an anecdote of the past. In times long gone by there were two sorts of people; one, the diligent, intelligent, and, above all, frugal elite; the other, lazy rascals, spending their substance, and more, in riotous living."
+          },
+          {
+            "side": 0,
+            "work": "capital-volume-i-karl-marx",
+            "place": "Chapter 26",
+            "text": "In actual history it is notorious that conquest, enslavement, robbery, murder, briefly force, play the great part."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "The sentence before names its target: the “previous accumulation of Adam Smith”. The tale of the frugal and the lazy is Marx’s caricature of the economists in general.",
+        "stake": "Smith says a stock must be built up before work can be divided, and that stock grows by saving. Marx asks how some came to own the stock while others owned nothing but their ability to work, and answers with the history of England: peasants driven from the land, and laws against the poor who were left."
+      },
+      {
+        "id": "self-interest",
+        "title": "Self-interest",
+        "question": "Does each person’s self-interest serve everyone?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "an-inquiry-into-the-nature-and-causes-of-the-wealth-of-nations-adam-smith",
+            "place": "Book I, chapter 2",
+            "text": "It is not from the benevolence of the butcher, the brewer, or the baker that we expect our dinner, but from their regard to their own interest.",
+            "audiobookId": "1756"
+          },
+          {
+            "side": 1,
+            "work": "an-inquiry-into-the-nature-and-causes-of-the-wealth-of-nations-adam-smith",
+            "place": "Book IV, chapter 2",
+            "text": "By preferring the support of domestic to that of foreign industry, he intends only his own security; and by directing that industry in such a manner as its produce may be of the greatest value, he intends only his own gain; and he is in this, as in many other cases, led by an invisible hand to promote an end which was no part of his intention.",
+            "audiobookId": "2810"
+          },
+          {
+            "side": 0,
+            "work": "capital-volume-i-karl-marx",
+            "place": "Chapter 6",
+            "text": "Each looks to himself only, and no one troubles himself about the rest, and just because they do so, do they all, in accordance with the pre-established harmony of things, or under the auspices of an all-shrewd providence, work together to their mutual advantage, for the common weal and in the interest of all."
+          },
+          {
+            "side": 0,
+            "work": "capital-volume-i-karl-marx",
+            "place": "Chapter 6",
+            "text": "The one with an air of importance, smirking, intent on business; the other, timid and holding back, like one who is bringing his own hide to market and has nothing to expect but — a hiding."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Marx does not name Smith here. The name he gives the doctrine is Bentham’s, and his target is the free-trade writers of his own day.",
+        "stake": "Smith’s claim is that people seeking their own gain are led to serve the public without meaning to. Marx grants that the market looks that way, a place of free and equal bargains. Then he follows one bargain, the sale of a day’s work, out of the market and into the workplace, where the two parties no longer look equal."
+      }
+    ],
+    "debate": {
+      "first": "Adam Smith",
+      "second": "Karl Marx",
+      "question": "Does the pursuit of self-interest serve everyone?"
+    },
+    "works": [
+      {
+        "slug": "an-inquiry-into-the-nature-and-causes-of-the-wealth-of-nations-adam-smith",
+        "side": 1,
+        "title": "The Wealth of Nations",
+        "bookId": 3300,
+        "audiobookId": "4069"
+      },
+      {
+        "slug": "capital-volume-i-karl-marx",
+        "side": 0,
+        "title": "Capital, Volume I",
+        "translator": "Samuel Moore and Edward Aveling",
+        "bookId": 9000066,
+        "audiobookId": "1010"
+      },
+      {
+        "slug": "a-contribution-to-the-critique-of-political-economy-karl-marx",
+        "side": 0,
+        "title": "A Contribution to the Critique of Political Economy",
+        "translator": "N. I. Stone",
+        "bookId": 46423,
+        "audiobookId": "16029"
       }
     ]
   }

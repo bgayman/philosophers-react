@@ -19,7 +19,10 @@ ROMAN = {t + u: 10 * i + j for i, t in enumerate(['', 'X', 'XX', 'XXX'])
 # Old spellings, mostly Leviathan's of 1651, which the voice would stumble on. The words are the same; only the page keeps the spelling.
 SPOKEN = {'warre': 'war', 'continuall': 'continual', 'feare': 'fear', 'poore': 'poor', 'onely': 'only', 'every mans': 'every man’s',
           'soveraign': 'sovereign', 'aristocraticall': 'aristocratical', 'evill': 'evil', 'perpetuall': 'perpetual',
-          'male-factor': 'malefactor', 'transferre': 'transfer', 'common-wealth': 'commonwealth', 'common-wealths': 'commonwealths'}
+          'male-factor': 'malefactor', 'transferre': 'transfer', 'common-wealth': 'commonwealth', 'common-wealths': 'commonwealths',
+          'principall': 'principal', 'lawes': 'laws', 'againe': 'again', 'deale': 'deal', 'griefe': 'grief', 'himselfe': 'himself',
+          'my selfe': 'myself', 'signes': 'signs', 'dommage': 'damage', 'pitty': 'pity', 'speake': 'speak', 'mortall': 'mortal',
+          'immortall': 'immortal', 'wee': 'we', 'temporall': 'temporal', 'spirituall': 'spiritual', 'lawfull': 'lawful'}
 
 
 def place(text):
@@ -50,6 +53,11 @@ HEARD = {'the disagreements below are': 'the disagreements here are', 'Summa The
          'Summa Theologica, Part II-II,': 'Summa Theologica, the Second Part of the Second Part,',
          'Each section below gives': 'Each section gives', ' The capitals are how this edition prints his italics.': '',
          'the passages below are set': 'the passages here are set', ' Leviathan keeps its 1651 spelling.': '',
+         ' Leviathan is quoted in its seventeenth-century spelling.': '', 'The Social Contract & Discourses, ': '',
+         '“He” is Hobbes, named in the sentence before.': 'Rousseau is speaking of Hobbes, whom he names in the sentence before.',
+         'Capital, Volume I,': 'Capital, Volume 1,', 'it is printed at the end of this volume': 'it is printed at the end of that book',
+         'A Contribution to the Critique of Political Economy, Introduction to the Critique of Political Economy, section 1.':
+         'A Contribution to the Critique of Political Economy, the Introduction, section 1.',
          'so no section below is': 'so no section here is',
          'Each section below sets': 'Each section sets', 'The bracketed “Plato” is': 'The name “Plato” there is',
          'The “he” is Hume, named in the sentence before.': 'Kant is speaking of Hume, whom he names in the sentence before.'}

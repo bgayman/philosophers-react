@@ -41,6 +41,8 @@ def card(question, sides, width, size):
     centers = [255, 945] if n == 2 else [1200 * (i + .5) / n for i in range(n)]
     heads = ''.join(f'<img src="{portrait(s)}" style="left:{x - width / 2}px{";transform:scaleX(-1)" if i >= n / 2 else ""}">'
                     for i, (s, x) in enumerate(zip(sides, centers)))
+    # 'self-interest' stays on one line.
+    words = re.sub(r'(\S+-\S+)', r'<span style="white-space:nowrap">\1</span>', html.escape(question))
     return f'''<!doctype html><meta charset="utf-8"><style>
 *{{box-sizing:border-box;margin:0}}
 body{{position:relative;width:1200px;height:630px;overflow:hidden;font-family:"SF Pro Display",-apple-system,sans-serif}}
@@ -48,7 +50,7 @@ body{{position:relative;width:1200px;height:630px;overflow:hidden;font-family:"S
 img{{position:absolute;bottom:0;width:{width}px}}
 h1{{position:absolute;inset:0;padding:36px 90px 0;font-size:{size}px;font-weight:800;line-height:1.08;letter-spacing:-.03em;text-align:center;
 text-wrap:balance;color:transparent;background:{stripes([deep(c) for c in colors])};-webkit-background-clip:text}}
-</style><div class="back"></div>{heads}<h1><span>{html.escape(question)}</span></h1>
+</style><div class="back"></div>{heads}<h1><span>{words}</span></h1>
 <script>const h=document.querySelector('h1'),s=h.firstChild;for(let z={size};s.getBoundingClientRect().height>2.3*z&&z>44;)h.style.fontSize=--z+'px'</script>'''
 
 

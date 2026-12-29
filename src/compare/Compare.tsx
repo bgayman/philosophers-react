@@ -19,7 +19,17 @@ interface Side { name: string; handle: string; life: string; portrait: string; c
 /** Keeps "part 2" or "section VII" on one line. */
 const keepNumbers = (text: string) => text.replace(/ (?=(\d+|[IVX]+(-[IVX]+)?)(,|$))/g, '\u00a0');
 
-interface Passage { side: number; work: string; place: string; text: string }
+/** A hyphenated word ('self-interest') stays on one line of a heading. */
+const keepWords = (text: string) => text.split(/(\S+-\S+)/).map((part, i) => (i % 2 ? <span key={i} style={{ whiteSpace: 'nowrap' }}>{part}</span> : part));
+
+interface Passage {
+  side: number;
+  work: string;
+  place: string;
+  text: string;
+  /** Set when the work's own recording leaves this part out and another recording has it. */
+  audiobookId?: string;
+}
 interface Dispute {
   id: string;
   title: string;
@@ -141,7 +151,7 @@ const Compare: React.FC = () => {
         {page.disputes.map((dispute, index) => (
           <section key={dispute.id} id={dispute.id} className="cmp-dispute">
             <p className="cmp-kicker">{index + 1}. {dispute.title}</p>
-            <h2>{dispute.question}</h2>
+            <h2>{keepWords(dispute.question)}</h2>
             {dispute.passages.map(passage => {
               const side = page.sides[passage.side];
               const work = works.get(passage.work);
@@ -158,7 +168,7 @@ const Compare: React.FC = () => {
                   </figcaption>
                   <div className="cmp-actions">
                     <Link to={readerLink(work.bookId, passage.text)}>Read in context</Link>
-                    <Link to={`/profile/${side.handle}/audiobooks/${work.audiobookId}`}>Audiobook</Link>
+                    <Link to={`/profile/${side.handle}/audiobooks/${passage.audiobookId ?? work.audiobookId}`}>Audiobook</Link>
                   </div>
                 </figure>
               );

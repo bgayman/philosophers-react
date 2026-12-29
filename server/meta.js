@@ -233,7 +233,7 @@ function compareMeta(page) {
           `<a href="/library/${e(work.slug)}"><cite>${e(work.title)}</cite></a>, ${e(passage.place)}. ` +
           (work.translator ? `Translated by ${e(work.translator)}. ` : '') +
           `<a href="${e(readerLink(work.bookId, passage.text))}">Read in context</a> · ` +
-          `<a href="/profile/${e(side.handle)}/audiobooks/${e(work.audiobookId)}">Listen</a></figcaption></figure>`
+          `<a href="/profile/${e(side.handle)}/audiobooks/${e(passage.audiobookId || work.audiobookId)}">Listen</a></figcaption></figure>`
       );
     }
     parts.push(`<p>${e(dispute.engagementNote)}</p><p>${e(dispute.stake)}</p></section>`);
@@ -373,6 +373,8 @@ const CORE_LINKS = [
   ['Nietzsche vs Schopenhauer', '/search/compare/nietzsche-vs-schopenhauer'],
   ['Augustine vs Aquinas', '/search/compare/augustine-vs-aquinas'],
   ['Bentham vs Mill', '/search/compare/bentham-vs-mill'],
+  ['Hobbes vs Rousseau', '/search/compare/hobbes-vs-rousseau'],
+  ['Marx vs Adam Smith', '/search/compare/marx-vs-adam-smith'],
   ['Search Library & Quotes', '/search'],
   ['Free Philosophy API (No Key)', 'https://philosophersapi.com'],
   ['Remote MCP Server', 'https://philosophersapi.com/mcp'],
