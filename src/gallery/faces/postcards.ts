@@ -53,4 +53,7 @@ export const cards: Record<string, Card> = {
   rousseau: { short: 'Rousseau', sign: 'Jean-Jacques', headline: 'ÎLE SAINT-PIERRE', postmark: ['BIENNE', 'SUISSE'],
     message: 'Man is born free, and everywhere he is in chains. Except here. Here he is in a boat, with a sandwich.',
     address: ['Society', 'Paris', '(we’re not speaking)', '(has it asked about me?)'] },
+  hegel: { short: 'Hegel', sign: 'Georg', headline: 'BERLIN', postmark: ['BERLIN', 'PREUSSEN'],
+    message: 'The owl insisted on waiting until dusk. We now understand perfectly why we missed the last post.',
+    address: ['My Morning Self', 'Unter den Linden', 'Berlin', '(with the benefit of hindsight)'] },
 };

@@ -55,8 +55,8 @@
 .face-turn {display:flex;align-items:center;gap:6px;font-size:.8rem;bottom:10px;}
 .face-status:not(:empty) {border-radius:20px;background:#1b2842d9;color:white;padding:9px 15px;}
 .face-name {display:flex;align-items:center;justify-content:space-between;gap:4px;margin:10px 0 5px;}
-.face-name h2 {margin:0;text-align:center;font-size:clamp(1.12rem,5.4cqw,1.48rem);letter-spacing:-.025em;color:var(--text-strong);}
-.face-name button {width:44px;height:44px;border-radius:50%;color:var(--accent-strong);}
+.face-name h2 {margin:0;text-align:center;text-wrap:balance;font-size:clamp(1.12rem,5.4cqw,1.48rem);letter-spacing:-.025em;color:var(--text-strong);}
+.face-name button {flex:none;width:44px;height:44px;border-radius:50%;color:var(--accent-strong);}
 .face-name button:hover, .face-actions button:hover {background:var(--bg-hover);}
 .face-picker {
   position:relative;
@@ -171,6 +171,9 @@
   padding:6px 11px;
   border-radius:16px;
 }
+.face-options {display:flex;gap:8px;}
+.face-options .face-setting {display:flex;align-items:center;gap:10px;}
+.face-controls .face-options .face-horse {width:auto;flex:none;}
 .face-controls .face-background {
   display:flex;
   align-items:center;
@@ -209,8 +212,17 @@
 @media (prefers-reduced-motion:no-preference) {
   .face-switch::after {transition:transform .15s ease;}
 }
+@container (max-width:440px) {
+  .face-pair .face-setting {align-items:start;flex-direction:column;gap:0;}
+  .face-pair .face-background {gap:6px;padding-inline:8px;}
+}
 @container (max-width:350px) {
+  .face-pair .face-horse img {display:none;}
   .face-controls .face-background {gap:7px;font-size:.87rem;}
+}
+@container (max-width:308px) {
+  .face-pair img {display:none;}
+  .face-pair .face-background {gap:4px;}
 }
 @media (max-height:710px) {
   .face-controls .face-background {margin-top:4px;min-height:44px;padding-block:4px;}
@@ -300,11 +312,13 @@
   }
   /* The name is as wide as the three buttons below the faces. */
   .face-filters.is-wide .face-view:not(.face-result) .face-name {max-width:min(100%,31.1rem);}
-  /* The background switch shrinks to a chip in the top leading corner, without the place name. */
-  .face-filters.is-wide .face-view:not(.face-result) .face-background {
+  /* Switches share the leading corner opposite the close button. */
+  .face-filters.is-wide .face-view:not(.face-result) .face-options {
     position:fixed;
     top:calc(14px + env(safe-area-inset-top));
     left:calc(14px + env(safe-area-inset-left));
+  }
+  .face-filters.is-wide .face-view:not(.face-result) .face-background {
     width:auto;
     min-height:44px;
     margin:0;
@@ -343,10 +357,22 @@
     bottom:auto;
     top:calc(64px + env(safe-area-inset-top));
   }
+  @media (max-width:1140px) {
+    .face-filters.is-wide .face-view:not(.face-result) .face-pair ~ .face-note {top:calc(70px + env(safe-area-inset-top));}
+    .face-filters.is-wide .face-view:has(.face-pair) :is(.face-status,.face-turn,.face-count span) {top:calc(114px + env(safe-area-inset-top));}
+  }
+  @media (max-width:439px) {
+    .face-filters.is-wide .face-view:not(.face-result) .face-pair img {display:none;}
+    .face-filters.is-wide .face-view:not(.face-result) .face-pair button {padding-inline:7px;gap:4px;font-size:.82rem;}
+  }
   /* Too narrow for the switch, the hint and the close button side by side: the hint drops under them. */
   @media (max-width:760px) {
     .face-filters.is-wide .face-view:not(.face-result) .face-note {top:calc(70px + env(safe-area-inset-top));}
     .face-filters.is-wide .face-view:not(.face-result) :is(.face-status,.face-turn,.face-count span) {top:calc(114px + env(safe-area-inset-top));}
+  }
+  /* The guidance wraps to a second line on narrow screens. */
+  @media (max-width:460px) {
+    .face-filters.is-wide .face-view:not(.face-result) :is(.face-status,.face-turn,.face-count span) {top:calc(133px + env(safe-area-inset-top));}
   }
   .face-filters.is-wide .face-view:not(.face-result) .gallery-tools {margin-top:env(safe-area-inset-top);}
 }

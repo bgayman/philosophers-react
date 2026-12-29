@@ -112,12 +112,12 @@ test('top-level feature routes and gallery slugs get dedicated titles, canonical
   assert.match(tl.bodyHTML, /https:\/\/philosophersapi\.com\/mcp/);
 
   const filters = staticMetaFor('/face-filters');
-  assert.match(filters.title, /Face Filters/);
+  assert.match(filters.title, /Face Filters .*Nietzsche and 15 More/);
   assert.strictEqual(filters.canonical, 'https://philosophers.app/face-filters');
   assert.strictEqual(filters.image, 'https://philosophers.app/gallery/faces/share.jpg');
   assert.ok(filters.jsonLd.some((entry) => entry['@type'] === 'FAQPage' && entry.mainEntity.length === 4));
   assert.match(filters.bodyHTML, /Do I need an account\?/);
-  assert.match(filters.bodyHTML, /Niccolò Machiavelli, John Rawls and Jean-Jacques Rousseau/);
+  assert.match(filters.bodyHTML, /Niccolò Machiavelli, John Rawls, Jean-Jacques Rousseau and Georg Wilhelm Friedrich Hegel/);
   // The masks are cartoon heads, not marble busts.
   assert.doesNotMatch(JSON.stringify(filters), /marble/i);
 

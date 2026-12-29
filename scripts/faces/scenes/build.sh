@@ -20,11 +20,11 @@ for source in "$here"/*.sculta; do
 done
 
 if [[ $# -eq 0 ]]; then
-    set -- academy alps athens cafe fireside florence forest garden harvard lecture leviathan martinique saintpierre salon tenements westminster
+    set -- academy alps athens berlin cafe fireside florence forest garden harvard lecture leviathan martinique saintpierre salon tenements westminster
 fi
 
 for name in "$@"; do
     "$blender" -b --factory-startup --python-exit-code 1 -P "$here/build.py" -- "$work" "$name" bake
-    gltfpack -i "$work/$name.glb" -o "$out/$name.glb" -cc -ce ext -vp 16
+    gltfpack -i "$work/$name.glb" -o "$out/$name.glb" -cc -ce ext -vp 16 -ke
     cwebp -quiet -resize 112 126 -q 86 "$work/$name-baked.png" -o "$out/$name.webp"
 done

@@ -32,7 +32,7 @@ beforeEach(() => {
     drawImage: jest.fn(),
   } as unknown as ReturnType<HTMLCanvasElement['getContext']>);
   jest.mocked(createRenderer).mockReturnValue({
-    background: jest.fn().mockResolvedValue(undefined),
+    background: jest.fn().mockResolvedValue(undefined), horse: jest.fn().mockResolvedValue(undefined),
     select: jest.fn().mockResolvedValue(undefined), preview: jest.fn(), track: jest.fn(), box: jest.fn(), capture: jest.fn(), dispose: jest.fn(),
   });
   camera.mockReturnValue(stop);
@@ -67,7 +67,7 @@ async function open() {
 
 test('a profile opens its own mask and keyboard navigation never requests the camera', async () => {
   await open();
-  expect(screen.getAllByRole('radio')).toHaveLength(16);
+  expect(screen.getAllByRole('radio')).toHaveLength(17);
   const choice = screen.getByRole('radio', { name: 'Friedrich Nietzsche', checked: true });
   choice.focus();
   fireEvent.keyDown(choice, { key: 'Home' });
@@ -86,6 +86,9 @@ test('Rousseau’s profile offers both the gallery bust and the mask with its is
   expect(screen.getByRole('switch', { name: 'Background', checked: false })).toHaveAccessibleDescription('Île Saint-Pierre');
   choice.focus();
   fireEvent.keyDown(choice, { key: 'ArrowRight' });
+  const hegel = await screen.findByRole('radio', { name: 'Georg Wilhelm Friedrich Hegel', checked: true });
+  expect(hegel).toHaveFocus();
+  fireEvent.keyDown(hegel, { key: 'ArrowRight' });
   expect(await screen.findByRole('radio', { name: 'Socrates', checked: true })).toHaveFocus();
   expect(camera).not.toHaveBeenCalled();
 });
@@ -93,6 +96,7 @@ test('Rousseau’s profile offers both the gallery bust and the mask with its is
 test.each([
   ['@MachSpeed', 'machiavelli', 'Niccolò Machiavelli', 'Florentine terrace'],
   ['@veil_of_ignorance', 'rawls', 'John Rawls', 'Harvard Yard'],
+  ['@GWFHegel', 'hegel', 'Georg Wilhelm Friedrich Hegel', 'Berlin at dusk'],
 ])('%s opens a face filter directly, even without a gallery portrait', async (handle, id, name, place) => {
   render(page(false, handle));
   const link = screen.getByRole('link', { name: 'Try face filter' });
@@ -216,6 +220,63 @@ test('every mask has a postcard', () => {
   for (const mask of masks) expect(cards[mask.id].address.length).toBeLessThanOrEqual(4);
 });
 
+test('Nietzsche’s horse is optional, independent of the background and confined to his mask', async () => {
+  await open();
+  const { horse, background } = jest.mocked(createRenderer).mock.results[0].value;
+  expect(horse).not.toHaveBeenCalled();
+  const toggle = screen.getByRole('switch', { name: 'Horse', checked: false });
+  fireEvent.click(toggle);
+  await screen.findByRole('slider', { name: /Nietzsche/ });
+  expect(toggle).toBeChecked();
+  expect(horse).toHaveBeenLastCalledWith(true, expect.anything());
+  expect(background).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('switch', { name: 'Background' }));
+  await screen.findByRole('slider', { name: /Nietzsche/ });
+  expect(toggle).toBeChecked();
+  fireEvent.click(screen.getByRole('radio', { name: /Hegel/ }));
+  await screen.findByRole('slider', { name: /Hegel/ });
+  expect(screen.queryByRole('switch', { name: 'Horse' })).toBeNull();
+  expect(horse).toHaveBeenLastCalledWith(false, expect.anything());
+  expect(background).toHaveBeenLastCalledWith('berlin', expect.anything());
+  expect(camera).not.toHaveBeenCalled();
+});
+
+test('a live horse switch waits for the new frame and cancels a stale request', async () => {
+  const events = await live();
+  const { horse } = jest.mocked(createRenderer).mock.results[0].value;
+  let finish!: () => void;
+  horse.mockReturnValueOnce(new Promise<void>(resolve => { finish = resolve; }));
+  const toggle = screen.getByRole('switch', { name: 'Horse' });
+  const shutter = screen.getByRole('button', { name: 'Take photo' });
+  fireEvent.click(toggle);
+  expect(shutter).toBeDisabled();
+  const signal = horse.mock.calls[0][1];
+  fireEvent.click(toggle);
+  expect(signal.aborted).toBe(true);
+  await act(async () => finish());
+  expect(toggle).not.toBeChecked();
+  expect(shutter).toBeDisabled();
+  act(() => events.onFrame({ width: 640, height: 480 } as ImageBitmap, face));
+  expect(shutter).toBeEnabled();
+  expect(camera).toHaveBeenCalledTimes(1);
+  expect(stop).not.toHaveBeenCalled();
+});
+
+test('a missing horse can be retried with the original Nietzsche preview still available', async () => {
+  await open();
+  const { horse } = jest.mocked(createRenderer).mock.results[0].value;
+  horse.mockRejectedValueOnce(new Error('offline'));
+  const toggle = screen.getByRole('switch', { name: 'Horse' });
+  fireEvent.click(toggle);
+  expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t load the horse');
+  expect(toggle).not.toBeChecked();
+  expect(screen.getByRole('slider', { name: /Nietzsche/ })).toBeVisible();
+  fireEvent.click(toggle);
+  await screen.findByRole('slider', { name: /Nietzsche/ });
+  expect(toggle).toBeChecked();
+  expect(screen.queryByRole('alert')).toBeNull();
+});
+
 test('background is opt-in, follows the selected philosopher and previews without camera access', async () => {
   await open();
   const scene = jest.mocked(createRenderer).mock.results[0].value.background;
@@ -245,7 +306,7 @@ test('a live background switch waits for the cutout without restarting the strea
   const events = camera.mock.calls[0][1];
   const frame = { width: 640, height: 480 } as ImageBitmap;
   act(() => events.onFrame(frame, null));
-  const toggle = screen.getByRole('switch');
+  const toggle = screen.getByRole('switch', { name: 'Background' });
   expect(events.useBackground()).toBe(false);
   fireEvent.click(toggle);
   await waitFor(() => expect(events.useBackground()).toBe(true));
@@ -275,10 +336,10 @@ test('missing scene cancels live capture and lets the user retry without the bac
   fireEvent.click(screen.getByRole('button', { name: 'Start camera' }));
   const scene = jest.mocked(createRenderer).mock.results[0].value.background;
   scene.mockRejectedValueOnce(new Error('offline'));
-  fireEvent.click(screen.getByRole('switch'));
+  fireEvent.click(screen.getByRole('switch', { name: 'Background' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t load this background');
   expect(stop).toHaveBeenCalledTimes(1);
-  expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'false');
+  expect(screen.getByRole('switch', { name: 'Background' })).toHaveAttribute('aria-checked', 'false');
   expect(screen.getByRole('button', { name: 'Start camera' })).toBeEnabled();
 });
 

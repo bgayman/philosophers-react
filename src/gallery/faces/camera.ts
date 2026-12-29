@@ -154,13 +154,15 @@ export function startCamera(video: HTMLVideoElement, callbacks: Callbacks) {
 
 const all = (overlay: HTMLCanvasElement) => ({ x: 0, y: 0, w: overlay.width, h: overlay.height });
 
-export type Box = { left: number; right: number; top: number; bottom: number };
+export type Box = { left: number; right: number; top: number; bottom: number; companion?: 'left' | 'right' };
 
 /** Where a box in the model canvas lands in the photo `selfie` makes of it: cropped to what shows, and mirrored. */
 export function framed(box: Box, overlay: HTMLCanvasElement, whole = false): Box {
   const { x, y, w, h } = whole ? all(overlay) : crop(overlay.width, overlay.height, overlay);
   const across = (at: number) => (at * overlay.width - x) / w, down = (at: number) => (at * overlay.height - y) / h;
-  return { left: 1 - across(box.right), right: 1 - across(box.left), top: down(box.top), bottom: down(box.bottom) };
+  const result: Box = { left: 1 - across(box.right), right: 1 - across(box.left), top: down(box.top), bottom: down(box.bottom) };
+  if (box.companion) result.companion = box.companion === 'left' ? 'right' : 'left';
+  return result;
 }
 
 // With a virtual background the model canvas already includes the person.

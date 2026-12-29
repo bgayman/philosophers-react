@@ -101,10 +101,12 @@ export function createRig(model: Object3D, id: string) {
     for (const cheek of cheeks) cheek.weights[cheek.index] = puff;
     if (!cheeks.length) skull.scale.x = 1 + (greek ? .1 : .2) * puff;
     skull.scale.y = stretch;
-    const line = parts.get('smileLine');
-    if (line) {
-      line.node.position.y = line.rest.y * stretch;
-      line.node.scale.y = stretch;
+    for (const name of ['smileLine', 'sideburns']) {
+      const part = parts.get(name);
+      if (part) {
+        part.node.position.y = part.rest.y * stretch;
+        part.node.scale.y = stretch;
+      }
     }
     const hair = parts.get('hairtop');
     if (hair) hair.node.scale.y = stretch;

@@ -1,5 +1,5 @@
 import { waitFor } from '@testing-library/react';
-import { selfie, startCamera } from './camera';
+import { framed, selfie, startCamera } from './camera';
 
 const media = navigator.mediaDevices;
 const worker = window.Worker;
@@ -139,4 +139,14 @@ test('a segmentation error stops the camera before showing the surroundings', as
   expect(tracker.terminate).toHaveBeenCalledTimes(1);
   expect(callbacks.onFrame).not.toHaveBeenCalled();
   expect(callbacks.onStop).toHaveBeenCalledWith(expect.stringMatching(/turn off Background/));
+});
+
+test('a postcard mirrors the horse’s side along with the portrait', () => {
+  const canvas = document.createElement('canvas');
+  const focus = { left: .125, right: .75, top: 0, bottom: 1 };
+  expect(framed({ ...focus, companion: 'right' }, canvas, true)).toEqual({
+    left: .25, right: .875, top: 0, bottom: 1, companion: 'left',
+  });
+  expect(framed({ ...focus, companion: 'left' }, canvas, true).companion).toBe('right');
+  expect(framed(focus, canvas, true).companion).toBeUndefined();
 });

@@ -245,7 +245,7 @@ function front(image: Picture, mask: Mask, focus?: Box) {
   ctx.fillRect(0, 0, w, h);
   const [photo] = toned(image, w - 2 * edge, h - 2 * edge, postcardTone, 0, .3, focus);
   ctx.drawImage(photo, edge, edge);
-  letter(ctx, mask.id, edge, edge, w - 2 * edge, card.headline, mask.place, card.short);
+  letter(ctx, mask.id, edge, edge, w - 2 * edge, card.headline, mask.place, card.short, focus?.companion);
   return canvas;
 }
 

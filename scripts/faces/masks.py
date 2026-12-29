@@ -421,6 +421,99 @@ def rousseau(*, in_the_round=False):
     peruke(in_the_round=in_the_round)
 
 
+def hegel():
+    """The avatar's tall domed brow, level eyebrows and small flared lip."""
+    profile = [
+        (-107, 24, -15, -114),
+        (-106, 38, -9, -128),
+        (-98, 56, -2, -143),
+        (-82, 73, 2, -156),
+        (-64, 83, 5, -165),
+        (-38, 87, 6, -168),
+        (0, 87, 6, -169),
+        (44, 87, 6, -169),
+        (69, 87, 5, -167),
+        (89, 83, 1, -163),
+        (107, 73, -8, -154),
+        (120, 59, -22, -140),
+        (130, 39, -42, -120),
+        (133, 19, -62, -100),
+    ]
+    skull(profile, 1.085)
+    for sign, side in [(-1, "Right"), (1, "Left")]:
+        x = sign * 38.5
+        oval("eye" + side, EYE, (x, 0, 0), 10.6, 11.1, 10.7)
+        oval("ear" + side, CORAL, (sign * 88, -6, -62), 12.2, 24, 15)
+        lip_or_brow("eyebrow" + side, WALNUT, (x, 33.5, 4.5), 49, 7.6, curve=3, rounded=True)
+        oval("nostril" + side, CORAL, (sign * 16, -28, 7.5), 6.5, 10.6, 8.2)
+    oval("nose", CORAL, (0, -7, 8), 14.8, 40, 18, 0.33)
+
+    # A shallow trapezoid wrapped around the lower face, with soft corners.
+    lip = [(-6.6, 31, 1.1), (-6.2, 34, 3.4), (-4, 34, 5), (3.4, 31, 5), (6.1, 28, 3.4), (6.4, 26, 1.1)]
+    rings = []
+    for y, width, depth in lip:
+        ring = []
+        for a in angles(20):
+            x = width * signed_power(sin(a), 0.7)
+            ring.append((x, y - 72, 3.1 - 0.002 * x * x + depth * signed_power(cos(a), 0.5)))
+        rings.append(ring)
+    loft("mouth", (0.942, 0.362, 0.256), (0, -72, 3.1), rings)
+    hegel_hair(profile)
+
+
+def hegel_hair(profile):
+    # Sweep a thin cap from the receding hairline, around each ear and down to the nape.
+    edge = [
+        (0, 131), (0.5, 130), (0.84, 126), (1.06, 113), (1.15, 89), (1.16, 44),
+        (1.17, 0), (1.2, -26), (1.27, -39), (1.34, -38), (1.4, -20), (1.45, 17),
+        (1.68, 13), (1.94, -39), (2.6, -56), (pi, -59),
+    ]
+    sections = [[(row[0], row[i]) for row in profile] for i in (1, 2, 3)]
+
+    def point(a, t, thickness):
+        low = interpolate(edge, abs(a))
+        y = low + (133 - low) * t
+        x, _, z = contour(a, y, *(interpolate(section, y) for section in sections))
+        rise = max(0, (y - 75) / 58)
+        # Turn out the ends of the hair just in front of each ear.
+        curl = exp(-(((abs(a) - 1.31) / 0.143) ** 2)) * min(1, max(0, (-y - 11) / 24))**1.7
+        d = thickness * (1 - rise**3) + 13.5 * curl
+        return x + d * sin(a), y + thickness * 0.79 * rise**2, z + d * cos(a)
+
+    bpy.ops.object.select_all(action="DESELECT")
+    rim = [(0.06, -13), (0, -4), (0, 4), (0.025, 8)]
+    rim += [(t, 8) for t in (0.07, 0.17, 0.3, 0.44, 0.58, 0.7, 0.79, 0.87, 0.93, 0.97, 0.99, 1)]
+    pivot = (0, 0, -81)
+    crown = loft("hairtop", WALNUT, pivot, [[point(a - pi, t, d) for a in angles(104)] for t, d in rim])
+    crown.select_set(True)
+    # Six tapered locks. Follow the curvature of the high forehead, from
+    # the crown down to the individual tips in the flat illustration.
+    locks = [(-19, -54, 100, 6.2), (-12, -23, 89, 3.3), (-6, -16, 80, 3.1),
+             (0, -4, 80, 3.1), (7, 24, 105, 4.6), (14, 38, 119, 5.5)]
+    for root, tip, end, width in locks:
+        rings = []
+        for t in (0, 0.09, 0.19, 0.3, 0.43, 0.58, 0.72, 0.84, 0.94, 0.99, 1):
+            x = root + (tip - root) * t ** (2.25 if root < -15 else 1.57)
+            y = 133 - (133 - end) * t**1.65
+            rx, front, back = [interpolate(section, y) for section in sections]
+            z = (front + back) / 2 + (front - back) / 2 * max(0, 1 - abs(x / rx)**(2 / 0.72))**0.33
+            radius = width * (1 - t**1.8) + 0.61
+            rings.append([(x + radius * sin(a), y + (3 + 4 * cos(a)) * (1 - t)**4,
+                           z + 0.58 + min(5.6, radius * 1.5) * cos(a)) for a in angles(10)])
+        loft("Lock", WALNUT, pivot, rings).select_set(True)
+    bpy.context.view_layer.objects.active = crown
+    bpy.ops.object.join()
+
+    # Both sideburns use the same cheek displacement as the face.
+    side = [(83, -13, -39, 3, 5), (85, -24, -37, 7, 12), (86, -39, -37, 7, 16),
+            (84, -54, -35, 7, 15), (78, -66, -34, 6.6, 12), (75, -73, -33, 5, 9),
+            (74, -77, -33, 2.6, 5), (74, -78, -33, 0.8, 2)]
+    rings = [[(x + w * sin(a), y, z + d * cos(a)) for a in angles(12)] for x, y, z, w, d in side]
+    sideburns = loft("sideburns", (0.326, 0.24, 0.19), pivot, rings)
+    sideburns.modifiers.new("Both sides", "MIRROR")
+    puff_cheeks(sideburns)
+
+
 def glasses():
     for sign, side in [(-1, "Right"), (1, "Left")]:
         # Soft square acetate frames. A little heavier above the lenses.
@@ -481,7 +574,9 @@ def puff_cheeks(obj):
 def build(folder, name):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     material.cache_clear()
-    if name == "rousseau":
+    if name == "hegel":
+        hegel()
+    elif name == "rousseau":
         rousseau()
     else:
         rawls = name == "rawls"
@@ -519,5 +614,8 @@ def build(folder, name):
 if __name__ == "__main__":
     work = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
     work.mkdir(parents=True, exist_ok=True)
-    for mask in ("machiavelli", "rawls", "rousseau"):
+    names = ("machiavelli", "rawls", "rousseau", "hegel")
+    for mask in sys.argv[sys.argv.index("--") + 2:] or names:
+        if mask not in names:
+            raise ValueError(f"Unknown mask: {mask}")
         build(work, mask)

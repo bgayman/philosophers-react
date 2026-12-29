@@ -202,21 +202,21 @@ def profile(color, at, rings, n=12, smooth=True):
     return ob
 
 
-def horizon(y, stops):
+def horizon(y, stops, extent=0.7):
     """Emissive sky, with the stops placed at fractions of the view height."""
     m = bpy.data.materials.new("Sky")
     m.use_nodes = True
     nodes, links = m.node_tree.nodes, m.node_tree.links
     coords = nodes.new("ShaderNodeNewGeometry")
     scale = nodes.new("ShaderNodeMapRange")
-    scale.inputs["From Min"].default_value = -0.7 * y
-    scale.inputs["From Max"].default_value = 0.7 * y
+    scale.inputs["From Min"].default_value = -extent * y
+    scale.inputs["From Max"].default_value = extent * y
     separate = nodes.new("ShaderNodeSeparateXYZ")
     ramp = nodes.new("ShaderNodeValToRGB")
     m.diffuse_color = (*rgb(stops[-1][1]), 1)
     m["heights"] = [z * y for z, code in stops]
     m["colors"] = [rgb(code) for z, code in stops]
-    stops = [(0.5 + z / 1.4, code) for z, code in stops]
+    stops = [(0.5 + z / (2 * extent), code) for z, code in stops]
     ramp.color_ramp.elements.remove(ramp.color_ramp.elements[1])
     for i, (at, code) in enumerate(stops):
         p = ramp.color_ramp.elements.new(at) if i else ramp.color_ramp.elements[0]
@@ -229,7 +229,7 @@ def horizon(y, stops):
     links.new(ramp.outputs["Color"], emission.inputs[0])
     links.new(emission.outputs[0], nodes["Material Output"].inputs["Surface"])
     m.cycles.emission_sampling = "NONE"
-    heights = [-0.7 * y] + [(s - 0.5) * 1.4 * y for s, c in stops] + [0.7 * y]
+    heights = [-extent * y] + [(s - 0.5) * 2 * extent * y for s, c in stops] + [extent * y]
     points = [(x, y, z) for z in heights for x in (-1.4 * y, 1.4 * y)]
     quads = [(k, k + 1, k + 3, k + 2) for k in range(0, len(points) - 2, 2)]
     ob = mesh(m, points, quads, "Horizon")
