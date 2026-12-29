@@ -256,7 +256,7 @@ const Audiobook = () => {
       style={{
         minHeight: '100vh',
         backgroundColor: theme.bg,
-        paddingBottom: '160px', // Space for playback controls
+        paddingBottom: 'calc(180px + var(--tab-bar-height))', // Space for playback controls
       }}
     >
       {/* Navigation Bar */}

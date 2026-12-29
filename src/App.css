@@ -102,3 +102,21 @@
     z-index: 1000;
   }
 }
+
+/* The phone's tab bar. Safari on iPhone paints a solid strip behind its toolbar as soon as anything fixed touches the
+   bottom of the window, so the bar is placed from the top instead, and its glass and the page behind it run on past the
+   bottom of the window by --overhang, under the toolbar. */
+:root { --overhang: 0px; --tab-bar-height: 0px; }
+.has-tab-bar { --overhang: 160px; --tab-bar-height: 62px; overflow: hidden; }
+.tab-bar {
+  position: absolute; top: calc(100dvh - var(--tab-bar-height)); left: 0; right: 0; z-index: 1000;
+  display: flex; box-sizing: border-box; height: var(--tab-bar-height); padding: 8px 0; border-top: 1px solid var(--border-subtle);
+}
+.tab-bar::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 0 calc(-1 * var(--overhang));
+  background: var(--bg-frosted); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+}
+/* Pages that scroll themselves. */
+.has-tab-bar :is(.gallery, .philosophize) {
+  box-sizing: border-box; height: calc(100dvh + var(--overhang)); margin-bottom: calc(-1 * var(--overhang)); padding-bottom: var(--overhang);
+}

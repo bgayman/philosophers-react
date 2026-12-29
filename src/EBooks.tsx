@@ -214,6 +214,7 @@ const EBooks = () => {
     return (
         <div style={{
             minHeight: '100vh',
+            paddingBottom: 'calc(24px + var(--tab-bar-height))',
             backgroundColor: theme.bg
         }}>
             {/* Navigation Bar */}

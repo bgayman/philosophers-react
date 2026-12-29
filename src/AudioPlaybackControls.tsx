@@ -66,7 +66,7 @@ const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
   return (
     <div style={{
       position: 'fixed',
-      bottom: 0,
+      bottom: 'var(--tab-bar-height)', // Above the phone's tab bar.
       left: '50%',
       transform: 'translateX(-50%)',
       width: '100%',

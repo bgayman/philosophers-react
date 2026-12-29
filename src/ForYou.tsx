@@ -177,9 +177,16 @@ const ForYou: React.FC = () => {
     },
   });
 
-  // Infinite scroll function: detect when user scrolls near the bottom
-  const handleScroll = () => {
-    if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500 && !loading) {
+  // Load more as the end of the feed comes near. The app's own container scrolls, not the window, so scrolls are
+  // caught on their way down to whatever holds the feed.
+  const feed = useRef<HTMLDivElement>(null);
+  const fetchingMore = useRef(false);
+  useEffect(() => {
+    const handleScroll = (event: Event) => {
+      const scroller = event.target;
+      if (loading || fetchingMore.current || !(scroller instanceof HTMLElement) || !scroller.contains(feed.current)) return;
+      if (scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight > 800) return;
+      fetchingMore.current = true;
       fetchMore({
         updateQuery: (prevResult, { fetchMoreResult }) => {
           if (!fetchMoreResult) return prevResult;
@@ -191,23 +198,21 @@ const ForYou: React.FC = () => {
             randomQuotes: [...prevResult.randomQuotes, ...newQuotes],
           };
         },
-      });
-    }
-  };
-
-  useEffect(() => {
-    window.addEventListener('scroll', handleScroll);
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
+      })
+        .catch(() => {}) // The next scroll tries again.
+        .finally(() => { fetchingMore.current = false; });
     };
-  }, [quotes, loading]);
+    window.addEventListener('scroll', handleScroll, true);
+    return () => window.removeEventListener('scroll', handleScroll, true);
+  }, [fetchMore, loading]);
 
   if (error) return <p>Error: {error.message}</p>;
 
   return (
     <div
+      ref={feed}
       style={{
-        padding: '20px',
+        padding: '20px 20px calc(20px + var(--tab-bar-height))',
       }}
     >
       <PostInput onPost={handlePost} />

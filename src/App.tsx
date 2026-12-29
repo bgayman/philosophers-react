@@ -78,12 +78,15 @@ const AppContent: React.FC = () => {
   const shortLandscape = useMediaQuery({ query: '(orientation: landscape) and (max-height: 540px)' });
   const [alone, setAlone] = React.useState(false);
   const fullWidth = isReaderRoute || (isFilters && shortLandscape) || alone;
+  const hasTabBar = !fullWidth && isMobile;
 
   return (
     <div style={{
       display: 'flex',
       flexDirection: 'row',
-      height: '100vh',
+      // With the tab bar, the page carries on behind it and the browser's toolbar (App.css).
+      height: hasTabBar ? 'calc(100dvh + var(--overhang))' : '100vh',
+      alignItems: hasTabBar ? 'flex-start' : undefined,
       overflowY: isReaderRoute ? 'hidden' : 'auto',
       margin: 'auto',
       justifyContent: 'space-around',
@@ -92,7 +95,7 @@ const AppContent: React.FC = () => {
       <div style={{
         flex: 1,
         minWidth: 0,
-        height: '100vh',
+        ...(hasTabBar ? { minHeight: '100dvh', paddingBottom: 'var(--overhang)' } : { height: '100vh' }),
         width: '100%',
         maxWidth: fullWidth ? 'none' : '600px',
       }}>
@@ -179,7 +182,7 @@ const AppContent: React.FC = () => {
       {!fullWidth && ((isTablet && !isFilters) || isDesktop) && <Inspector />}
       
       {/* Show TabBar only on mobile */}
-      {!fullWidth && isMobile && <MobileTabBar />}
+      {hasTabBar && <MobileTabBar />}
     </div>
   );
 };

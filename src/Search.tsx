@@ -30,6 +30,7 @@ const Search: React.FC = () => {
             width: '100%',
             maxWidth: '600px',
             margin: 'auto',
+            paddingBottom: 'calc(24px + var(--tab-bar-height))',
             display: 'flex',
             flexDirection: 'column',
         }}>

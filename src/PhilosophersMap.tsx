@@ -94,7 +94,8 @@ const PhilosophersMap = () => {
 
     return (
         <div style={{
-            height: '100vh',
+            height: 'calc(100dvh + var(--overhang))',
+            marginBottom: 'calc(-1 * var(--overhang))',
             width: '100%',
             display: 'flex',
             flexDirection: 'column'
