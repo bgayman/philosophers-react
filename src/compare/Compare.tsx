@@ -177,7 +177,8 @@ const Compare: React.FC = () => {
                   </figcaption>
                   <div className="cmp-actions">
                     <Link to={readerLink(work.bookId, passage.text)}>Read in context</Link>
-                    {audiobookId && <Link to={`/profile/${side.handle}/audiobooks/${audiobookId}`}>Audiobook</Link>}
+                    {/* The recording is on the profile of the book's author, who may not be the person quoted. */}
+                    {audiobookId && <Link to={`/profile/${(page.sides[work.side] ?? side).handle}/audiobooks/${audiobookId}`}>Audiobook</Link>}
                   </div>
                 </figure>
               );

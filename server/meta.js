@@ -242,7 +242,7 @@ function compareMeta(page) {
           `<a href="/library/${e(work.slug)}"><cite>${e(work.title)}</cite></a>, ${e(passage.place)}. ` +
           (work.translator ? `Translated by ${e(work.translator)}. ` : '') +
           `<a href="${e(readerLink(work.bookId, passage.text))}">Read in context</a>` +
-          (audiobookId ? ` · <a href="/profile/${e(side.handle)}/audiobooks/${e(audiobookId)}">Listen</a>` : '') +
+          (audiobookId ? ` · <a href="/profile/${e((page.sides[work.side] || side).handle)}/audiobooks/${e(audiobookId)}">Listen</a>` : '') +
           '</figcaption></figure>'
       );
     }
@@ -389,6 +389,8 @@ const CORE_LINKS = [
   ['Marcus Aurelius vs Seneca', '/search/compare/marcus-aurelius-vs-seneca'],
   ['Jung vs Freud', '/search/compare/jung-vs-freud'],
   ['Descartes vs Nietzsche', '/search/compare/descartes-vs-nietzsche'],
+  ['Leibniz vs Spinoza', '/search/compare/leibniz-vs-spinoza'],
+  ['Thoreau vs Emerson', '/search/compare/thoreau-vs-emerson'],
   ['Search Library & Quotes', '/search'],
   ['Free Philosophy API (No Key)', 'https://philosophersapi.com'],
   ['Remote MCP Server', 'https://philosophersapi.com/mcp'],

@@ -30,7 +30,8 @@ SPOKEN = {'warre': 'war', 'continuall': 'continual', 'feare': 'fear', 'poore': '
 def place(text):
     """'Book II, chapter 19, 100a' as it is said aloud: 'book 2, chapter 19'. Page references are left to the page."""
     parts = [p for p in text.split(', ') if not re.match(r'(page )?\d', p)]
-    parts = [re.sub(r'\b[IVX]+\b', lambda m: str(ROMAN[m[0]]), p) for p in parts]
+    # Not the 'I' of 'Where I Lived, and What I Lived For'.
+    parts = [re.sub(r'\b[IVX]+\b(?! [A-Z][a-z])', lambda m: str(ROMAN[m[0]]), p) for p in parts]
     # A named chapter ('Skirmishes in a War with the Age') keeps its capital.
     said = ', '.join(p if re.search(r' [A-Z]', p) else p[0].lower() + p[1:] for p in parts)
     return re.sub(r'^(?=(first|second|third) section)', 'the ', said)
@@ -42,6 +43,7 @@ def quoted(text):
     for old, new in SPOKEN.items():
         text = re.sub(rf'\b{old}\b', lambda m: new[0].upper() + new[1:] if m[0][0].isupper() else new, text, flags=re.I)
     text = re.sub(r'\bviz\.', 'namely', text)
+    text = text.replace('(by Def. vi.)', '(by Definition 6)').replace('(in the note to Prop. x.)', '(in the note to Proposition 10)')
     text = re.sub(r'\b[A-Z]{4,}\b', lambda m: m[0].lower(), text)  # capitals for stress, which the voice might spell out
     text = text.replace(', II. 495”', '”').replace(', II. 495—', '—').replace('attachment In this', 'attachment. In this').replace('(—who', '(who')
     text = text.replace('those thing which', 'those things which').replace('(Confess. x, 23)', '(Confessions, book 10, chapter 23)')
@@ -66,6 +68,9 @@ HEARD = {'the disagreements below are': 'the disagreements here are', 'Summa The
          'Everything else on this page follows': 'Everything else here follows', '(A. Maeder)': '(Alphonse Maeder)',
          'The Will to Power, Books III and IV,': 'The Will to Power,', 'The Will to Power, Books I and II,': 'The Will to Power,',
          'The words in square brackets in Descartes’ passage were': 'The words “or discerning truth from error”, in Descartes’ passage, were',
+         ' again, in part 3, opening.': ' again, at the opening of part 3.',
+         'Walking, opening.': 'the opening of Walking.', 'Disobedience, opening paragraph.': 'Disobedience, the opening paragraph.',
+         ' again, in mid-essay.': ' again, later in the essay.', 'Excursions, Biographical Sketch.': 'the biographical sketch of Thoreau, in Excursions.',
          'So every section below is': 'So every section here is', ' (Works, volume 3)': '', ' (Works, volume 1)': '',
          'so no section below is': 'so no section here is',
          'Each section below sets': 'Each section sets', 'The bracketed “Plato” is': 'The name “Plato” there is',

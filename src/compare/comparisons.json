@@ -2856,7 +2856,10 @@
     "headline": "Descartes vs Nietzsche: five disagreements, in their own words",
     "description": "Nietzsche takes apart “I think, therefore I am”, and with it Descartes on the self, truth, God and reason. Cited passages that open in free ebooks with audiobooks.",
     "updated": "2026-12-29",
-    "audio": {"seconds": 515, "version": "d27fc5c65491"},
+    "audio": {
+      "seconds": 515,
+      "version": "d27fc5c65491"
+    },
     "sides": [
       {
         "name": "René Descartes",
@@ -3095,6 +3098,583 @@
         "translator": "Thomas Common",
         "bookId": 1998,
         "audiobookId": "509"
+      }
+    ]
+  },
+  {
+    "slug": "leibniz-vs-spinoza",
+    "title": "Leibniz vs Spinoza",
+    "headline": "Leibniz vs Spinoza: five disagreements, in their own words",
+    "description": "Leibniz met Spinoza in 1676 and spent years answering him: on substance, God’s choice, necessity, purpose and free will. Cited passages that open in free ebooks.",
+    "updated": "2026-12-29",
+    "audio": {
+      "seconds": 617,
+      "version": "0ae8084ccdd3"
+    },
+    "sides": [
+      {
+        "name": "Gottfried Wilhelm Leibniz",
+        "handle": "GWLeibniz",
+        "life": "1646–1716",
+        "portrait": "/Images/Gottfried-Wilhelm-Leibniz-Ill-small@3x.png",
+        "color": "lightPink"
+      },
+      {
+        "name": "Baruch Spinoza",
+        "handle": "baruch",
+        "life": "1632–1677",
+        "portrait": "/Images/Baruch-Spinoza-Ill-small@3x.png",
+        "color": "lightRed"
+      }
+    ],
+    "intro": [
+      "Leibniz visited Spinoza at The Hague in November 1676. Spinoza died three months later, and his Ethics was printed that year. So the argument runs one way: Spinoza states his view, and Leibniz, who outlived him by almost forty years, replies.",
+      "Each section gives Spinoza first, from the Ethics, and then Leibniz. Leibniz names Spinoza in his Theodicy of 1710, and those passages are quoted in every section. Beside them are passages from the Monadology and the Discourse on Metaphysics, where he sets out his own view without naming anyone."
+    ],
+    "facts": [
+      [
+        "Born",
+        "Leipzig, in Saxony",
+        "Amsterdam, in the Dutch Republic"
+      ],
+      [
+        "Earned a living as",
+        "Court counsellor and librarian at Hanover",
+        "Lens grinder"
+      ],
+      [
+        "Wrote in",
+        "French, Latin and German",
+        "Latin"
+      ],
+      [
+        "Substance",
+        "Infinitely many simple substances, which he calls monads",
+        "One, which is God or Nature"
+      ],
+      [
+        "In the library",
+        "The Theodicy, the Monadology and the Discourse on Metaphysics",
+        "The Ethics, the Theologico-Political Treatise and On the Improvement of the Understanding"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "substance",
+        "title": "Substance",
+        "question": "Is there one substance, or many?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "ethics-baruch-spinoza",
+            "place": "Part I, Proposition 14, Corollary 1",
+            "text": "God is one, that is (by Def. vi.) only one substance can be granted in the universe, and that substance is absolutely infinite, as we have already indicated (in the note to Prop. x.)."
+          },
+          {
+            "side": 1,
+            "work": "ethics-baruch-spinoza",
+            "place": "Part I, Proposition 15",
+            "text": "Whatsoever is, is in God, and without God nothing can be, or be conceived."
+          },
+          {
+            "side": 0,
+            "work": "theodicy-essays-on-the-goodness-of-god-the-freedom-of-man-and-gottfried-wilhelm-leibniz",
+            "place": "Part 3, section 393",
+            "text": "That which does not act does not merit the name of substance. If the accidents are not distinct from the substances; if the created substance is a successive being, like movement; if it does not endure beyond a moment, and does not remain the same (during some stated portion of time) any more than its accidents; if it does not operate any more than a mathematical figure or a number: why shall one not say, with Spinoza, that God is the only substance, and that creatures are only accidents or modifications?"
+          },
+          {
+            "side": 0,
+            "work": "the-monadology-gottfried-wilhelm-leibniz",
+            "place": "Section 1",
+            "text": "The Monad, of which we shall here speak, is nothing but a simple substance, which enters into compounds. By ‘simple’ is meant ‘without parts.’"
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Leibniz names Spinoza and states his doctrine: God is the only substance, and creatures are modifications of it.",
+        "stake": "For Spinoza there is exactly one thing that exists in its own right, and everything else, each of us included, is a way that one thing is. Leibniz treats this as the conclusion you are forced to if created things do nothing of their own. His answer is that they do act, so each is a substance, and the world is made of countless simple ones."
+      },
+      {
+        "id": "gods-choice",
+        "title": "God’s choice",
+        "question": "Does God choose what to create?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "ethics-baruch-spinoza",
+            "place": "Part I, Proposition 32, Corollary 1",
+            "text": "Hence it follows, first, that God does not act according to freedom of the will."
+          },
+          {
+            "side": 1,
+            "work": "ethics-baruch-spinoza",
+            "place": "Part I, Proposition 17, note",
+            "text": "Moreover, I will show below, without the aid of this proposition, that neither intellect nor will appertain to God’s nature. I know that there are many who think that they can show, that supreme intellect and free will do appertain to God’s nature; for they say they know of nothing more perfect, which they can attribute to God, than that which is the highest perfection in ourselves."
+          },
+          {
+            "side": 0,
+            "work": "theodicy-essays-on-the-goodness-of-god-the-freedom-of-man-and-gottfried-wilhelm-leibniz",
+            "place": "Part 2, section 173",
+            "text": "Spinoza went further: he appears to have explicitly taught a blind necessity, having denied to the Author of Things understanding and will, and assuming that good and perfection relate to us only, and not to him."
+          },
+          {
+            "side": 0,
+            "work": "the-monadology-gottfried-wilhelm-leibniz",
+            "place": "Section 53",
+            "text": "Now, as in the Ideas of God there is an infinite number of possible universes, and as only one of them can be actual, there must be a sufficient reason for the choice of God, which leads Him to decide upon one rather than another."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Leibniz names Spinoza and reports this part of the Ethics accurately. “Went further” means further than Hobbes, whom he has just discussed.",
+        "stake": "Spinoza’s God does not survey options and pick one. Things follow from God’s nature the way a triangle’s properties follow from the triangle, and to imagine God deliberating is to imagine a large human being. Leibniz’s God has an understanding that holds every possible world and a will that picks the best of them. Without that, he thinks, there is nothing in God to praise."
+      },
+      {
+        "id": "necessity",
+        "title": "Necessity",
+        "question": "Could things have been otherwise?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "ethics-baruch-spinoza",
+            "place": "Part I, Proposition 29",
+            "text": "Nothing in the universe is contingent, but all things are conditioned to exist and operate in a particular manner by the necessity of the divine nature."
+          },
+          {
+            "side": 1,
+            "work": "ethics-baruch-spinoza",
+            "place": "Part I, Proposition 33",
+            "text": "Things could not have been brought into being by God in any manner or in any order different from that which has in fact obtained."
+          },
+          {
+            "side": 0,
+            "work": "theodicy-essays-on-the-goodness-of-god-the-freedom-of-man-and-gottfried-wilhelm-leibniz",
+            "place": "Part 2, section 173",
+            "text": "I do not think that a Spinozist will say that all the romances one can imagine exist actually now, or have existed, or will still exist in some place in the universe. Yet one cannot deny that romances such as those of Mademoiselle de Scudéry, or as Octavia, are possible."
+          },
+          {
+            "side": 0,
+            "work": "theodicy-essays-on-the-goodness-of-god-the-freedom-of-man-and-gottfried-wilhelm-leibniz",
+            "place": "Part 2, section 174",
+            "text": "Spinoza, moreover, sought a metaphysical necessity in events. He did not think that God was determined by his goodness and by his perfection (which this author treated as chimeras in relation to the universe), but by the necessity of his nature; just as the semicircle is bound to enclose only right angles, without either knowing or willing this."
+          },
+          {
+            "side": 0,
+            "work": "the-monadology-gottfried-wilhelm-leibniz",
+            "place": "Section 33",
+            "text": "There are also two kinds of truths, those of reasoning and those of fact. Truths of reasoning are necessary and their opposite is impossible: truths of fact are contingent and their opposite is possible."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Leibniz names Spinoza and his followers, and answers the claim that whatever does not happen is impossible.",
+        "stake": "Spinoza holds that nothing could have gone differently; we call a thing contingent only because we do not know its causes. Leibniz answers with novels. Their stories contain no contradiction, so they are possible, yet they never happened. So there are possible things that do not exist, and the actual world is one choice among many. It is certain, he says, but not necessary in the way geometry is."
+      },
+      {
+        "id": "purpose",
+        "title": "Purpose in nature",
+        "question": "Does nature show a purpose?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "ethics-baruch-spinoza",
+            "place": "Part I, Appendix",
+            "text": "There is no need to show at length, that nature has no particular goal in view, and that final causes are mere human figments."
+          },
+          {
+            "side": 1,
+            "work": "ethics-baruch-spinoza",
+            "place": "Part I, Appendix",
+            "text": "Further, this doctrine does away with the perfection of God: for, if God acts for an object, he necessarily desires something which he lacks."
+          },
+          {
+            "side": 0,
+            "work": "theodicy-essays-on-the-goodness-of-god-the-freedom-of-man-and-gottfried-wilhelm-leibniz",
+            "place": "Part 3, section 345",
+            "text": "They do not spring entirely from the principle of necessity, but rather from the principle of perfection and order; they are an effect of the choice and the wisdom of God. I can demonstrate these laws in divers ways, but must always assume something that is not of an absolutely geometrical necessity. Thus these admirable laws are wonderful evidence of an intelligent and free being, as opposed to the system of absolute and brute necessity, advocated by Strato or Spinoza."
+          },
+          {
+            "side": 0,
+            "work": "discourse-on-metaphysics-gottfried-wilhelm-leibniz",
+            "place": "Section 19",
+            "text": "I bring no accusation against our new philosophers who pretend to banish final causes from physics, but I am nevertheless obliged to avow that the consequences of such a banishment appear to me dangerous, especially when joined to that position which I refuted at the beginning of this treatise."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "The Theodicy names Spinoza. The Discourse, written in 1686, speaks only of “our new philosophers”. “They” in the first Leibniz passage are the laws of motion.",
+        "stake": "Spinoza thinks people read purposes into nature because they act for purposes themselves, and that a God who aimed at something would be a God who lacked something. Leibniz replies from physics. The laws of motion cannot be proved the way a theorem in geometry can, so they did not have to be as they are. They were picked because they are fitting, and that is the mark of a mind."
+      },
+      {
+        "id": "free-will",
+        "title": "Free will",
+        "question": "Are human beings free?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "ethics-baruch-spinoza",
+            "place": "Part II, Proposition 48",
+            "text": "In the mind there is no absolute or free will; but the mind is determined to wish this or that by a cause, which has also been determined by another cause, and this last by another cause, and so on to infinity."
+          },
+          {
+            "side": 1,
+            "work": "ethics-baruch-spinoza",
+            "place": "Part III, opening",
+            "text": "They appear to conceive man to be situated in nature as a kingdom within a kingdom: for they believe that he disturbs rather than follows nature’s order, that he has absolute control over his actions, and that he is determined solely by himself."
+          },
+          {
+            "side": 0,
+            "work": "theodicy-essays-on-the-goodness-of-god-the-freedom-of-man-and-gottfried-wilhelm-leibniz",
+            "place": "Part 3, section 372",
+            "text": "The dominion of God is with Spinoza nothing but the dominion of necessity, and of a blind necessity (as with Strato), whereby everything emanates from the divine nature, while no choice is left to God, and man’s choice does not exempt him from necessity."
+          },
+          {
+            "side": 0,
+            "work": "theodicy-essays-on-the-goodness-of-god-the-freedom-of-man-and-gottfried-wilhelm-leibniz",
+            "place": "Part 3, section 372",
+            "text": "Spinoza is right in opposing an absolute power of determination, that is, one without any grounds; it does not belong even to God."
+          },
+          {
+            "side": 0,
+            "work": "discourse-on-metaphysics-gottfried-wilhelm-leibniz",
+            "place": "Section 30",
+            "text": "Furthermore, by virtue of the decree which God has made that the will shall always seek the apparent good in certain particular respects (in regard to which this apparent good always has in it something of reality expressing or imitating God’s will), he, without at all necessitating our choice, determines it by that which appears most desirable."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Leibniz is answering the “kingdom within a kingdom” passage, which he cites from Spinoza’s Political Treatise. Spinoza uses the same phrase in the Ethics, quoted here.",
+        "stake": "They agree on more than Leibniz’s tone suggests. Both deny that the will can decide for no reason at all, and Leibniz says outright that Spinoza is right about that. The difference is what a reason does. For Spinoza a cause makes the act necessary. For Leibniz a reason inclines the will towards what looks best without forcing it, because the other choice stays possible."
+      }
+    ],
+    "debate": {
+      "first": "Baruch Spinoza",
+      "second": "Gottfried Wilhelm Leibniz",
+      "question": "Could the world have been different?"
+    },
+    "works": [
+      {
+        "slug": "theodicy-essays-on-the-goodness-of-god-the-freedom-of-man-and-gottfried-wilhelm-leibniz",
+        "side": 0,
+        "title": "Theodicy",
+        "translator": "E. M. Huggard",
+        "bookId": 17147
+      },
+      {
+        "slug": "the-monadology-gottfried-wilhelm-leibniz",
+        "side": 0,
+        "title": "The Monadology",
+        "translator": "Robert Latta",
+        "bookId": 9000014,
+        "audiobookId": "4367"
+      },
+      {
+        "slug": "discourse-on-metaphysics-gottfried-wilhelm-leibniz",
+        "side": 0,
+        "title": "Discourse on Metaphysics",
+        "translator": "George R. Montgomery",
+        "bookId": 9000015,
+        "audiobookId": "19298"
+      },
+      {
+        "slug": "ethics-baruch-spinoza",
+        "side": 1,
+        "title": "Ethics",
+        "translator": "R. H. M. Elwes",
+        "bookId": 3800,
+        "audiobookId": "3935"
+      }
+    ]
+  },
+  {
+    "slug": "thoreau-vs-emerson",
+    "title": "Thoreau vs Emerson",
+    "headline": "Thoreau vs Emerson: five differences, in their own words",
+    "description": "Emerson taught self-reliance and Thoreau went to the woods to live it. Where they part on nature, solitude, wealth and the state, in cited passages from free ebooks.",
+    "updated": "2026-12-29",
+    "audio": {"seconds": 526, "version": "cea23f5db032"},
+    "sides": [
+      {
+        "name": "Henry David Thoreau",
+        "handle": "SimpleLiving",
+        "life": "1817–1862",
+        "portrait": "/Images/Henry-David-Thoreau-Ill-small@3x.png",
+        "color": "lightGreen"
+      },
+      {
+        "name": "Ralph Waldo Emerson",
+        "handle": "transcendental",
+        "life": "1803–1882",
+        "portrait": "/Images/Ralph-Waldo-Emerson-Ill-small@3x.png",
+        "color": "lightPurple"
+      }
+    ],
+    "intro": [
+      "These two were friends and neighbours in Concord, Massachusetts, and they agreed on most things. Emerson was fourteen years older and already famous when Thoreau left college. Thoreau lived for a time in Emerson’s house, and built his cabin at Walden Pond on Emerson’s land.",
+      "So this page is about differences more than disagreements. Emerson stated an idea, and Thoreau took it further than Emerson was willing to go. Emerson said so himself in the sketch of Thoreau’s life he wrote after his friend’s death in 1862, which is quoted in four of the five sections. Thoreau’s view of Emerson comes from his private journal."
+    ],
+    "facts": [
+      [
+        "Born",
+        "Concord, Massachusetts",
+        "Boston, Massachusetts"
+      ],
+      [
+        "Studied at",
+        "Harvard College",
+        "Harvard College"
+      ],
+      [
+        "Earned a living as",
+        "Surveyor, pencil maker and handyman",
+        "Lecturer and essayist; a minister until 1832"
+      ],
+      [
+        "Best known for",
+        "Walden and Civil Disobedience",
+        "Nature and Self-Reliance"
+      ],
+      [
+        "In the library",
+        "Walden, Walking, The Maine Woods and the first volume of his Journal",
+        "Nature, both series of Essays and The Conduct of Life"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "nature",
+        "title": "Nature",
+        "question": "Is nature a sign of something else, or the thing itself?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "nature-ralph-waldo-emerson",
+            "place": "Chapter 4, Language",
+            "text": "The world is emblematic. Parts of speech are metaphors, because the whole of nature is a metaphor of the human mind."
+          },
+          {
+            "side": 1,
+            "work": "nature-ralph-waldo-emerson",
+            "place": "Chapter 1",
+            "text": "Standing on the bare ground,—my head bathed by the blithe air, and uplifted into infinite space,—all mean egotism vanishes. I become a transparent eye-ball; I am nothing; I see all; the currents of the Universal Being circulate through me; I am part or particle of God."
+          },
+          {
+            "side": 0,
+            "work": "walking-henry-david-thoreau",
+            "place": "opening",
+            "text": "I wish to speak a word for Nature, for absolute Freedom and Wildness, as contrasted with a freedom and culture merely civil,—to regard man as an inhabitant, or a part and parcel of Nature, rather than a member of society."
+          },
+          {
+            "side": 0,
+            "work": "walden-and-on-the-duty-of-civil-disobedience-henry-david-thoreau",
+            "place": "Solitude",
+            "text": "Shall I not have intelligence with the earth? Am I not partly leaves and vegetable mould myself?"
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Neither is answering the other here. Emerson’s book came out in 1836, when Thoreau was a student, and Thoreau read it then.",
+        "stake": "Emerson goes into the woods and looks through them. Nature for him is a language in which the mind reads itself, and at the best moments he disappears and only the seeing is left. Thoreau stays put. He wants to be counted as part of the place, made of the same leaves and soil, and he values the wild because it is not us."
+      },
+      {
+        "id": "solitude",
+        "title": "Solitude",
+        "question": "Can you keep your independence among other people?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "essays-first-series-ralph-waldo-emerson",
+            "place": "Self-Reliance",
+            "text": "It is easy in the world to live after the world’s opinion; it is easy in solitude to live after our own; but the great man is he who in the midst of the crowd keeps with perfect sweetness the independence of solitude."
+          },
+          {
+            "side": 0,
+            "work": "walden-and-on-the-duty-of-civil-disobedience-henry-david-thoreau",
+            "place": "Solitude",
+            "text": "I find it wholesome to be alone the greater part of the time. To be in company, even with the best, is soon wearisome and dissipating. I love to be alone. I never found the companion that was so companionable as solitude."
+          },
+          {
+            "side": 0,
+            "work": "walden-and-on-the-duty-of-civil-disobedience-henry-david-thoreau",
+            "place": "Where I Lived, and What I Lived For",
+            "text": "I went to the woods because I wished to live deliberately, to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived."
+          },
+          {
+            "side": 1,
+            "work": "excursions-henry-david-thoreau",
+            "place": "Biographical Sketch",
+            "text": "I think the severity of his ideal interfered to deprive him of a healthy sufficiency of human society."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "The last passage is Emerson’s judgment on Thoreau by name, written after his death. The first three were not written about each other.",
+        "stake": "Emerson’s test of self-reliance is to stay in company and remain your own person. Thoreau took the easier half, by Emerson’s account, and the more thorough one, by his own: he left, to find out what life was with the company removed. Emerson admired the result and still thought it cost his friend something he needed."
+      },
+      {
+        "id": "wealth",
+        "title": "Wealth",
+        "question": "Is it better to want little or to have much?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "walden-and-on-the-duty-of-civil-disobedience-henry-david-thoreau",
+            "place": "Where I Lived, and What I Lived For",
+            "text": "for a man is rich in proportion to the number of things which he can afford to let alone."
+          },
+          {
+            "side": 0,
+            "work": "walden-and-on-the-duty-of-civil-disobedience-henry-david-thoreau",
+            "place": "Economy",
+            "text": "In short, I am convinced, both by faith and experience, that to maintain one’s self on this earth is not a hardship but a pastime, if we will live simply and wisely; as the pursuits of the simpler nations are still the sports of the more artificial."
+          },
+          {
+            "side": 1,
+            "work": "the-conduct-of-life-ralph-waldo-emerson",
+            "place": "Wealth",
+            "text": "It is of no use to argue the wants down: the philosophers have laid the greatness of man in making his wants few; but will a man content himself with a hut and a handful of dried pease? He is born to be rich."
+          },
+          {
+            "side": 1,
+            "work": "excursions-henry-david-thoreau",
+            "place": "Biographical Sketch",
+            "text": "He chose to be rich by making his wants few, and supplying them himself."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Emerson’s sketch describes Thoreau’s choice by name. His essay on wealth, printed six years after Walden, names no one; the hut and the dried pease are suggestive, and that is all.",
+        "stake": "Thoreau counts wealth by subtraction: the fewer things you need, the freer you are, and a few weeks of work a year will cover it. Emerson respects that as one man’s choice and rejects it as a rule. People are meant to reach out and use the world, he says, and its tools, travel and arts are part of a full life."
+      },
+      {
+        "id": "the-state",
+        "title": "The state",
+        "question": "What should you do about a government you think is wrong?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "essays-second-series-ralph-waldo-emerson",
+            "place": "Politics",
+            "text": "Hence the less government we have the better,—the fewer laws, and the less confided power. The antidote to this abuse of formal Government is the influence of private character, the growth of the Individual;"
+          },
+          {
+            "side": 0,
+            "work": "on-the-duty-of-civil-disobedience-henry-david-thoreau",
+            "place": "opening paragraph",
+            "text": "Carried out, it finally amounts to this, which also I believe—“That government is best which governs not at all;” and when men are prepared for it, that will be the kind of government which they will have."
+          },
+          {
+            "side": 0,
+            "work": "on-the-duty-of-civil-disobedience-henry-david-thoreau",
+            "place": "mid-essay",
+            "text": "Under a government which imprisons any unjustly, the true place for a just man is also a prison."
+          },
+          {
+            "side": 1,
+            "work": "excursions-henry-david-thoreau",
+            "place": "Biographical Sketch",
+            "text": "In 1847, not approving some uses to which the public expenditure was applied, he refused to pay his town tax, and was put in jail. A friend paid the tax for him, and he was released."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Emerson’s essay is from 1844 and Thoreau’s from 1849; neither names the other. Emerson’s last passage reports what Thoreau did, without arguing against it.",
+        "stake": "On paper they are close: both want less government and both trust the individual conscience over the law. The difference is what follows. Emerson’s remedy is slow, the growth of character until the state is no longer needed. Thoreau’s is immediate: stop paying, and go to jail if that is where it leads. Emerson gives the year as 1847; the night in jail is usually dated to July 1846."
+      },
+      {
+        "id": "each-other",
+        "title": "Each on the other",
+        "question": "What did each think the other got wrong?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "excursions-henry-david-thoreau",
+            "place": "Biographical Sketch",
+            "text": "Had his genius been only contemplative, he had been fitted to his life, but with his energy and practical ability he seemed born for great enterprise and for command; and I so much regret the loss of his rare powers of action, that I cannot help counting it a fault in him that he had no ambition. Wanting this, instead of engineering for all America, he was the captain of a huckleberry party."
+          },
+          {
+            "side": 0,
+            "work": "walden-and-on-the-duty-of-civil-disobedience-henry-david-thoreau",
+            "place": "Conclusion",
+            "text": "Why should we be in such desperate haste to succeed, and in such desperate enterprises? If a man does not keep pace with his companions, perhaps it is because he hears a different drummer. Let him step to the music which he hears, however measured or far away."
+          },
+          {
+            "side": 0,
+            "work": "journal-01-1837-1846-the-writings-of-henry-david-thoreau-volume",
+            "place": "entries of 1845–1847, page 431",
+            "text": "Emerson again is a critic, poet, philosopher, with talent not so conspicuous, not so adequate to his task; but his field is still higher, his task more arduous."
+          },
+          {
+            "side": 0,
+            "work": "journal-01-1837-1846-the-writings-of-henry-david-thoreau-volume",
+            "place": "entries of 1845–1847, page 433",
+            "text": "Emerson does not consider things in respect to their essential utility, but an important partial and relative one, as works of art perhaps. His probes pass one side of their centre of gravity. His exaggeration is of a part, not of the whole."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Each names the other. Thoreau’s lines from Walden were printed eight years before Emerson’s sketch, so they answer the charge only in advance.",
+        "stake": "Emerson’s complaint is that a man who could have led anything chose to lead berry-picking parties. Thoreau had already said why the pace of other people’s success was not his to keep. His own complaint about Emerson is quieter and was never printed in his lifetime: Emerson looks at things for what they suggest, as one looks at art, and so misses their centre."
+      }
+    ],
+    "debate": {
+      "first": "Ralph Waldo Emerson",
+      "second": "Henry David Thoreau",
+      "question": "Do you have to leave society to be yourself?"
+    },
+    "works": [
+      {
+        "slug": "walden-and-on-the-duty-of-civil-disobedience-henry-david-thoreau",
+        "side": 0,
+        "title": "Walden",
+        "bookId": 205,
+        "audiobookId": "549"
+      },
+      {
+        "slug": "on-the-duty-of-civil-disobedience-henry-david-thoreau",
+        "side": 0,
+        "title": "On the Duty of Civil Disobedience",
+        "bookId": 71,
+        "audiobookId": "10188"
+      },
+      {
+        "slug": "walking-henry-david-thoreau",
+        "side": 0,
+        "title": "Walking",
+        "bookId": 1022,
+        "audiobookId": "1275"
+      },
+      {
+        "slug": "journal-01-1837-1846-the-writings-of-henry-david-thoreau-volume",
+        "side": 0,
+        "title": "Journal, volume 1",
+        "bookId": 57393,
+        "audiobookId": "18478"
+      },
+      {
+        "slug": "excursions-henry-david-thoreau",
+        "side": 0,
+        "title": "Excursions",
+        "bookId": 9846,
+        "audiobookId": "17968"
+      },
+      {
+        "slug": "nature-ralph-waldo-emerson",
+        "side": 1,
+        "title": "Nature",
+        "bookId": 29433,
+        "audiobookId": "3390"
+      },
+      {
+        "slug": "essays-first-series-ralph-waldo-emerson",
+        "side": 1,
+        "title": "Essays, First Series",
+        "bookId": 2944,
+        "audiobookId": "573"
+      },
+      {
+        "slug": "essays-second-series-ralph-waldo-emerson",
+        "side": 1,
+        "title": "Essays, Second Series",
+        "bookId": 2945,
+        "audiobookId": "3189"
+      },
+      {
+        "slug": "the-conduct-of-life-ralph-waldo-emerson",
+        "side": 1,
+        "title": "The Conduct of Life",
+        "bookId": 39827,
+        "audiobookId": "6674"
       }
     ]
   }

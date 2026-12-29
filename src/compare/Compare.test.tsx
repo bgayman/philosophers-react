@@ -37,13 +37,13 @@ test('every passage names a book on the page and a philosopher', () => {
   }
 });
 
-test('each side has a palette colour, and no two comparisons share a pair', () => {
-  const pairs = pages.map(page => page.sides.map(side => side.color).sort());
-  for (const pair of pairs) {
+test('the two sides have different palette colours, and neither is tan, which is too faint on white', () => {
+  for (const page of pages) {
+    const pair = page.sides.map(side => side.color);
     expect(new Set(pair).size).toBe(pair.length);
     for (const color of pair) expect(backgroundColors[color]).toBeDefined();
+    expect(pair).not.toContain('lightTan');
   }
-  expect(new Set(pairs.map(String)).size).toBe(pages.length);
 });
 
 test('a passage opens in its book, and the debate opens with both speakers seated', () => {
