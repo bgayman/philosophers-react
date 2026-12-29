@@ -20,6 +20,10 @@ export const scenes = [
     name: 'plato', title: 'You’re looking at the shadow of a page.', line: 'The real one is in the world of Forms.', home: 'Leave the cave',
     alt: 'Plato in a cave, pointing to the shadow of a page marked 404 on the wall. Outside, an olive tree stands in the sun.',
   },
+  {
+    name: 'sartre', title: 'No exit.', line: 'Hell is other people’s links.', home: 'Actually, there’s an exit',
+    alt: 'Jean-Paul Sartre glances at the rattling handle of door 404. The door stays shut under a No Exit sign.',
+  },
 ];
 
 // Question marks in the empty space: [across, down, size, turn]. On a wide window they stand either side, measured in
