@@ -280,6 +280,10 @@ const Library: React.FC = () => {
                 </button>
               </div>
             )}
+
+            <p className="library-notice">
+              Hosted texts and recordings are in the public domain in the United States. Readers outside the United States should check their local copyright laws before reading or downloading.
+            </p>
           </>
         )}
       </div>

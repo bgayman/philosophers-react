@@ -59,3 +59,7 @@ a.library-card { display: block; min-width: 0; color: var(--text-primary); text-
 }
 .library-work a:hover { background: var(--bg-hover); }
 .library-work strong { font-size: 1.1em; font-weight: 700; color: var(--text-primary); }
+.library-notice {
+  margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--border-subtle);
+  font-size: .8rem; line-height: 1.5; color: var(--text-muted); text-wrap: pretty;
+}
