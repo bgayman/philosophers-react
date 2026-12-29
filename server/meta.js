@@ -154,9 +154,17 @@ function isoDuration(seconds) {
   return `PT${mins ? `${mins}M` : ''}${secs || !mins ? `${secs}S` : ''}`;
 }
 
-/** The page listing every comparison (src/compare/Comparisons.tsx). */
+/** The years its two philosophers were born, the elder's first; those before year 1 are negative. */
+function births(page) {
+  return page.sides.map(({ life }) => Number(life.match(/\d+/)?.[0]) * (/BC/.test(life) ? -1 : 1)).sort((a, b) => a - b);
+}
+
+/** The page listing every comparison, oldest first (src/compare/Comparisons.tsx). */
 function allComparisonsMeta() {
-  const pages = loadComparisons();
+  const pages = [...loadComparisons()].sort((a, b) => {
+    const [x, y] = [births(a), births(b)];
+    return x[0] - y[0] || x[1] - y[1];
+  });
   const canonical = `${SITE}/search/compare`;
   const title = 'Philosophers compared, in their own words';
   const description = `${pages.map((page) => page.title).slice(0, 3).join(', ')}: what each of them wrote on the questions they disagree on. Every quotation is cited and opens in a free ebook.`;
@@ -380,6 +388,7 @@ const CORE_LINKS = [
   ['Wollstonecraft vs Burke', '/search/compare/wollstonecraft-vs-burke'],
   ['Marcus Aurelius vs Seneca', '/search/compare/marcus-aurelius-vs-seneca'],
   ['Jung vs Freud', '/search/compare/jung-vs-freud'],
+  ['Descartes vs Nietzsche', '/search/compare/descartes-vs-nietzsche'],
   ['Search Library & Quotes', '/search'],
   ['Free Philosophy API (No Key)', 'https://philosophersapi.com'],
   ['Remote MCP Server', 'https://philosophersapi.com/mcp'],

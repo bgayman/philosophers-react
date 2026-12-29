@@ -239,7 +239,7 @@ const Compare: React.FC = () => {
           <h2>Stage this debate</h2>
           <p>Philosophize writes a dialogue between the two on a question you choose. It is AI-generated, unlike the passages above.</p>
           <Link to={debateLink(page.debate)}>
-            <FontAwesomeIcon icon={faWandMagicSparkles} />{page.debate.first} and {page.debate.second} on “{page.debate.question}”
+            <FontAwesomeIcon icon={faWandMagicSparkles} />{page.debate.first} and {page.debate.second} on “{page.debate.question.replace(/“/g, '‘').replace(/”/g, '’')}”
           </Link>
         </section>
 

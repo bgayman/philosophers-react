@@ -2589,7 +2589,10 @@
     "headline": "Jung vs Freud: five disagreements, in their own words",
     "description": "Jung breaks with Freud over libido, childhood sexuality, the Oedipus complex, the causes of neurosis and dreams. Cited passages that open in free ebooks with audiobooks.",
     "updated": "2026-12-29",
-    "audio": {"seconds": 622, "version": "3679b79fe001"},
+    "audio": {
+      "seconds": 622,
+      "version": "3679b79fe001"
+    },
     "sides": [
       {
         "name": "Carl Jung",
@@ -2844,6 +2847,254 @@
         "title": "Collected Papers on Analytical Psychology",
         "bookId": 48225,
         "audiobookId": "15106"
+      }
+    ]
+  },
+  {
+    "slug": "descartes-vs-nietzsche",
+    "title": "Descartes vs Nietzsche",
+    "headline": "Descartes vs Nietzsche: five disagreements, in their own words",
+    "description": "Nietzsche takes apart “I think, therefore I am”, and with it Descartes on the self, truth, God and reason. Cited passages that open in free ebooks with audiobooks.",
+    "updated": "2026-12-29",
+    "audio": {"seconds": 515, "version": "d27fc5c65491"},
+    "sides": [
+      {
+        "name": "René Descartes",
+        "handle": "realReneDescartes",
+        "life": "1596–1650",
+        "portrait": "/Images/Rene-Descartes-Ill-small@3x.png",
+        "color": "lightBlue"
+      },
+      {
+        "name": "Friedrich Nietzsche",
+        "handle": "overman",
+        "life": "1844–1900",
+        "portrait": "/Images/Friedrich-Nietzsche-Ill-small@3x.png",
+        "color": "lightPink"
+      }
+    ],
+    "intro": [
+      "Descartes died in 1650, almost two centuries before Nietzsche was born, so the argument runs one way. Descartes set out to doubt everything and rebuild knowledge on one certainty: that he, a thinking thing, exists. Nietzsche goes back to that first step and asks what it quietly assumes.",
+      "Each section gives Descartes first and then Nietzsche, who names him in all five. The later critics of Descartes in the twentieth century took much of their case from these pages. Three of Nietzsche’s passages come from The Will to Power, which is not a book he published: it is a selection from his notebooks, arranged after his death."
+    ],
+    "facts": [
+      [
+        "Born",
+        "La Haye en Touraine, France",
+        "Röcken, in Prussian Saxony"
+      ],
+      [
+        "Trained as",
+        "Lawyer; then soldier and mathematician",
+        "Classical scholar; professor at Basel at twenty-four"
+      ],
+      [
+        "Wrote in",
+        "French and Latin",
+        "German"
+      ],
+      [
+        "Method",
+        "Doubt everything, keep what is certain",
+        "Ask what a belief is for, and who needs it"
+      ],
+      [
+        "In the library",
+        "The Discourse on Method, the Meditations and the Principles of Philosophy",
+        "Beyond Good and Evil, Thus Spake Zarathustra and many more"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "i-think",
+        "title": "I think, therefore I am",
+        "question": "Does “I think” prove that there is an “I”?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "discourse-on-the-method-of-rightly-conducting-ones-reason-and-rene-descartes",
+            "place": "Part IV",
+            "text": "But immediately upon this I observed that, whilst I thus wished to think that all was false, it was absolutely necessary that I, who thus thought, should be somewhat; and as I observed that this truth, I think, therefore I am (COGITO ERGO SUM), was so certain and of such evidence that no ground of doubt, however extravagant, could be alleged by the sceptics capable of shaking it, I concluded that I might, without scruple, accept it as the first principle of the philosophy of which I was in search."
+          },
+          {
+            "side": 1,
+            "work": "the-will-to-power-an-attempted-transvaluation-of-all-values-friedrich-nietzsche-52915",
+            "place": "Section 484",
+            "text": "“Something is thought, therefore there is something that thinks”: this is what Descartes’ argument amounts to. But this is tantamount to considering our belief in the notion “substance” as an “a priori” truth:—that there must be something “that thinks” when we think, is merely a formulation of a grammatical custom which sets an agent to every action."
+          },
+          {
+            "side": 1,
+            "work": "beyond-good-and-evil-friedrich-nietzsche",
+            "place": "Section 17",
+            "text": "With regard to the superstitions of logicians, I shall never tire of emphasizing a small, terse fact, which is unwillingly recognized by these credulous minds—namely, that a thought comes when “it” wishes, and not when “I” wish; so that it is a PERVERSION of the facts of the case to say that the subject “I” is the condition of the predicate “think.”"
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "The notebook entry names Descartes and restates his argument. The passage from Beyond Good and Evil makes the same point without naming him.",
+        "stake": "Descartes thinks he has found the one thing doubt cannot touch. Nietzsche says the doubt stopped a step too soon. All that is given is that thinking is going on. That there is an “I” doing it is added by grammar, which wants a subject for every verb, and Descartes took a habit of language for a fact about the world."
+      },
+      {
+        "id": "the-self",
+        "title": "Mind and body",
+        "question": "Is the self a mind, apart from the body?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "meditations-on-first-philosophy-rene-descartes",
+            "place": "Meditation II, section 6",
+            "text": "I am therefore, precisely speaking, only a thinking thing, that is, a mind (mens sive animus), understanding, or reason, terms whose signification was before unknown to me. I am, however, a real thing, and really existent; but what thing? The answer was, a thinking thing."
+          },
+          {
+            "side": 1,
+            "work": "the-antichrist-friedrich-nietzsche",
+            "place": "Section 14",
+            "text": "As regards the lower animals, it was Descartes who first had the really admirable daring to describe them as machina; the whole of our physiology is directed toward proving the truth of this doctrine. Moreover, it is illogical to set man apart, as Descartes did: what we know of man today is limited precisely by the extent to which we have regarded him, too, as a machine."
+          },
+          {
+            "side": 1,
+            "work": "thus-spake-zarathustra-a-book-for-all-and-none-friedrich-nietzsche",
+            "place": "Part I, The Despisers of the Body",
+            "text": "“Body am I entirely, and nothing more; and soul is only the name of something in the body.”"
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Nietzsche praises Descartes for treating animals as machines, then faults him for stopping at man. The line from Zarathustra does not name him.",
+        "stake": "For Descartes the body is a machine and the self is something else: a mind that could exist without it. Nietzsche accepts the first half and applies it to people too. What we call mind or soul is, for him, one of the body’s instruments, and not the owner of the body."
+      },
+      {
+        "id": "truth",
+        "title": "Clear and distinct ideas",
+        "question": "Is what we see clearly therefore true?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "meditations-on-first-philosophy-rene-descartes",
+            "place": "Meditation III, section 2",
+            "text": "In this first knowledge, doubtless, there is nothing that gives me assurance of its truth except the clear and distinct perception of what I affirm, which would not indeed be sufficient to give me the assurance that what I say is true, if it could ever happen that anything I thus clearly and distinctly perceived should prove false; and accordingly it seems to me that I may now take as a general rule, that all that is very clearly and distinctly apprehended (conceived) is true."
+          },
+          {
+            "side": 1,
+            "work": "the-will-to-power-an-attempted-transvaluation-of-all-values-friedrich-nietzsche-52915",
+            "place": "Section 533",
+            "text": "Whence comes the knowledge that the real nature of things stands in this relation to our intellect? Could it not be otherwise? Could it not be this, that the hypothesis which gives the intellect the greatest feeling of power and security, is preferred, valued, and marked as true—The intellect sets its freest and strongest faculty and ability as the criterion of what is most valuable, consequently of what is true...."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "The note opens by quoting Descartes’ rule in Latin, with his name beside it.",
+        "stake": "Descartes takes the clearness of the “I think” as his test and applies it everywhere: whatever is as clear as that is true. Nietzsche asks why the world should be obliged to suit our minds. An idea may feel clear because it makes us feel safe and capable, and that is a fact about us."
+      },
+      {
+        "id": "god",
+        "title": "God",
+        "question": "What guarantees that our minds can be trusted?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "meditations-on-first-philosophy-rene-descartes",
+            "place": "Meditation IV, section 3",
+            "text": "In the next place, I am conscious that I possess a certain faculty of judging [or discerning truth from error], which I doubtless received from God, along with whatever else is mine; and since it is impossible that he should will to deceive me, it is likewise certain that he has not given me a faculty that will ever lead me into error, provided I use it aright."
+          },
+          {
+            "side": 1,
+            "work": "the-will-to-power-an-attempted-transvaluation-of-all-values-friedrich-nietzsche",
+            "place": "Section 436",
+            "text": "Even Descartes had a notion of the fact that, according to a thoroughly Christian and moral attitude of mind, which includes a belief in a good God as the Creator of all things, the truthfulness of God guarantees the judgments of our senses for us. But for this religious sanction and warrant of our senses and our reason, whence should we obtain our right to trust in existence?"
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Nietzsche names Descartes and describes this step of the Meditations accurately.",
+        "stake": "Here Nietzsche half agrees. Descartes saw that reason cannot vouch for itself, and called on a God who does not deceive. Nietzsche thinks that was the honest move, and that it leaves anyone who has given up that God with no warrant at all. The words in square brackets in Descartes’ passage were added in the French edition."
+      },
+      {
+        "id": "reason",
+        "title": "Reason",
+        "question": "Should reason be the only authority?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "discourse-on-the-method-of-rightly-conducting-ones-reason-and-rene-descartes",
+            "place": "Part II",
+            "text": "The first was never to accept anything for true which I did not clearly know to be such; that is to say, carefully to avoid precipitancy and prejudice, and to comprise nothing more in my judgement than what was presented to my mind so clearly and distinctly as to exclude all ground of doubt."
+          },
+          {
+            "side": 1,
+            "work": "beyond-good-and-evil-friedrich-nietzsche",
+            "place": "Section 191",
+            "text": "Unless one should make an exception in the case of Descartes, the father of rationalism (and consequently the grandfather of the Revolution), who recognized only the authority of reason: but reason is only a tool, and Descartes was superficial."
+          },
+          {
+            "side": 1,
+            "work": "beyond-good-and-evil-friedrich-nietzsche",
+            "place": "Section 3",
+            "text": "Having kept a sharp eye on philosophers, and having read between their lines long enough, I now say to myself that the greater part of conscious thinking must be counted among the instinctive functions, and it is so even in the case of philosophical thinking; one has here to learn anew, as one learned anew about heredity and “innateness.”"
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "“Descartes was superficial” is Nietzsche’s verdict by name. The second passage is his general claim about philosophers.",
+        "stake": "Descartes’ first rule is to accept nothing that reason has not cleared. Nietzsche’s reply is that reason is not a judge standing above our drives. It works for them, and a philosopher’s arguments usually arrive at what he already wanted. Descartes’ “The first” refers to the first of his four rules of method."
+      }
+    ],
+    "debate": {
+      "first": "René Descartes",
+      "second": "Friedrich Nietzsche",
+      "question": "Does “I think” prove that I exist?"
+    },
+    "works": [
+      {
+        "slug": "discourse-on-the-method-of-rightly-conducting-ones-reason-and-rene-descartes",
+        "side": 0,
+        "title": "Discourse on the Method",
+        "translator": "John Veitch",
+        "bookId": 59,
+        "audiobookId": "269"
+      },
+      {
+        "slug": "meditations-on-first-philosophy-rene-descartes",
+        "side": 0,
+        "title": "Meditations on First Philosophy",
+        "translator": "John Veitch",
+        "bookId": 9000001,
+        "audiobookId": "1502"
+      },
+      {
+        "slug": "beyond-good-and-evil-friedrich-nietzsche",
+        "side": 1,
+        "title": "Beyond Good and Evil",
+        "translator": "Helen Zimmern",
+        "bookId": 4363,
+        "audiobookId": "152"
+      },
+      {
+        "slug": "the-will-to-power-an-attempted-transvaluation-of-all-values-friedrich-nietzsche-52915",
+        "side": 1,
+        "title": "The Will to Power, Books III and IV",
+        "translator": "Anthony M. Ludovici",
+        "bookId": 52915,
+        "audiobookId": "9100011"
+      },
+      {
+        "slug": "the-will-to-power-an-attempted-transvaluation-of-all-values-friedrich-nietzsche",
+        "side": 1,
+        "title": "The Will to Power, Books I and II",
+        "translator": "Anthony M. Ludovici",
+        "bookId": 52914,
+        "audiobookId": "9100004"
+      },
+      {
+        "slug": "the-antichrist-friedrich-nietzsche",
+        "side": 1,
+        "title": "The Antichrist",
+        "translator": "H. L. Mencken",
+        "bookId": 19322,
+        "audiobookId": "498"
+      },
+      {
+        "slug": "thus-spake-zarathustra-a-book-for-all-and-none-friedrich-nietzsche",
+        "side": 1,
+        "title": "Thus Spake Zarathustra",
+        "translator": "Thomas Common",
+        "bookId": 1998,
+        "audiobookId": "509"
       }
     ]
   }

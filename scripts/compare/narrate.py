@@ -23,7 +23,8 @@ SPOKEN = {'warre': 'war', 'continuall': 'continual', 'feare': 'fear', 'poore': '
           'principall': 'principal', 'lawes': 'laws', 'againe': 'again', 'deale': 'deal', 'griefe': 'grief', 'himselfe': 'himself',
           'my selfe': 'myself', 'signes': 'signs', 'dommage': 'damage', 'pitty': 'pity', 'speake': 'speak', 'mortall': 'mortal',
           'immortall': 'immortal', 'wee': 'we', 'temporall': 'temporal', 'spirituall': 'spiritual', 'lawfull': 'lawful',
-          'magna charta': 'Magna Carta', 'œdipus': 'Oedipus'}
+          'magna charta': 'Magna Carta', 'œdipus': 'Oedipus',
+          'cogito ergo sum': 'cogito ergo sum'}
 
 
 def place(text):
@@ -63,6 +64,8 @@ HEARD = {'the disagreements below are': 'the disagreements here are', 'Summa The
          '(Book V, section 29)': '(book 5, section 29)',
          'Jung’s “He” is Freud, named two sentences earlier.': 'Jung is speaking of Freud, whom he names two sentences earlier.',
          'Everything else on this page follows': 'Everything else here follows', '(A. Maeder)': '(Alphonse Maeder)',
+         'The Will to Power, Books III and IV,': 'The Will to Power,', 'The Will to Power, Books I and II,': 'The Will to Power,',
+         'The words in square brackets in Descartes’ passage were': 'The words “or discerning truth from error”, in Descartes’ passage, were',
          'So every section below is': 'So every section here is', ' (Works, volume 3)': '', ' (Works, volume 1)': '',
          'so no section below is': 'so no section here is',
          'Each section below sets': 'Each section sets', 'The bracketed “Plato” is': 'The name “Plato” there is',

@@ -167,6 +167,12 @@ test('the page of all comparisons links to each one', () => {
   for (const slug of compareSlugs()) assert.ok(meta.bodyHTML.includes(`href="/search/compare/${slug}"`), slug);
 });
 
+test('the page of all comparisons goes by when the elder philosopher was born', () => {
+  const listed = [...staticMetaFor('/search/compare').bodyHTML.matchAll(/href="\/search\/compare\/([^"]+)"/g)].map((match) => match[1]);
+  const early = ['plato-vs-aristotle', 'marcus-aurelius-vs-seneca', 'augustine-vs-aquinas', 'hobbes-vs-locke', 'hobbes-vs-rousseau', 'descartes-vs-nietzsche', 'hume-vs-kant'];
+  assert.deepStrictEqual(listed.filter((slug) => early.includes(slug)), early);
+});
+
 test('every comparison is shared with its own card and a short title', () => {
   const { compareSlugs } = require('./meta');
   for (const slug of compareSlugs()) {

@@ -56,6 +56,14 @@ test('a passage opens in its book, and the debate opens with both speakers seate
   expect(debateLink(pages[0].debate)).toBe('/philosophize?first=Plato&second=Aristotle&q=Is+there+one+Good+behind+every+good+thing%3F');
 });
 
+test('all comparisons are listed by when the elder philosopher was born', () => {
+  open('/search/compare');
+  const listed = screen.getAllByRole('link').map(link => link.getAttribute('href')!.split('/compare/')[1]);
+  const early = ['plato-vs-aristotle', 'marcus-aurelius-vs-seneca', 'augustine-vs-aquinas', 'hobbes-vs-locke', 'hobbes-vs-rousseau', 'descartes-vs-nietzsche', 'hume-vs-kant'];
+  expect(listed.filter(slug => early.includes(slug))).toEqual(early);
+  expect(listed.filter(Boolean)).toHaveLength(pages.length);
+});
+
 test('an unknown address says so', () => {
   open('/search/compare/nobody-vs-no-one');
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Diogenes looked everywhere.');
@@ -75,7 +83,7 @@ test('Explore shows two comparisons at most, and View all shows every one', () =
   const shown = () => screen.getAllByRole('link').map(link => link.getAttribute('href')).filter(href => href?.startsWith('/search/compare/'));
   expect(shown()).toEqual(pages.slice(0, 2).map(page => `/search/compare/${page.slug}`));
   fireEvent.click(screen.getByRole('link', { name: 'View all' }));
-  expect(shown()).toEqual(pages.map(page => `/search/compare/${page.slug}`));
+  expect(shown().sort()).toEqual(pages.map(page => `/search/compare/${page.slug}`).sort());
 });
 
 test('Listen plays at the chosen speed and stops an audiobook', () => {
