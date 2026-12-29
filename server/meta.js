@@ -375,6 +375,7 @@ const CORE_LINKS = [
   ['Bentham vs Mill', '/search/compare/bentham-vs-mill'],
   ['Hobbes vs Rousseau', '/search/compare/hobbes-vs-rousseau'],
   ['Marx vs Adam Smith', '/search/compare/marx-vs-adam-smith'],
+  ['Wollstonecraft vs Burke', '/search/compare/wollstonecraft-vs-burke'],
   ['Search Library & Quotes', '/search'],
   ['Free Philosophy API (No Key)', 'https://philosophersapi.com'],
   ['Remote MCP Server', 'https://philosophersapi.com/mcp'],

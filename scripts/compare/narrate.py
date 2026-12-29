@@ -22,12 +22,13 @@ SPOKEN = {'warre': 'war', 'continuall': 'continual', 'feare': 'fear', 'poore': '
           'male-factor': 'malefactor', 'transferre': 'transfer', 'common-wealth': 'commonwealth', 'common-wealths': 'commonwealths',
           'principall': 'principal', 'lawes': 'laws', 'againe': 'again', 'deale': 'deal', 'griefe': 'grief', 'himselfe': 'himself',
           'my selfe': 'myself', 'signes': 'signs', 'dommage': 'damage', 'pitty': 'pity', 'speake': 'speak', 'mortall': 'mortal',
-          'immortall': 'immortal', 'wee': 'we', 'temporall': 'temporal', 'spirituall': 'spiritual', 'lawfull': 'lawful'}
+          'immortall': 'immortal', 'wee': 'we', 'temporall': 'temporal', 'spirituall': 'spiritual', 'lawfull': 'lawful',
+          'magna charta': 'Magna Carta'}
 
 
 def place(text):
     """'Book II, chapter 19, 100a' as it is said aloud: 'book 2, chapter 19'. Page references are left to the page."""
-    parts = [p for p in text.split(', ') if not re.match(r'\d', p)]
+    parts = [p for p in text.split(', ') if not re.match(r'(page )?\d', p)]
     parts = [re.sub(r'\b[IVX]+\b', lambda m: str(ROMAN[m[0]]), p) for p in parts]
     # A named chapter ('Skirmishes in a War with the Age') keeps its capital.
     said = ', '.join(p if re.search(r' [A-Z]', p) else p[0].lower() + p[1:] for p in parts)
@@ -38,7 +39,7 @@ def quoted(text):
     text = re.sub(r'\[i\. ?e\. ([^\]]*?),?\]', r', that is, \1,', text).replace(' , that', ', that')
     text = text.replace('[', '').replace(']', '')
     for old, new in SPOKEN.items():
-        text = re.sub(rf'\b{old}\b', lambda m: new.capitalize() if m[0][0].isupper() else new, text, flags=re.I)
+        text = re.sub(rf'\b{old}\b', lambda m: new[0].upper() + new[1:] if m[0][0].isupper() else new, text, flags=re.I)
     text = re.sub(r'\bviz\.', 'namely', text)
     text = re.sub(r'\b[A-Z]{4,}\b', lambda m: m[0].lower(), text)  # capitals for stress, which the voice might spell out
     text = text.replace(', II. 495”', '”').replace(', II. 495—', '—').replace('attachment In this', 'attachment. In this').replace('(—who', '(who')
@@ -58,6 +59,7 @@ HEARD = {'the disagreements below are': 'the disagreements here are', 'Summa The
          'Capital, Volume I,': 'Capital, Volume 1,', 'it is printed at the end of this volume': 'it is printed at the end of that book',
          'A Contribution to the Critique of Political Economy, Introduction to the Critique of Political Economy, section 1.':
          'A Contribution to the Critique of Political Economy, the Introduction, section 1.',
+         'So every section below is': 'So every section here is', ' (Works, volume 3)': '', ' (Works, volume 1)': '',
          'so no section below is': 'so no section here is',
          'Each section below sets': 'Each section sets', 'The bracketed “Plato” is': 'The name “Plato” there is',
          'The “he” is Hume, named in the sentence before.': 'Kant is speaking of Hume, whom he names in the sentence before.'}

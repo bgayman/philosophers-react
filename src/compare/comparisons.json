@@ -2103,5 +2103,236 @@
         "audiobookId": "16029"
       }
     ]
+  },
+  {
+    "slug": "wollstonecraft-vs-burke",
+    "title": "Wollstonecraft vs Burke",
+    "headline": "Wollstonecraft vs Burke: five disagreements, in their own words",
+    "description": "Mary Wollstonecraft answers Burke’s Reflections on the Revolution in France on rights, tradition, the poor, chivalry and women. Cited passages that open in free ebooks with audiobooks.",
+    "updated": "2026-12-28",
+    "audio": {"seconds": 609, "version": "ef20c3c2708e"},
+    "sides": [
+      {
+        "name": "Mary Wollstonecraft",
+        "handle": "wollstonecraft",
+        "life": "1759–1797",
+        "portrait": "/Images/Mary-Wollstonecraft-Ill-small@3x.png",
+        "color": "lightGreen"
+      },
+      {
+        "name": "Edmund Burke",
+        "handle": "eBurke",
+        "life": "1729–1797",
+        "portrait": "/Images/Edmund-Burke-Ill-small@3x.png",
+        "color": "lightBlue"
+      }
+    ],
+    "intro": [
+      "Burke published his Reflections on the Revolution in France on 1 November 1790. Wollstonecraft’s answer, A Vindication of the Rights of Men, was on sale before the month was out. It is a letter addressed to him, and it was the first of many replies; Thomas Paine’s Rights of Man came a few months later.",
+      "So every section below is a direct reply, but only in one direction. Burke never answered her. Each section gives his passage first and then hers. Burke was sixty-one and the most famous speaker in Parliament. Wollstonecraft was thirty-one, earning her living as a reviewer and translator, and her first edition carried no name."
+    ],
+    "facts": [
+      [
+        "Born",
+        "Spitalfields, London",
+        "Dublin"
+      ],
+      [
+        "Earned a living as",
+        "Governess, schoolteacher, then reviewer and translator",
+        "Member of Parliament for almost thirty years"
+      ],
+      [
+        "On the French Revolution",
+        "For it; went to Paris in 1792 and wrote its history",
+        "Against it, from its first year"
+      ],
+      [
+        "Book in this dispute",
+        "A Vindication of the Rights of Men, 1790",
+        "Reflections on the Revolution in France, 1790"
+      ],
+      [
+        "Also known for",
+        "A Vindication of the Rights of Woman, 1792",
+        "A Philosophical Enquiry into the Sublime and Beautiful, 1757"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "rights",
+        "title": "Rights",
+        "question": "Are our rights inherited, or are we born with them?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "the-works-of-the-right-honourable-edmund-burke-vol-03-of-12",
+            "place": "page 274",
+            "text": "You will observe, that, from Magna Charta to the Declaration of Right, it has been the uniform policy of our Constitution to claim and assert our liberties as an entailed inheritance derived to us from our forefathers, and to be transmitted to our posterity,—as an estate specially belonging to the people of this kingdom, without any reference whatever to any other more general or prior right."
+          },
+          {
+            "side": 0,
+            "work": "a-vindication-of-the-rights-of-men-in-a-letter-to-the-right-mary-wollstonecraft",
+            "place": "page 7",
+            "text": "The birthright of man, to give you, Sir, a short definition of this disputed right, is such a degree of liberty, civil and religious, as is compatible with the liberty of every other individual with whom he is united in a social compact, and the continued existence of that compact."
+          },
+          {
+            "side": 0,
+            "work": "a-vindication-of-the-rights-of-men-in-a-letter-to-the-right-mary-wollstonecraft",
+            "place": "page 23",
+            "text": "Allowing his servile reverence for antiquity, and prudent attention to self-interest, to have the force which he insists on, the slave trade ought never to be abolished; and, because our ignorant forefathers, not understanding the native dignity of man, sanctioned a traffic that outrages every suggestion of reason and religion, we are to submit to the inhuman custom, and term an atrocious insult to humanity the love of our country, and a proper submission to the laws by which our property is secured."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Her definition is addressed to him: “to give you, Sir”. The second passage speaks of “Mr. Burke” in the sentence before.",
+        "stake": "Burke says the English hold their liberties as a family holds an estate: handed down, and safer for it than any right claimed from first principles. Wollstonecraft answers that a right resting on what our forefathers did is only as good as they were, and they sanctioned the slave trade. In fairness, Burke was no friend of that trade. He had drafted a plan to end it ten years earlier."
+      },
+      {
+        "id": "tradition",
+        "title": "Tradition",
+        "question": "Should we trust old feelings over our own reason?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "the-works-of-the-right-honourable-edmund-burke-vol-03-of-12",
+            "place": "page 345",
+            "text": "In England we have not yet been completely embowelled of our natural entrails: we still feel within us, and we cherish and cultivate, those inbred sentiments which are the faithful guardians, the active monitors of our duty, the true supporters of all liberal and manly morals."
+          },
+          {
+            "side": 1,
+            "work": "the-works-of-the-right-honourable-edmund-burke-vol-03-of-12",
+            "place": "page 346",
+            "text": "You see, Sir, that in this enlightened age I am bold enough to confess that we are generally men of untaught feelings: that, instead of casting away all our old prejudices, we cherish them to a very considerable degree; and, to take more shame to ourselves, we cherish them because they are prejudices; and the longer they have lasted, and the more generally they have prevailed, the more we cherish them. We are afraid to put men to live and trade each on his own private stock of reason; because we suspect that the stock in each man is small, and that the individuals would do better to avail themselves of the general bank and capital of nations and of ages."
+          },
+          {
+            "side": 0,
+            "work": "a-vindication-of-the-rights-of-men-in-a-letter-to-the-right-mary-wollstonecraft",
+            "place": "page 74",
+            "text": "What do you mean by inbred sentiments? From whence do they come? How were they bred? Are they the brood of folly, which swarm like the insects on the banks of the Nile, when mud and putrefaction have enriched the languid soil? Were these inbred sentiments faithful guardians of our duty when the church was an asylum for murderers, and men worshipped bread as a God? when slavery was authorized by law to fasten her fangs on human flesh, and the iron eat into the very soul?"
+          },
+          {
+            "side": 0,
+            "work": "a-vindication-of-the-rights-of-men-in-a-letter-to-the-right-mary-wollstonecraft",
+            "place": "page 10",
+            "text": "These are gothic notions of beauty—the ivy is beautiful, but, when it insidiously destroys the trunk from which it receives support, who would not grub it up?"
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "She quotes his sentence about inbred sentiments in full, with a page reference, and then asks her questions.",
+        "stake": "By “prejudice” Burke means a judgment we hold before reasoning about it, and he thinks the old ones carry more wisdom than any one person can work out alone. Wollstonecraft asks where such feelings come from. If they are taught, they can be taught wrongly, and the same feelings once defended slavery and persecution."
+      },
+      {
+        "id": "the-poor",
+        "title": "The poor",
+        "question": "What are the poor owed?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "the-works-of-the-right-honourable-edmund-burke-vol-03-of-12",
+            "place": "page 558",
+            "text": "The body of the people must not find the principles of natural subordination by art rooted out of their minds. They must respect that property of which they cannot partake. They must labor to obtain what by labor can be obtained; and when they find, as they commonly do, the success disproportioned to the endeavor, they must be taught their consolation in the final proportions of eternal justice."
+          },
+          {
+            "side": 0,
+            "work": "a-vindication-of-the-rights-of-men-in-a-letter-to-the-right-mary-wollstonecraft",
+            "place": "page 144",
+            "text": "This is contemptible hard-hearted sophistry, in the specious form of humility, and submission to the will of Heaven.—It is, Sir, possible to render the poor happier in this world, without depriving them of the consolation which you gratuitously grant them in the next. They have a right to more comfort than they at present enjoy; and more comfort might be afforded them, without encroaching on the pleasures of the rich: not now waiting to enquire whether the rich have any right to exclusive pleasures."
+          },
+          {
+            "side": 0,
+            "work": "a-vindication-of-the-rights-of-men-in-a-letter-to-the-right-mary-wollstonecraft",
+            "place": "page 146",
+            "text": "It is not by squandering alms that the poor can be relieved, or improved—it is the fostering sun of kindness, the wisdom that finds them employments calculated to give them habits of virtue, that meliorates their condition."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "She copies out his paragraph, says it struck her “as breathing the most tyrannic spirit”, and answers it in the next sentence.",
+        "stake": "Burke’s point is about public order: people work and save only where property is safe, so the poor must respect what they cannot share, and look to heaven for the balance. Wollstonecraft accepts the heaven and rejects the conclusion. She proposes large estates broken into small farms, and work found for those who have none."
+      },
+      {
+        "id": "chivalry",
+        "title": "Chivalry",
+        "question": "Whose suffering should move us?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "the-works-of-the-right-honourable-edmund-burke-vol-03-of-12",
+            "place": "page 331",
+            "text": "I thought ten thousand swords must have leaped from their scabbards to avenge even a look that threatened her with insult. But the age of chivalry is gone. That of sophisters, economists, and calculators has succeeded; and the glory of Europe is extinguished forever."
+          },
+          {
+            "side": 0,
+            "work": "a-vindication-of-the-rights-of-men-in-a-letter-to-the-right-mary-wollstonecraft",
+            "place": "page 26",
+            "text": "Misery, to reach your heart, I perceive, must have its cap and bells; your tears are reserved, very naturally considering your character, for the declamation of the theatre, or for the downfall of queens, whose rank alters the nature of folly, and throws a graceful veil over vices that degrade humanity; whilst the distress of many industrious mothers, whose helpmates have been torn from them, and the hungry cry of helpless babes, were vulgar sorrows that could not move your commiseration, though they might extort an alms."
+          },
+          {
+            "side": 0,
+            "work": "a-vindication-of-the-rights-of-men-in-a-letter-to-the-right-mary-wollstonecraft",
+            "place": "page 64",
+            "text": "Whether the glory of Europe is set, I shall not now enquire; but probably the spirit of romance and chivalry is in the wane; and reason will gain by its extinction."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "“The glory of Europe” is his phrase, and she returns it to him.",
+        "stake": "Burke is writing about Marie Antoinette, whom he had seen at Versailles years before, and about the night in October 1789 when a crowd broke into her rooms. For him the loss is a code of honour that softened power. The helpmates in Wollstonecraft’s answer, “torn from” their families, are men seized for the navy by press gangs. Her charge is that he weeps for a queen and not for them."
+      },
+      {
+        "id": "women",
+        "title": "Women",
+        "question": "Is weakness part of a woman’s beauty?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "the-works-of-the-right-honourable-edmund-burke-vol-01-of-12",
+            "place": "part 3, section 9",
+            "text": "But in these, so far is perfection, considered as such, from being the cause of beauty; that this quality, where it is highest, in the female sex, almost always carries with it an idea of weakness and imperfection. Women are very sensible of this; for which reason they learn to lisp, to totter in their walk, to counterfeit weakness, and even sickness. In all this they are guided by nature."
+          },
+          {
+            "side": 0,
+            "work": "a-vindication-of-the-rights-of-men-in-a-letter-to-the-right-mary-wollstonecraft",
+            "place": "page 112",
+            "text": "You may have convinced them that littleness and weakness are the very essence of beauty; and that the Supreme Being, in giving women beauty in the most supereminent degree, seemed to command them, by the powerful voice of Nature, not to cultivate the moral virtues that might chance to excite respect, and interfere with the pleasing sensations they were created to inspire."
+          },
+          {
+            "side": 0,
+            "work": "a-vindication-of-the-rights-of-men-in-a-letter-to-the-right-mary-wollstonecraft",
+            "place": "page 114",
+            "text": "If beautiful weakness be interwoven in a woman’s frame, if the chief business of her life be (as you insinuate) to inspire love, and Nature has made an eternal distinction between the qualities that dignify a rational being and this animal perfection, her duty and happiness in this life must clash with any preparation for a more exalted state."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "She names his Enquiry in the sentence before and quotes “learn to lisp, to totter in their walk” from it. Burke’s book was thirty-three years old by then.",
+        "stake": "Burke’s “these” are the things we see; he is writing about taste, and says we love what is small and delicate, not what is perfect. Wollstonecraft takes it as a rule for how women are raised. If being loved means seeming weak, women are being told to choose between being loved and being good. Two years later she made that the argument of A Vindication of the Rights of Woman."
+      }
+    ],
+    "debate": {
+      "first": "Edmund Burke",
+      "second": "Mary Wollstonecraft",
+      "question": "Should we trust tradition over our own reason?"
+    },
+    "works": [
+      {
+        "slug": "the-works-of-the-right-honourable-edmund-burke-vol-03-of-12",
+        "side": 1,
+        "title": "Reflections on the Revolution in France (Works, volume 3)",
+        "bookId": 15679,
+        "audiobookId": "6727"
+      },
+      {
+        "slug": "a-vindication-of-the-rights-of-men-in-a-letter-to-the-right-mary-wollstonecraft",
+        "side": 0,
+        "title": "A Vindication of the Rights of Men",
+        "bookId": 62757,
+        "audiobookId": "15476"
+      },
+      {
+        "slug": "the-works-of-the-right-honourable-edmund-burke-vol-01-of-12",
+        "side": 1,
+        "title": "The Sublime and Beautiful (Works, volume 1)",
+        "bookId": 15043,
+        "audiobookId": "13798"
+      }
+    ]
   }
 ]

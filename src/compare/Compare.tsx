@@ -17,7 +17,7 @@ const API_BASE = 'https://philosophersapi.com';
 // (server/meta.js). Every passage is quoted as its book in the library prints it.
 interface Side { name: string; handle: string; life: string; portrait: string; color: keyof typeof backgroundColors }
 /** Keeps "part 2" or "section VII" on one line. */
-const keepNumbers = (text: string) => text.replace(/ (?=(\d+|[IVX]+(-[IVX]+)?)(,|$))/g, '\u00a0');
+const keepNumbers = (text: string) => text.replace(/ (?=(\d+|[IVX]+(-[IVX]+)?)(,|\)|$))/g, '\u00a0');
 
 /** A hyphenated word ('self-interest') stays on one line of a heading. */
 const keepWords = (text: string) => text.split(/(\S+-\S+)/).map((part, i) => (i % 2 ? <span key={i} style={{ whiteSpace: 'nowrap' }}>{part}</span> : part));
