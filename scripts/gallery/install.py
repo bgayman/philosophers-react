@@ -46,7 +46,7 @@ def install(name, output, checkout):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("scene", choices=["blackSwan", "trolleyProblem", "rousseauBust", "owlOfMinerva"])
+    parser.add_argument("scene", choices=["blackSwan", "trolleyProblem", "rousseauBust", "owlOfMinerva", "berkeleysTree"])
     parser.add_argument("output", type=Path)
     parser.add_argument("checkout", type=Path)
     args = parser.parse_args()

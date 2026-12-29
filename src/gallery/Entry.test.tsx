@@ -9,6 +9,7 @@ import { assetURL, GalleryLinks, people } from './Entry';
 const pieces = [
   { slug: 'black-swan', title: 'The Black Swan', names: ['David Hume', 'John Stuart Mill', 'Karl Popper'] },
   { slug: 'trolley-problem', title: 'The Trolley Problem', names: ['Jeremy Bentham', 'John Stuart Mill', 'Immanuel Kant'] },
+  { slug: 'berkeleys-tree', title: 'Berkeley’s Tree', names: ['George Berkeley'] },
   { slug: 'owl-of-minerva', title: 'The Owl of Minerva', names: ['Georg Wilhelm Friedrich Hegel'] },
 ];
 
@@ -46,6 +47,19 @@ test('Rousseau’s portrait is a static model grounded at its catalog height', (
   const bounds = accessors[surface.attributes.POSITION];
   expect(bounds.min[1]).toBeCloseTo(0, 5);
   expect(bounds.max[1] * 100).toBeCloseTo(rousseau.height, 2);
+});
+
+test('Berkeley’s Tree uses the same still geometry from every viewpoint', () => {
+  const tree = catalog.find(item => item.slug === 'berkeleys-tree')!;
+  expect(tree.handle).toBe('@BishopBerkeley');
+  const glb = readFileSync('public/gallery/models/' + tree.file + '.glb');
+  const { animations, meshes, accessors } = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12)));
+  expect(animations).toBeUndefined();
+  expect(meshes).toHaveLength(1);
+  const bounds = meshes[0].primitives.map(({ attributes }: { attributes: { POSITION: number } }) =>
+    accessors[attributes.POSITION]);
+  expect(Math.min(...bounds.map((box: { min: number[] }) => box.min[1]))).toBeCloseTo(0, 5);
+  expect(Math.max(...bounds.map((box: { max: number[] }) => box.max[1])) * 100).toBeCloseTo(tree.height, 2);
 });
 
 test('the owl’s head, wings, eyelids and breathing share one 16-second loop', () => {

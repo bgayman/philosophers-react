@@ -753,6 +753,72 @@
     "alt": "An amber-eyed owl turns its head on a stone capital with gold scrolls. An olive sprig rests beside its talons."
   },
   {
+    "file": "berkeleysTree",
+    "version": "1b4cb73dd2c6",
+    "slug": "berkeleys-tree",
+    "title": "Berkeley’s Tree",
+    "person": "George Berkeley",
+    "handle": "@BishopBerkeley",
+    "kind": "object",
+    "height": 24.335,
+    "description": "Picture a tree in an empty park. You’ve left everyone out of the picture, Berkeley suggests, except the person imagining it.\n\nTry “Step aside” or walk around the tree in AR. From the front, the branches line up again.",
+    "views": [
+      {
+        "label": "The tree",
+        "az": 0,
+        "el": 15,
+        "zoom": 1,
+        "distanceCm": 62,
+        "fov": 25.6,
+        "target": [
+          0,
+          12,
+          0
+        ]
+      },
+      {
+        "label": "Step aside",
+        "az": 90,
+        "el": 15,
+        "zoom": 1,
+        "distanceCm": 62,
+        "fov": 26.9,
+        "target": [
+          0,
+          13.42,
+          0
+        ]
+      },
+      {
+        "label": "Above",
+        "az": -28,
+        "el": 78,
+        "zoom": 1,
+        "distanceCm": 62,
+        "fov": 26.2,
+        "target": [
+          0,
+          12,
+          0
+        ]
+      },
+      {
+        "label": "Berkeley",
+        "az": 4,
+        "el": 9,
+        "zoom": 1,
+        "distanceCm": 52,
+        "fov": 8.9,
+        "target": [
+          3.72,
+          9.76,
+          0.22
+        ]
+      }
+    ],
+    "alt": "A turquoise fir towers above a tiny George Berkeley on a floating island. Seen from the side, its boughs hang separately in the air."
+  },
+  {
     "file": "nietzscheBust",
     "version": "48e3d9406013",
     "slug": "nietzsche-portrait",

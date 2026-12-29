@@ -8,6 +8,7 @@ The gallery models below are built from editable geometry in Blender. The concep
 | `trolleyProblem` | 14 seconds | 38.5 × 23.5 × 18.6 cm |
 | `rousseauBust` | Static | 18.4 × 14.5 × 29.2 cm |
 | `owlOfMinerva` | 16 seconds | 19.1 × 17.7 × 24.0 cm |
+| `berkeleysTree` | Static | 17.3 × 21.8 × 24.3 cm |
 
 ## Build
 
@@ -19,6 +20,7 @@ work="$(mktemp -d)"
 ./build.zsh trolleyProblem "$work"
 ./build.zsh rousseauBust "$work"
 RAYS=224 ./build.zsh owlOfMinerva "$work"
+CPU=1 RAYS=256 SAMPLES=112 ./build.zsh berkeleysTree "$work"
 open "$work"
 ```
 
@@ -31,6 +33,7 @@ python3 install.py blackSwan "$work" /path/to/philosophers-react
 python3 install.py trolleyProblem "$work" /path/to/philosophers-react
 python3 install.py rousseauBust "$work" /path/to/philosophers-react
 python3 install.py owlOfMinerva "$work" /path/to/philosophers-react
+python3 install.py berkeleysTree "$work" /path/to/philosophers-react
 ```
 
 The installer validates the AR file, copies the three delivery assets and updates the exhibit’s version in `src/gallery/catalog.json`. The version is the first 12 hex digits of the SHA-256 digest of GLB, USDZ and WebP bytes concatenated in that order. If you change the dimensions, update the physical height and camera targets in the catalog as well. Targets use centimeters with Y pointing up.
@@ -42,6 +45,10 @@ Open the project in Blender. The photography collection holds the camera and lig
 Rousseau shares the neutral face and wig in [the face filter generator](../faces/masks.py). Keep the two script directories alongside each other. Changes to the shared shapes affect both models on their next build. The bust alone uses a rounded nape, a carved neckcloth, a coat and a turned base. It has one frame at zero, with no facial rig or animation tracks. To check the portrait from multiple angles, run `make.py` with `--view cover,front,profile,reverse,face,detail`.
 
 The owl’s feet stay fixed to the capital. The `Breath` pivot moves the torso, wings and head together. `Lookout` turns the head above the shoulders. The four eyelids rotate around the centers of the eyes. Keep the `Glaze` point color attribute on each iris, the `separate_bake` property on the head and `skip_occlusion` on the moving lids. These prevent shadows from the resting pose appearing during a turn or a blink. Use `--view cover,front,wing,back,side,face,perch,top` for stills. Append a frame number to a view to study a pose, as in `--view face:36,wing:148,cover:282`.
+
+Berkeley’s tree has eight separate groups of boughs in collections 10 through 17. Look through the saved perspective camera to see them form one fir. The front view looks down 15° from 62 cm away, aimed at a point 12 cm above the floor. In the gallery that is `camera-orbit="0deg 75deg 0.62m"` and `camera-target="0m 0.12m 0m"`. Change the field of view to adjust the framing. Changing the camera position changes the alignment.
+
+Each branch starts in the front drawing. `sight` places a point at the chosen depth on the ray through that mark. `fragment` scales a whole bough around the eye, preserving its silhouette. To change the separation, edit the shift in that call. Moving the group alone in Blender will change the silhouette. Keep the `Glaze` color attribute on the trunk and foliage. Use `--view cover,side,other,top,back,island,bishop,aside,crown` to inspect the illusion and the details. The thought experiment comes from [George Berkeley’s *Principles of Human Knowledge*, Part I, §23](https://www.gutenberg.org/files/4723/4723-h/4723-h.htm).
 
 To export a saved edit, supply the project path. The original Blender file stays untouched.
 
@@ -57,5 +64,6 @@ The exporter reads mesh data and samples object transforms at each frame. Apply 
 - `railway.py` lays the track, builds the tram and bridge, and synchronizes wheel rotation and the gestures. The carriage winds back before it reaches the switch.
 - `rousseau.py` fits the shared head to the original bust height, builds the clothes and pedestal, and applies the marble finish.
 - `minerva.py` sculpts the owl, the Ionic capital and the olive branch, and animates the bird.
+- `berkeley.py` builds the island, the tree, the suspended branches and the figure of Berkeley.
 - `figures.py`, `botany.py`, `clay.py` and `bench.py` provide the people, planting, modeling tools, cases and studio.
 - `make.py` assembles a scene, saves it and renders camera views. `delivery.py` bakes lighting, groups rigid parts, and writes the same motion hierarchy to glTF and USD. Only the web model uses 16-bit local mesh indices and normalized 16-bit texture coordinates.

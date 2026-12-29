@@ -1018,7 +1018,7 @@ def optics(head, s, name):
             r, [0.258, 0.31, 0.377, 0.455, 0.497, 0.524], [0.46, 0.78, 0.955, 0.98, 0.747, 0.26]
         ) * (1 - 0.55 * z + ray)
 
-    glaze(p.obj, honey)
+    c.glaze(p.obj, [honey(*v.co) for v in p.obj.data.vertices])
     with Part(name + " • limbus and polished pupil", orbit) as p:
         p.ball("Waterline", (0, 0, 0), (0.673, 0.682, 0.673), 44, 24)
         p.ball("Jet", (0, -0.613, 0), (0.276, 0.082, 0.276), 48, 22)
@@ -1158,31 +1158,3 @@ def slab(p, material, z, dimensions, radius):
                 for j in range(len(series[b]) - 1):
                     faces.append((surface[i, j], surface[i + 1, j], surface[i + 1, j + 1], surface[i, j + 1]))
     p.add(material, points, faces)
-
-
-def glaze(obj, fn):
-    """Per-vertex translucent wash. One pigment value feeds the Blender
-    material and the mobile lighting ramp in both delivery formats."""
-    mesh = obj.data
-    strength = np.array([fn(*v.co) for v in mesh.vertices], dtype=np.float32)
-    data = np.column_stack((strength, strength, strength, np.ones_like(strength)))
-    mesh.color_attributes.new("Glaze", "FLOAT_COLOR", "POINT").data.foreach_set("color", data.ravel())
-    for mat in mesh.materials:
-        nt = mat.node_tree
-        if nt.nodes.get("Underglaze"):
-            continue
-        attr = nt.nodes.new("ShaderNodeVertexColor")
-        attr.name = "Underglaze"
-        attr.layer_name = "Glaze"
-        attr.location = (-462, 513)
-        color = nt.nodes["Principled BSDF"].inputs["Base Color"]
-        mult = nt.nodes.new("ShaderNodeMixRGB")
-        mult.blend_type = "MULTIPLY"
-        mult.location = (-212, 383)
-        if color.links:
-            nt.links.new(color.links[0].from_socket, mult.inputs[1])
-        else:
-            mult.inputs[1].default_value = color.default_value
-        nt.links.new(attr.outputs["Alpha"], mult.inputs[0])
-        nt.links.new(attr.outputs["Color"], mult.inputs[2])
-        nt.links.new(mult.outputs[0], color)

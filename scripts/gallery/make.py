@@ -16,6 +16,7 @@ import bench
 import clay as c
 
 EXHIBITS = {
+    "berkeleysTree": ("Berkeley’s Tree", "berkeley", 0, 0.02),
     "owlOfMinerva": ("The Owl of Minerva", "minerva", 16, 0.02),
     "blackSwan": ("The Black Swan", "lagoon", 24, 0.027),
     "trolleyProblem": ("The Trolley Problem", "railway", 14, 0.025),
