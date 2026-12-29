@@ -6,11 +6,11 @@
       <circle cx="220" cy="220" r="220" fill="white"/>
     </clipPath>
     <linearGradient id="curl" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0" stop-color="#f8e2bf" stop-opacity="0.78"/>
-      <stop offset="0.19" stop-color="#fff2d7" stop-opacity="0.63"/>
-      <stop offset="0.52" stop-color="#ffe5c6" stop-opacity="0.4"/>
-      <stop offset="0.86" stop-color="#fff6df" stop-opacity="0.19"/>
-      <stop offset="1" stop-color="#fff6df" stop-opacity="0"/>
+      <stop offset="0" stop-color="#ffebca" stop-opacity="0.93"/>
+      <stop offset="0.19" stop-color="#fff2d7" stop-opacity="0.8"/>
+      <stop offset="0.52" stop-color="#fff4e3" stop-opacity="0.63"/>
+      <stop offset="0.83" stop-color="#fff8ec" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#fff8ec" stop-opacity="0"/>
     </linearGradient>
     <radialGradient id="warmth">
       <stop offset="0" stop-color="#fff3a7" stop-opacity="0.98"/>
@@ -184,9 +184,9 @@
               <circle cx="0" cy="0" r="7.5" fill="#f7b45e"/>
               <g id="handle">
                 <g transform="rotate(0)">
-                  <rect x="-3" y="-3" width="37" height="9" rx="4.5" fill="#87482f"/>
-                  <rect x="-3" y="-4.5" width="37" height="8.5" rx="4.25" fill="#ffda88"/>
-                  <path d="M5 -2 H29" fill="none" stroke="#fff4ca" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <rect x="-3" y="-3" width="43" height="10" rx="5" fill="#87482f"/>
+                  <rect x="-3" y="-5" width="43" height="10" rx="5" fill="#ffda88"/>
+                  <path d="M5 -2.2 H34" fill="none" stroke="#fff4ca" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
                 </g>
               </g>
               <circle cx="0" cy="0" r="6" fill="#ffda88"/>
@@ -356,7 +356,7 @@
       </g>
     </g>
     <g id="smoke">
-      <path d="M230.2 301.4 C218.5 286.8 198.3 269.8 205.4 253.0 S208.4 213.9 190.1 198.2 L198.2 198.2 C220.9 213.9 230.3 236.1 216.3 253.0 S223.1 286.8 232.2 301.4Z" fill="url(#curl)"/>
+      <path d="M229.8 301.4 C216.4 286.8 183.0 269.8 184.2 253.0 S182.9 213.9 165.7 198.2 L176.4 198.2 C197.3 213.9 204.4 236.1 196.3 253.0 S221.9 286.8 232.6 301.4Z" fill="url(#curl)"/>
     </g>
   </g>
 </svg>

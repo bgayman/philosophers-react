@@ -20,9 +20,9 @@ function cue(t, ...points) {
 // Each starts just before a glance or a raised eyebrow.
 export function handleAngle(time) {
   const t = cycle(time)
-  const rattle = cue(t, 0.72, 0, 0.92, 23, 1.08, -3, 1.28, 25, 1.46, -2, 1.61, 0)
-  const press = cue(t, 3.36, 0, 3.79, 31, 4.09, 31, 4.26, -3, 4.45, 0)
-  const lastTry = cue(t, 7.41, 0, 7.61, 15, 7.78, -2, 7.95, 0)
+  const rattle = cue(t, 0.7, 0, 0.92, 32, 1.08, -5, 1.29, 35, 1.48, -4, 1.65, 0)
+  const press = cue(t, 3.36, 0, 3.79, 38, 4.09, 38, 4.28, -5, 4.47, 0)
+  const lastTry = cue(t, 7.41, 0, 7.62, 23, 7.8, -3, 7.97, 0)
   return rattle + press + lastTry
 }
 

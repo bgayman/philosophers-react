@@ -47,9 +47,9 @@ export function door(t) {
         'handle',
         turn(
           handleAngle(t),
-          rect(-3, -3, 37, 9, '#87482f', 4.5),
-          rect(-3, -4.5, 37, 8.5, gold, 4.25),
-          stroke('M5 -2 H29', cream, 2.4),
+          rect(-3, -3, 43, 10, '#87482f', 5),
+          rect(-3, -5, 43, 10, gold, 5),
+          stroke('M5 -2.2 H34', cream, 2.6),
         ),
       ),
       circle([0, 0], 6, gold),

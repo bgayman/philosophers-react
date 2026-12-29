@@ -22,8 +22,11 @@ test('the handle rattles and settles while the door and the rest of the room sta
   const angles = times.map(handleAngle)
   assert.equal(angles[0], 0)
   assert.equal(angles.at(-1), 0)
-  assert.ok(angles.every((a) => a >= -4 && a <= 32))
-  assert.ok(handleAngle(0.9) > 20 && handleAngle(1.1) < 0 && handleAngle(1.3) > 20)
+  assert.ok(angles.every((a) => a >= -6 && a <= 40))
+  // Both taps need a clear swing and a rebound, even at phone size.
+  assert.ok(handleAngle(0.9) > 30 && handleAngle(1.1) < 0 && handleAngle(1.3) > 30)
+  assert.ok(handleAngle(3.9) > handleAngle(1.3))
+  assert.ok(handleAngle(7.6) > 20 && handleAngle(7.6) < handleAngle(0.9))
   assert.equal(handleAngle(6.5), 0)
 })
 
@@ -40,6 +43,15 @@ test('the pipe moves continuously and the smoke follows its rim', () => {
   assert.equal(rig(5).look, 1)
   assert.equal(rig(6.5).look, 0)
   assert.ok(rig(6.5).bowl[1] > rig(5).bowl[1] + 15)
+})
+
+test('the rising smoke drifts over the blue panel, clear of the lever and bright trim', () => {
+  for (const t of times) {
+    for (const u of [0.5, 0.675, 0.84, 1]) {
+      const { x, r } = plume(t, u)
+      assert.ok(x - r > 130 && x + r < 210, 'smoke at ' + t)
+    }
+  }
 })
 
 test('the drawing is self-contained and every motion meets at the loop boundary', () => {

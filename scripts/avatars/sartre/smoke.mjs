@@ -1,6 +1,6 @@
 import { group, path } from '../svg.mjs'
 import { rig } from './portrait.mjs'
-import { wave } from './motion.mjs'
+import { lerp, wave } from './motion.mjs'
 
 // Trace a ribbon back to where the bowl was when each curl was released.
 // When the pipe is lowered, the smoke above it keeps drifting upwards.
@@ -8,8 +8,10 @@ export function plume(t, u) {
   const age = u * 1.48
   const [x, y] = rig(t - age).bowl
   const swirl = wave(t - age, 5, 0.11 - 0.47 * u) + 0.19 * wave(t - age, 2, 0.16 - 0.67 * u)
-  const width = 1 + u * (7.3 + 4.4 * wave(t - age, 4, 0.3 - u))
-  return { x: x - 21 * (1 - (1 - u) ** 3) + swirl * (1 - (1 - u) ** 4) * 18.2, y: y - u * 102, r: width }
+  const width = 1.4 + u * (7.9 + 4.1 * wave(t - age, 4, 0.3 - u))
+  // The smoke rises from the bowl before curling left, clear of the bright door trim.
+  const drift = (1 - (1 - u) ** 4) ** 2
+  return { x: lerp(x, 178 + 17 * swirl, drift), y: y - u * 102, r: width }
 }
 export function smoke(t) {
   const q = [0, 0.14, 0.325, 0.675, 0.84, 1].map((u) => plume(t, u))

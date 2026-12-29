@@ -16,11 +16,11 @@ export function definitions() {
     node(
       'linearGradient',
       { id: 'curl', x1: 0, y1: 1, x2: 0, y2: 0 },
-      stop(0, '#f8e2bf', 0.78),
-      stop(0.19, '#fff2d7', 0.63),
-      stop(0.52, '#ffe5c6', 0.4),
-      stop(0.86, '#fff6df', 0.19),
-      stop(1, '#fff6df', 0),
+      stop(0, '#ffebca', 0.93),
+      stop(0.19, '#fff2d7', 0.8),
+      stop(0.52, '#fff4e3', 0.63),
+      stop(0.83, '#fff8ec', 0.38),
+      stop(1, '#fff8ec', 0),
     ),
     node(
       'radialGradient',
