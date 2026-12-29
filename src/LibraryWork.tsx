@@ -98,7 +98,7 @@ const LibraryWork: React.FC = () => {
   // ready for the click.
   const player = useAudiobookPlayer();
   const { library } = useAccount();
-  const recordingID = edition?.book ? edition.audiobooks[0]?.id : undefined;
+  const recordingID = edition?.book || !edition?.philosopherHandle ? edition?.audiobooks[0]?.id : undefined;
   const { data: recording } = useQuery<AudiobookQuery, AudiobookQueryVariables>(AUDIOBOOK_QUERY, {
     variables: { idString: recordingID ?? '' },
     skip: !recordingID,
@@ -190,13 +190,14 @@ const LibraryWork: React.FC = () => {
     );
   }
 
+  // The library can spell a name differently from the profile ("Jean Jacques Rousseau"), and then it sends no
+  // handle; the recording knows whose it is.
+  const handle = edition.philosopherHandle || recording?.philosopherByAudiobookID?.philosopher?.username.replace(/^@/, '') || null;
   const primaryAudio = edition.audiobooks[0] || null;
   const yearLabel = formatYear(edition.year);
   const readerUrl = edition.book ? `/read/${edition.book.id}` : null;
   const audioUrl =
-    primaryAudio && edition.philosopherHandle
-      ? `/profile/${edition.philosopherHandle}/audiobooks/${primaryAudio.id}`
-      : null;
+    primaryAudio && handle ? `/profile/${handle}/audiobooks/${primaryAudio.id}` : null;
 
   // `listen` starts the recording as well, from where the listener left it if that is inside this book.
   const openReader = (listen = false, chapter?: number) => {
@@ -354,9 +355,9 @@ const LibraryWork: React.FC = () => {
             </h1>
 
             <div style={{ fontSize: '1rem', color: theme.textSecondary, marginBottom: '8px' }}>
-              {edition.philosopherHandle ? (
+              {handle ? (
                 <Link
-                  to={`/profile/${edition.philosopherHandle}`}
+                  to={`/profile/${handle}`}
                   style={{ color: theme.textPrimary, fontWeight: 700, textDecoration: 'none' }}
                 >
                   {edition.philosopher}
@@ -494,23 +495,19 @@ const LibraryWork: React.FC = () => {
             </h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {edition.audiobooks.map((ab) => {
-                const abLink = edition.philosopherHandle
-                  ? `/profile/${edition.philosopherHandle}/audiobooks/${ab.id}`
-                  : null;
+                const abLink = handle ? `/profile/${handle}/audiobooks/${ab.id}` : null;
                 const readers = Array.from(new Set(ab.sections.flatMap((s) => s.readers))).slice(0, 3);
-                return (
-                  <div
-                    key={ab.id}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '14px',
-                      padding: '12px 14px',
-                      borderRadius: '12px',
-                      backgroundColor: theme.bgCard,
-                      border: `1px solid ${theme.borderCard}`,
-                    }}
-                  >
+                const cardStyle: React.CSSProperties = {
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '14px',
+                  padding: '12px 14px',
+                  borderRadius: '12px',
+                  backgroundColor: theme.bgCard,
+                  border: `1px solid ${theme.borderCard}`,
+                };
+                const card = (
+                  <>
                     <img
                       src={ab.coverArtURL}
                       alt={ab.title}
@@ -529,8 +526,7 @@ const LibraryWork: React.FC = () => {
                       </div>
                     </div>
                     {abLink && (
-                      <Link
-                        to={abLink}
+                      <span
                         style={{
                           padding: '7px 14px',
                           borderRadius: '999px',
@@ -538,13 +534,22 @@ const LibraryWork: React.FC = () => {
                           color: theme.accentStrong,
                           fontWeight: 600,
                           fontSize: '0.82rem',
-                          textDecoration: 'none',
                           flexShrink: 0,
                         }}
                       >
                         Open Player
-                      </Link>
+                      </span>
                     )}
+                  </>
+                );
+                // The whole card opens the recording's chapter list and player.
+                return abLink ? (
+                  <Link key={ab.id} to={abLink} style={{ ...cardStyle, color: 'inherit', textDecoration: 'none' }}>
+                    {card}
+                  </Link>
+                ) : (
+                  <div key={ab.id} style={cardStyle}>
+                    {card}
                   </div>
                 );
               })}
