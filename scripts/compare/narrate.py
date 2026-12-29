@@ -23,7 +23,7 @@ SPOKEN = {'warre': 'war', 'continuall': 'continual', 'feare': 'fear', 'poore': '
           'principall': 'principal', 'lawes': 'laws', 'againe': 'again', 'deale': 'deal', 'griefe': 'grief', 'himselfe': 'himself',
           'my selfe': 'myself', 'signes': 'signs', 'dommage': 'damage', 'pitty': 'pity', 'speake': 'speak', 'mortall': 'mortal',
           'immortall': 'immortal', 'wee': 'we', 'temporall': 'temporal', 'spirituall': 'spiritual', 'lawfull': 'lawful',
-          'magna charta': 'Magna Carta'}
+          'magna charta': 'Magna Carta', 'œdipus': 'Oedipus'}
 
 
 def place(text):
@@ -59,6 +59,10 @@ HEARD = {'the disagreements below are': 'the disagreements here are', 'Summa The
          'Capital, Volume I,': 'Capital, Volume 1,', 'it is printed at the end of this volume': 'it is printed at the end of that book',
          'A Contribution to the Critique of Political Economy, Introduction to the Critique of Political Economy, section 1.':
          'A Contribution to the Critique of Political Economy, the Introduction, section 1.',
+         'Meditations (The Thoughts of Marcus Aurelius)': 'Meditations', 'Lucilius, Volume I,': 'Lucilius,', 'Lucilius, Volume II,': 'Lucilius,',
+         '(Book V, section 29)': '(book 5, section 29)',
+         'Jung’s “He” is Freud, named two sentences earlier.': 'Jung is speaking of Freud, whom he names two sentences earlier.',
+         'Everything else on this page follows': 'Everything else here follows', '(A. Maeder)': '(Alphonse Maeder)',
          'So every section below is': 'So every section here is', ' (Works, volume 3)': '', ' (Works, volume 1)': '',
          'so no section below is': 'so no section here is',
          'Each section below sets': 'Each section sets', 'The bracketed “Plato” is': 'The name “Plato” there is',

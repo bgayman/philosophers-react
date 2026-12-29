@@ -39,7 +39,15 @@ interface Dispute {
   engagementNote: string;
   stake: string;
 }
-interface Work { slug: string; side: number; title: string; translator?: string; bookId: number; audiobookId: string }
+interface Work {
+  slug: string;
+  side: number;
+  title: string;
+  translator?: string;
+  bookId: number;
+  /** Left out while the library has no recording of the book: its quotes then show no Audiobook link. */
+  audiobookId?: string;
+}
 export interface Comparison {
   slug: string;
   title: string;
@@ -129,7 +137,7 @@ const Compare: React.FC = () => {
             </Link>
           ))}
         </div>
-        <h1>{page.headline}</h1>
+        <h1>{page.headline.replace(/: (\w+) /, ': $1\u00a0')}</h1>{/* Keeps "five disagreements" on one line. */}
         {page.audio && (
           <ListenControl src={`/audio/compare/${page.slug}.mp3?v=${page.audio.version}`} seconds={page.audio.seconds} />
         )}
@@ -156,6 +164,7 @@ const Compare: React.FC = () => {
               const side = page.sides[passage.side];
               const work = works.get(passage.work);
               if (!side || !work) return null;
+              const audiobookId = passage.audiobookId ?? work.audiobookId;
               return (
                 <figure key={passage.text} className="cmp-passage" style={sideColor(side)}>
                   <blockquote>{passage.text}</blockquote>
@@ -168,7 +177,7 @@ const Compare: React.FC = () => {
                   </figcaption>
                   <div className="cmp-actions">
                     <Link to={readerLink(work.bookId, passage.text)}>Read in context</Link>
-                    <Link to={`/profile/${side.handle}/audiobooks/${passage.audiobookId ?? work.audiobookId}`}>Audiobook</Link>
+                    {audiobookId && <Link to={`/profile/${side.handle}/audiobooks/${audiobookId}`}>Audiobook</Link>}
                   </div>
                 </figure>
               );
@@ -206,7 +215,11 @@ const Compare: React.FC = () => {
 
         <section>
           <h2>Read and hear the sources</h2>
-          <p className="cmp-intro">Every book quoted above is free to read here, with an audiobook that follows the text.</p>
+          <p className="cmp-intro">
+            {page.works.every(work => work.audiobookId)
+              ? 'Every book quoted above is free to read here, with an audiobook that follows the text.'
+              : 'Every book quoted above is free to read here, most with an audiobook that follows the text.'}
+          </p>
           <ul className="cmp-works">
             {page.works.map(work => (
               <li key={work.slug}>

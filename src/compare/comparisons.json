@@ -2110,7 +2110,10 @@
     "headline": "Wollstonecraft vs Burke: five disagreements, in their own words",
     "description": "Mary Wollstonecraft answers Burke’s Reflections on the Revolution in France on rights, tradition, the poor, chivalry and women. Cited passages that open in free ebooks with audiobooks.",
     "updated": "2026-12-28",
-    "audio": {"seconds": 609, "version": "ef20c3c2708e"},
+    "audio": {
+      "seconds": 609,
+      "version": "ef20c3c2708e"
+    },
     "sides": [
       {
         "name": "Mary Wollstonecraft",
@@ -2332,6 +2335,515 @@
         "title": "The Sublime and Beautiful (Works, volume 1)",
         "bookId": 15043,
         "audiobookId": "13798"
+      }
+    ]
+  },
+  {
+    "slug": "marcus-aurelius-vs-seneca",
+    "title": "Marcus Aurelius vs Seneca",
+    "headline": "Marcus Aurelius vs Seneca: five differences, in their own words",
+    "description": "Two Roman Stoics on the crowd, retirement, time, fame and death. Where the emperor and the courtier part ways, in cited passages that open in free ebooks with audiobooks.",
+    "updated": "2026-12-29",
+    "audio": {
+      "seconds": 476,
+      "version": "4ed01bfc82e8"
+    },
+    "sides": [
+      {
+        "name": "Marcus Aurelius",
+        "handle": "Emperor",
+        "life": "121–180",
+        "portrait": "/Images/Marcus-Aurelius-Ill-small@3x.png",
+        "color": "lightPink"
+      },
+      {
+        "name": "Seneca",
+        "handle": "theYounger",
+        "life": "c. 4 BC – AD 65",
+        "portrait": "/Images/Seneca-Ill-small@3x.png",
+        "color": "lightGreen"
+      }
+    ],
+    "intro": [
+      "These two never argued. Seneca died fifty-six years before Marcus was born, and the Meditations thank a long list of teachers and writers without once naming him. They also belong to the same school: both are Stoics, and on most questions they agree.",
+      "So this page shows differences, not a quarrel, and no section is a direct reply. Seneca wrote polished letters in Latin, meant to be read by strangers. Marcus wrote notes to himself in Greek, much of it on campaign on the Danube frontier, and never published them. Seneca comes first in each section because he wrote first."
+    ],
+    "facts": [
+      [
+        "Born",
+        "Rome",
+        "Córdoba, in Roman Spain"
+      ],
+      [
+        "Position",
+        "Emperor of Rome, 161 to 180",
+        "Tutor and then adviser to the emperor Nero"
+      ],
+      [
+        "Wrote in",
+        "Greek",
+        "Latin"
+      ],
+      [
+        "Wrote for",
+        "Himself",
+        "His friend Lucilius, and for later readers"
+      ],
+      [
+        "Died",
+        "On campaign, probably of plague",
+        "By his own hand, on Nero’s order"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "the-crowd",
+        "title": "The crowd",
+        "question": "What should you do about other people’s faults?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "moral-letters-to-lucilius-volume-i-seneca",
+            "place": "Letter 7, section 2",
+            "text": "To consort with the crowd is harmful; there is no person who does not make some vice attractive to us, or stamp it upon us, or taint us unconsciously therewith. Certainly, the greater the mob with which we mingle, the greater the danger."
+          },
+          {
+            "side": 1,
+            "work": "moral-letters-to-lucilius-volume-i-seneca",
+            "place": "Letter 7, section 3",
+            "text": "I mean that I come home more greedy, more ambitious, more voluptuous, and even more cruel and inhuman,—because I have been among human beings."
+          },
+          {
+            "side": 0,
+            "work": "thoughts-of-marcus-aurelius-antoninus",
+            "place": "Book II, section 1",
+            "text": "Begin the morning by saying to thyself, I shall meet with the busybody, the ungrateful, arrogant, deceitful, envious, unsocial. All these things happen to them by reason of their ignorance of what is good and evil."
+          },
+          {
+            "side": 0,
+            "work": "thoughts-of-marcus-aurelius-antoninus",
+            "place": "Book II, section 1",
+            "text": "To act against one another, then, is contrary to nature; and it is acting against one another to be vexed and to turn away."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Marcus is not answering Seneca. Each is advising someone on how to get through a day among people: Seneca his friend, Marcus himself.",
+        "stake": "Seneca treats other people’s faults as catching, and tells Lucilius to keep his distance and choose his company. Marcus expects the same faults every morning and concludes that he has no right to turn away, because people are made to work together. Seneca had just come from watching men killed at the games. Marcus had an empire to run and could not stay home."
+      },
+      {
+        "id": "retirement",
+        "title": "Retirement",
+        "question": "Should a philosopher give up public life?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "moral-letters-to-lucilius-volume-i-seneca",
+            "place": "Letter 19, section 1",
+            "text": "If possible, withdraw yourself from all the business of which you speak; and if you cannot do this, tear yourself away. We have dissipated enough of our time already; let us in old age begin to pack up our baggage."
+          },
+          {
+            "side": 0,
+            "work": "thoughts-of-marcus-aurelius-antoninus",
+            "place": "Book IV, section 3",
+            "text": "Men seek retreats for themselves, houses in the country, sea-shores, and mountains; and thou too art wont to desire such things very much. But this is altogether a mark of the most common sort of men, for it is in thy power whenever thou shalt choose to retire into thyself."
+          },
+          {
+            "side": 0,
+            "work": "thoughts-of-marcus-aurelius-antoninus",
+            "place": "Book XI, section 7",
+            "text": "How plain does it appear that there is not another condition of life so well suited for philosophizing as this in which thou now happenest to be."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "There is no reply here. Seneca also tells Lucilius to “withdraw into yourself”, in Letter 7, so the two are closer than these passages alone suggest.",
+        "stake": "Lucilius was a Roman official in Sicily, and Seneca urges him to resign. Seneca had asked Nero for leave to do the same. Marcus admits he longs for the country too, then tells himself the only retreat he needs is his own mind, and that his present post is as good a place to do philosophy as any. An emperor could not resign."
+      },
+      {
+        "id": "time",
+        "title": "Time",
+        "question": "Is life too short?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "of-the-shortness-of-life-seneca",
+            "place": "Chapter 1",
+            "text": "We do not have a very short time assigned to us, but we lose a great deal of it: life is long enough to carry out the most important projects: we have an ample portion, if we do but arrange the whole of it aright: but when it all runs to waste through luxury and carelessness, when it is not devoted to any good purpose, then at the last we are forced to feel that it is all over, although we never noticed how it glided away."
+          },
+          {
+            "side": 1,
+            "work": "moral-letters-to-lucilius-volume-i-seneca",
+            "place": "Letter 1, section 3",
+            "text": "Nothing, Lucilius, is ours, except time. We were entrusted by nature with the ownership of this single thing, so fleeting and slippery that anyone who will can oust us from possession."
+          },
+          {
+            "side": 0,
+            "work": "thoughts-of-marcus-aurelius-antoninus",
+            "place": "Book II, section 14",
+            "text": "Though thou shouldest be going to live three thousand years and as many times ten thousand years, still remember that no man loses any other life than this which he now lives, nor lives any other than this which he now loses. The longest and shortest are thus brought to the same."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "These are two treatments of a stock Stoic theme, written about a century apart.",
+        "stake": "Both deny that life is too short, for different reasons. Seneca treats time as property: there is enough of it, we let others take it, and we should keep accounts. Marcus says the amount does not matter at all. Nobody holds more than the present moment, so a long life and a short one lose the same thing."
+      },
+      {
+        "id": "fame",
+        "title": "Fame",
+        "question": "Does it matter how you are remembered?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "moral-letters-to-lucilius-volume-i-seneca",
+            "place": "Letter 21, section 5",
+            "text": "The deep flood of time will roll over us; some few great men will raise their heads above it, and, though destined at the last to depart into the same realms of silence, will battle against oblivion and maintain their ground for long. That which Epicurus could promise his friend, this I promise you, Lucilius. I shall find favour among later generations; I can take with me names that will endure as long as mine."
+          },
+          {
+            "side": 0,
+            "work": "thoughts-of-marcus-aurelius-antoninus",
+            "place": "Book IV, section 19",
+            "text": "He who has a vehement desire for posthumous fame does not consider that every one of those who remember him will himself also die very soon; then again also they who have succeeded them, until the whole remembrance shall have been extinguished as it is transmitted through men who foolishly admire and perish. But suppose that those who will remember are even immortal, and that the remembrance will be immortal, what then is this to thee?"
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Marcus names no one. His target is his own wish to be remembered, which he returns to many times in the Meditations.",
+        "stake": "This is the sharpest difference on the page. Seneca agrees that everyone is forgotten in the end, and still offers Lucilius a place in his letters as a kind of survival. Marcus asks what being remembered could be worth to the person remembered. Seneca’s promise was kept: Lucilius is known today only because of the letters. Marcus is read too, in a book he never meant anyone to see."
+      },
+      {
+        "id": "death",
+        "title": "Death",
+        "question": "May you choose when to die?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "moral-letters-to-lucilius-volume-ii-seneca",
+            "place": "Letter 70, section 4",
+            "text": "For mere living is not a good, but living well. Accordingly, the wise man will live as long as he ought, not as long as he can."
+          },
+          {
+            "side": 1,
+            "work": "moral-letters-to-lucilius-volume-ii-seneca",
+            "place": "Letter 70, section 5",
+            "text": "He holds that it makes no difference to him whether his taking-off be natural or self-inflicted, whether it comes later or earlier."
+          },
+          {
+            "side": 0,
+            "work": "thoughts-of-marcus-aurelius-antoninus",
+            "place": "Book IX, section 3",
+            "text": "Do not despise death, but be well content with it, since this too is one of those things which nature wills."
+          },
+          {
+            "side": 0,
+            "work": "thoughts-of-marcus-aurelius-antoninus",
+            "place": "Book IX, section 3",
+            "text": "This, then, is consistent with the character of a reflecting man—to be neither careless nor impatient nor contemptuous with respect to death, but to wait for it as one of the operations of nature."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "The difference is one of emphasis. Marcus also allows that a person may leave life when it cannot be lived well (Book V, section 29).",
+        "stake": "Seneca returns again and again to the open door: no one can be forced to live badly, because anyone can leave. He died that way in AD 65, ordered by Nero to kill himself. Marcus mostly writes about death as something to wait for, like growing old or having children, neither hurried nor resisted."
+      }
+    ],
+    "debate": {
+      "first": "Seneca",
+      "second": "Marcus Aurelius",
+      "question": "Should a wise person withdraw from the crowd?"
+    },
+    "works": [
+      {
+        "slug": "thoughts-of-marcus-aurelius-antoninus",
+        "side": 0,
+        "title": "Meditations (The Thoughts of Marcus Aurelius)",
+        "translator": "George Long",
+        "bookId": 15877,
+        "audiobookId": "1095"
+      },
+      {
+        "slug": "moral-letters-to-lucilius-volume-i-seneca",
+        "side": 1,
+        "title": "Moral Letters to Lucilius, Volume I",
+        "translator": "Richard M. Gummere",
+        "bookId": 9000049,
+        "audiobookId": "9230"
+      },
+      {
+        "slug": "moral-letters-to-lucilius-volume-ii-seneca",
+        "side": 1,
+        "title": "Moral Letters to Lucilius, Volume II",
+        "translator": "Richard M. Gummere",
+        "bookId": 9000050,
+        "audiobookId": "11077"
+      },
+      {
+        "slug": "of-the-shortness-of-life-seneca",
+        "side": 1,
+        "title": "Of the Shortness of Life",
+        "translator": "Aubrey Stewart",
+        "bookId": 9000016,
+        "audiobookId": "4947"
+      }
+    ]
+  },
+  {
+    "slug": "jung-vs-freud",
+    "title": "Jung vs Freud",
+    "headline": "Jung vs Freud: five disagreements, in their own words",
+    "description": "Jung breaks with Freud over libido, childhood sexuality, the Oedipus complex, the causes of neurosis and dreams. Cited passages that open in free ebooks with audiobooks.",
+    "updated": "2026-12-29",
+    "audio": {"seconds": 622, "version": "3679b79fe001"},
+    "sides": [
+      {
+        "name": "Carl Jung",
+        "handle": "Archetype",
+        "life": "1875–1961",
+        "portrait": "/Images/Carl-Jung-Ill-small@3x.png",
+        "color": "lightPurple"
+      },
+      {
+        "name": "Sigmund Freud",
+        "handle": "herr_doktor",
+        "life": "1856–1939",
+        "portrait": "/Images/Sigmund-Freud-Ill-small@3x.png",
+        "color": "lightPink"
+      }
+    ],
+    "intro": [
+      "For six years they were allies. They met in Vienna in March 1907, Freud came to treat the younger man as his successor, and in 1910 Jung became the first president of the International Psychoanalytic Association. In January 1913 Freud proposed that they give up their personal relations entirely, and Jung agreed. In 1914 Jung resigned the presidency.",
+      "The break can be read in what each wrote next. In September 1912 Jung lectured in New York on the theory of psychoanalysis, calling Freud “my honored teacher” and then setting out where he disagreed. Freud answered first in a short polemic of 1914, The History of the Psychoanalytic Movement, and then in the lectures he gave in Vienna between 1915 and 1917, where he remarks that Jung had once been “content to be a mere psychoanalyst—and did not yet want to be a prophet”."
+    ],
+    "facts": [
+      [
+        "Born",
+        "Kesswil, Switzerland",
+        "Freiberg, Moravia"
+      ],
+      [
+        "Worked in",
+        "Zürich",
+        "Vienna, and London in his last year"
+      ],
+      [
+        "Trained as",
+        "Psychiatrist, in a mental hospital",
+        "Neurologist, in private practice"
+      ],
+      [
+        "Name for his own school",
+        "Analytical psychology",
+        "Psychoanalysis"
+      ],
+      [
+        "In the library",
+        "Psychology of the Unconscious, Psychological Types and two other books",
+        "The Interpretation of Dreams, Totem and Taboo and many more"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "libido",
+        "title": "Libido",
+        "question": "Is libido sexual, or is it energy of every kind?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "the-theory-of-psychoanalysis-carl-jung",
+            "place": "Chapter 3",
+            "text": "A genetic conception of libido gradually took the place of the descriptive definition of libido contained in Freud’s “Three Contributions.” Thus it became possible for me to replace, by the expression “psychic energy,” the term libido."
+          },
+          {
+            "side": 1,
+            "work": "a-general-introduction-to-psychoanalysis-sigmund-freud",
+            "place": "Lecture 26",
+            "text": "Obviously, we should gain slight profit if, following the example of Jung, we were to emphasize the original unity of all instincts, and were to call the energy expressed in all of them “libido.” Since the sexual function cannot be eliminated from psychic life by any device, we are forced to speak of sexual and asexual libido. As in the past, we rightly retain the name libido for the instincts of sexual life."
+          },
+          {
+            "side": 1,
+            "work": "beyond-the-pleasure-principle-sigmund-freud",
+            "place": "Chapter 6",
+            "text": "Our standpoint was a dualistic one from the beginning, and is so to-day more sharply than before, since we no longer call the contrasting tendencies egoistic and sexual instincts, but life-instincts and death-instincts. Jung’s libido theory, on the other hand, is a monistic one; that he has applied the term libido to his only instinctive energy was bound to create confusion, but should not have any further effect on us."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Each names the other. Jung is revising the definition in Freud’s Three Contributions; Freud rejects the revision twice, in 1917 and again in 1920.",
+        "stake": "For Freud, libido is the energy of the sexual instincts, and the mind is a conflict between that and something else. For Jung it is one stock of energy that can go into hunger, work or religion as well as sex. Everything else on this page follows from this: if libido is not sexual to begin with, a child’s attachments need not be sexual either."
+      },
+      {
+        "id": "childhood",
+        "title": "Childhood",
+        "question": "Is an infant’s pleasure sexual?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "a-general-introduction-to-psychoanalysis-sigmund-freud",
+            "place": "Lecture 20",
+            "text": "The gratification can only be attributed to the excitation of the mouth and lips, hence we call these parts of the body erogenous zones and the pleasure derived from sucking, sexual."
+          },
+          {
+            "side": 0,
+            "work": "the-theory-of-psychoanalysis-carl-jung",
+            "place": "Chapter 2",
+            "text": "It is only a few steps from this point of view to regarding the infant’s act of sucking as of a sexual character. As you know, Freud took the few steps, but you have just heard me reject them."
+          },
+          {
+            "side": 0,
+            "work": "the-theory-of-psychoanalysis-carl-jung",
+            "place": "Chapter 2",
+            "text": "But at the sucking age, we find only the function of nutrition, rewarded by both pleasure and satisfaction."
+          },
+          {
+            "side": 1,
+            "work": "a-general-introduction-to-psychoanalysis-sigmund-freud",
+            "place": "Lecture 21",
+            "text": "You have on the whole gained very little for what you are so anxious to maintain, the sexual purity of the child, even when you can convince me that the activities of the suckling had better not be called sexual. For from the third year on, there is no longer any doubt concerning the presence of a sexual life in the child."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Jung names Freud and rejects the step. Freud’s last passage answers the objection as one his audience might raise; he does not name Jung there.",
+        "stake": "Freud calls the baby’s pleasure in sucking sexual because it is sought for its own sake and leads on, he thinks, to later sexual life. Jung says it is the pleasure of feeding, and that calling it sexual assumes what has to be proved. Jung does not deny that children have a sexual life. He dates it later and gives it less weight."
+      },
+      {
+        "id": "oedipus-complex",
+        "title": "The Oedipus complex",
+        "question": "Is the Oedipus complex the core of neurosis?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "a-general-introduction-to-psychoanalysis-sigmund-freud",
+            "place": "Lecture 21",
+            "text": "Neurotics, however, find no solution whatever; the son remains during his whole life subject to the authority of his father, and is not able to transfer his libido to a foreign sexual object. Barring the difference in the specific relation, the same fate may befall the daughter. In this sense the Oedipus-complex is correctly designated as the nucleus of the neurosis."
+          },
+          {
+            "side": 0,
+            "work": "the-theory-of-psychoanalysis-carl-jung",
+            "place": "Chapter 7",
+            "text": "He takes the tendency towards incest to be an absolute concrete sexual wish, lacking only the quality of consciousness."
+          },
+          {
+            "side": 0,
+            "work": "the-theory-of-psychoanalysis-carl-jung",
+            "place": "Chapter 8",
+            "text": "It was demonstrated to be a constituent of a normal infantile psyche too. We cannot tell, by its mere existence, if this complex will give rise to a neurosis or not."
+          },
+          {
+            "side": 1,
+            "work": "the-history-of-the-psychoanalytic-movement-sigmund-freud",
+            "place": "Chapter 3",
+            "text": "Now and then the enthusiasm for the higher cause even permits a total disregard for scientific logic, as for instance, when Jung maintains that the Œdipus complex is not “specific” enough for the etiology of the neuroses, and ascribed this specificity to laziness, that is, to the most universal quality of animate and inanimate bodies!"
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Jung’s “He” is Freud, named two sentences earlier. Freud’s last passage, from 1914, names Jung and answers this very argument.",
+        "stake": "Freud holds that every child wants one parent and resents the other, and that the neurotic is the person who never got free of it. Jung accepts that the pattern is found in everyone, and draws the opposite conclusion: what everyone has cannot explain why some fall ill. He also doubts that the wish is literally sexual. Freud’s retort is that Jung’s own explanation, a shrinking from life’s tasks that Freud calls laziness, is more universal still."
+      },
+      {
+        "id": "causes",
+        "title": "The cause of neurosis",
+        "question": "Does neurosis come from childhood or from the present?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "the-theory-of-psychoanalysis-carl-jung",
+            "place": "Chapter 8",
+            "text": "In constructing our theory so as to deduce the neurosis from causes in the distant past, we are first and foremost obeying the impulse of our patients to withdraw themselves as far as possible from the critical present. The pathogenic conflict exists only in the present moment."
+          },
+          {
+            "side": 0,
+            "work": "the-theory-of-psychoanalysis-carl-jung",
+            "place": "Chapter 8",
+            "text": "We ask now: What is the task which the patient does not wish to fulfil? From which necessary difficulties of life does the patient try to withdraw himself?"
+          },
+          {
+            "side": 1,
+            "work": "the-history-of-the-psychoanalytic-movement-sigmund-freud",
+            "place": "Chapter 3",
+            "text": "In place of the conflict between erotic strivings adverse to the ego and the self-assertion, we are given the conflict between the “life-task” and the “psychic laziness.”"
+          },
+          {
+            "side": 1,
+            "work": "the-history-of-the-psychoanalytic-movement-sigmund-freud",
+            "place": "Chapter 3",
+            "text": "As a matter of fact they have caught a few cultural higher notes from the symphony of the world’s by-gones, but once again have failed to hear the powerful melody of the impulses."
+          },
+          {
+            "side": 1,
+            "work": "a-general-introduction-to-psychoanalysis-sigmund-freud",
+            "place": "Lecture 23",
+            "text": "The statement is undoubtedly correct that the hold which the infantile experiences have on the libido—with the pathogenic influences this involves—is greatly augmented by the regression; still, to allow them to become definitive would nevertheless be misleading. Other considerations must be taken into account as well. In the first place, observation shows, in a way that leaves no room for doubt, that infantile experiences have their particular significance which is evidenced already during childhood."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Jung is arguing against what he calls “the psychoanalytic school”. Freud answers Jung and the Zürich School by name in 1914, and takes up the argument again in his 1917 lecture without naming anyone.",
+        "stake": "Jung thinks a neurosis begins when someone shrinks from a present task, and that childhood memories become important only because the person retreats to them. Freud grants part of this, that retreat makes childhood loom larger. But he thinks Jung has kept the respectable part of the theory and dropped the instincts, and he insists that childhood experiences matter in their own right, and points to children who are already neurotic."
+      },
+      {
+        "id": "dreams",
+        "title": "Dreams and symbols",
+        "question": "Do dreams and symbols point back, or forward?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "collected-papers-on-analytical-psychology-carl-jung",
+            "place": "Author’s preface to the first edition",
+            "text": "For to the Zürich School the symbol is not merely a sign of something repressed and concealed, but is at the same time an attempt to comprehend and to point out the way of the further psychological development of the individual."
+          },
+          {
+            "side": 1,
+            "work": "the-history-of-the-psychoanalytic-movement-sigmund-freud",
+            "place": "Chapter 3",
+            "text": "All the changes which Jung has perpetrated upon psychoanalysis originated in the intention of setting aside all that is objectionable in the family complexes, in order that these objectionable features may not be found again in religion and ethics."
+          },
+          {
+            "side": 1,
+            "work": "a-general-introduction-to-psychoanalysis-sigmund-freud",
+            "place": "Lecture 15",
+            "text": "It is the declaration that the dream is occupied with the dreamer’s attempts at adaptation to his present environment, and attempts to solve future problems, in other words, that the dream follows a “prospective tendency” (A. Maeder). We have already shown that this assertion is based upon a confusion of the dream with the latent thoughts of the dream, that as a premise it overlooks the existence of the dream-work."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Freud’s first passage names Jung. His second answers Alphonse Maeder, Jung’s colleague in Zürich. Jung’s preface speaks for the whole Zürich School.",
+        "stake": "For Freud a dream is a disguised wish, and a symbol stands for something pushed out of awareness; to interpret is to trace it back. Jung’s school, by then called the Zürich School against Freud’s Vienna School, agrees that this can be done and adds that a symbol may also be a first attempt at something the person has not yet worked out. Freud’s charge is about motive: the forward-looking reading is there to keep sex out of religion and ethics."
+      }
+    ],
+    "debate": {
+      "first": "Sigmund Freud",
+      "second": "Carl Jung",
+      "question": "Does neurosis come from childhood or from the present?"
+    },
+    "works": [
+      {
+        "slug": "the-theory-of-psychoanalysis-carl-jung",
+        "side": 0,
+        "title": "The Theory of Psychoanalysis",
+        "bookId": 9000038,
+        "audiobookId": "15053"
+      },
+      {
+        "slug": "a-general-introduction-to-psychoanalysis-sigmund-freud",
+        "side": 1,
+        "title": "A General Introduction to Psychoanalysis",
+        "bookId": 38219,
+        "audiobookId": "7296"
+      },
+      {
+        "slug": "the-history-of-the-psychoanalytic-movement-sigmund-freud",
+        "side": 1,
+        "title": "The History of the Psychoanalytic Movement",
+        "translator": "A. A. Brill",
+        "bookId": 76298
+      },
+      {
+        "slug": "beyond-the-pleasure-principle-sigmund-freud",
+        "side": 1,
+        "title": "Beyond the Pleasure Principle",
+        "translator": "C. J. M. Hubback",
+        "bookId": 76031,
+        "audiobookId": "9100009"
+      },
+      {
+        "slug": "collected-papers-on-analytical-psychology-carl-jung",
+        "side": 0,
+        "title": "Collected Papers on Analytical Psychology",
+        "bookId": 48225,
+        "audiobookId": "15106"
       }
     ]
   }
