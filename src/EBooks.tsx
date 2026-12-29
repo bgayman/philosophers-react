@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
     faArrowLeft,
     faArrowUpFromBracket,
+    faArrowUpRightFromSquare,
     faBook,
     faChevronDown,
     faChevronRight,
@@ -110,7 +111,28 @@ const EBooks = () => {
         }
     };
 
+    const externalUrlFor = (book: PhilosopherEBook): string | null => {
+        const html = book.formats.html;
+        if (!html || book.id < 9_000_000) return null;
+        if (html.includes('tigris.dev/') || html.includes('tigrisblob.io/')) return null;
+        return html;
+    };
+
+    const externalHostFor = (url: string | null): string | null => {
+        if (!url) return null;
+        try {
+            return new URL(url).hostname.replace(/^www\./, '');
+        } catch {
+            return null;
+        }
+    };
+
     const openBookReader = (book: PhilosopherEBook) => {
+        const externalUrl = externalUrlFor(book);
+        if (externalUrl) {
+            window.open(externalUrl, '_blank', 'noopener,noreferrer');
+            return;
+        }
         navigate(`/profile/${username}/ebooks/${book.id}`, {
             state: {
                 book: {
@@ -133,7 +155,9 @@ const EBooks = () => {
         const coverUrl = book.formats.thumbnail || book.formats.image;
         const authorsLine = book.authors.map((a) => a.name).join(', ');
         const yearLabel = formatPublicationYear(book.year);
-        const subtitle = [authorsLine, yearLabel].filter(Boolean).join(' · ');
+        const externalUrl = externalUrlFor(book);
+        const externalHost = externalHostFor(externalUrl);
+        const subtitle = [authorsLine, yearLabel, externalHost ? `on ${externalHost}` : null].filter(Boolean).join(' · ');
 
         return (
             <button
@@ -199,7 +223,7 @@ const EBooks = () => {
                     )}
                 </div>
                 <FontAwesomeIcon
-                    icon={faChevronRight}
+                    icon={externalUrl ? faArrowUpRightFromSquare : faChevronRight}
                     style={{
                         color: theme.textFaint,
                         fontSize: '13px',
