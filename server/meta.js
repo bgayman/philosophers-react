@@ -396,6 +396,7 @@ const CORE_LINKS = [
   ['Marx vs Hegel', '/search/compare/marx-vs-hegel'],
   ['Weber vs Marx', '/search/compare/weber-vs-marx'],
   ['Weber vs Machiavelli', '/search/compare/weber-vs-machiavelli'],
+  ['Dante vs Machiavelli', '/search/compare/dante-vs-machiavelli'],
   ['Search Library & Quotes', '/search'],
   ['Free Philosophy API (No Key)', 'https://philosophersapi.com'],
   ['Remote MCP Server', 'https://philosophersapi.com/mcp'],

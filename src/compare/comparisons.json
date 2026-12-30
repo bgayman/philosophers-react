@@ -4972,5 +4972,260 @@
         "audiobookId": "2337"
       }
     ]
+  },
+  {
+    "slug": "dante-vs-machiavelli",
+    "title": "Dante vs Machiavelli",
+    "headline": "Dante vs Machiavelli: five disagreements, in their own words",
+    "description": "Two Florentines, both driven from office by their own city, on how Italy should be ruled. Dante wanted one emperor and peace. Machiavelli wanted armed republics. Five disputes, in cited passages.",
+    "updated": "2026-12-30",
+    "audio": {"seconds": 581, "version": "1bb86c9c4735"},
+    "sides": [
+      {
+        "name": "Dante Alighieri",
+        "handle": "divine",
+        "life": "1265–1321",
+        "portrait": "/Images/Dante-Alighieri-Ill-small@3x.png",
+        "color": "lightBlue"
+      },
+      {
+        "name": "Niccolò Machiavelli",
+        "handle": "MachSpeed",
+        "life": "1469–1527",
+        "portrait": "/Images/Niccolo-Machiavelli-Ill-small@3x.png",
+        "color": "lightPurple"
+      }
+    ],
+    "intro": [
+      "Dante held high office in Florence in 1300 and was banished two years later. He never went back. Machiavelli served the same city two centuries on, lost his post in 1512, and wrote The Prince the next year on his farm outside it. Each turned to writing about politics after politics had thrown him out, and each was asking how Italy could be saved from its own divisions.",
+      "Machiavelli was born a century and a half after Dante died, so the argument runs one way. He knew Dante’s poem well and quotes it with approval. Their answers are far apart all the same. Each section gives Dante first and then Machiavelli."
+    ],
+    "facts": [
+      [
+        "Born",
+        "Florence",
+        "Florence"
+      ],
+      [
+        "Position",
+        "Prior of Florence in 1300, exiled from 1302",
+        "Secretary and diplomat of the Florentine republic, dismissed in 1512"
+      ],
+      [
+        "Wrote in",
+        "Italian and Latin",
+        "Italian"
+      ],
+      [
+        "Hope for Italy",
+        "An emperor to rule all peoples and keep the peace",
+        "An Italian prince with his own army, or a strong republic"
+      ],
+      [
+        "In the library",
+        "The Divine Comedy, De Monarchia and The New Life",
+        "The Prince, the Discourses on Livy and the History of Florence"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "one-ruler",
+        "title": "One ruler",
+        "question": "Should one ruler govern everyone?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "de-monarchia-henry-translation-dante-alighieri",
+            "place": "Book 1, chapter 9",
+            "text": "On this account it is manifestly essential for the well-being of the world that there should exist a Monarchy or unified Principality, which men call the Empire."
+          },
+          {
+            "side": 0,
+            "work": "divine-comedy-longfellows-translation-complete-dante-alighieri",
+            "place": "Purgatorio, canto 7",
+            "text": "Not oftentimes upriseth through the branches\nThe probity of man; and this He wills\nWho gives it, so that we may ask of Him."
+          },
+          {
+            "side": 1,
+            "work": "discourses-on-the-first-decade-of-titus-livius-niccolo-machiavelli",
+            "place": "Book 1, chapter 11",
+            "text": "But since the lives of princes are short, the life of this prince, also, and with it his influence, must soon come to an end; whence it happens that a kingdom which rests wholly on the qualities of its prince, lasts for a brief time only; because these qualities, terminating with his life, are rarely renewed in his successor. For as Dante wisely says:—\n“Seldom through the boughs\nDoth human worth renew itself; for such\nThe will of Him who gives it, that to Him\nWe may ascribe it.”"
+          },
+          {
+            "side": 1,
+            "work": "discourses-on-the-first-decade-of-titus-livius-niccolo-machiavelli",
+            "place": "Book 2, chapter 2",
+            "text": "The cause, however, is not far to seek, since it is the well-being, not of individuals, but of the community which makes a State great; and, without question, this universal well-being is nowhere secured save in a republic.",
+            "audiobookId": "13680"
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Machiavelli names Dante and quotes these lines from the Purgatorio. He does not mention De Monarchia here.",
+        "stake": "Dante argues that the world needs a single ruler above all kings and cities, as the heavens have a single mover. Only someone with nothing left to gain could judge between them fairly. Machiavelli takes a line from Dante’s own poem, that worth is seldom passed from father to son, and uses it against rule by one man. A good prince dies and his successor is rarely as good, so a state that depends on one person will not last. For Machiavelli the lasting states are republics, where many people have a stake in the common good."
+      },
+      {
+        "id": "peace-and-conflict",
+        "title": "Peace and conflict",
+        "question": "Is peace the aim of politics?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "de-monarchia-henry-translation-dante-alighieri",
+            "place": "Book 1, chapter 4",
+            "text": "Whence it is manifest that universal peace is the best of those things which are ordained for our beatitude."
+          },
+          {
+            "side": 0,
+            "work": "divine-comedy-longfellows-translation-complete-dante-alighieri",
+            "place": "Purgatorio, canto 6",
+            "text": "Ah! servile Italy, grief’s hostelry!\nA ship without a pilot in great tempest!\nNo Lady thou of Provinces, but brothel!"
+          },
+          {
+            "side": 1,
+            "work": "discourses-on-the-first-decade-of-titus-livius-niccolo-machiavelli",
+            "place": "Book 1, chapter 4",
+            "text": "Nor can we reasonably pronounce that city ill-governed wherein we find so many instances of virtue; for virtuous actions have their origin in right training, right training in wise laws, and wise laws in these very tumults which many would thoughtlessly condemn."
+          },
+          {
+            "side": 1,
+            "work": "discourses-on-the-first-decade-of-titus-livius-niccolo-machiavelli",
+            "place": "Book 1, chapter 6",
+            "text": "On the other hand, were a republic so favoured by Heaven as to lie under no necessity of making war, the result of this ease would be to make it effeminate and divided which two evils together, and each by itself, would insure its ruin."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Machiavelli is writing about ancient Rome and does not refer to Dante’s argument.",
+        "stake": "Dante had seen Florence torn apart by its factions, and one of them had exiled him. He holds that people can only think and live well in quiet, so peace is the best thing a government can give. Machiavelli looks at the quarrels between the nobles and the common people of Rome and finds that they produced the laws that kept Rome free. A city with no conflict inside it and no enemy outside it, he says, goes soft and falls apart. Dante sees strife as the disease. Machiavelli sees it as a sign of health, so long as it ends in laws and not in bloodshed."
+      },
+      {
+        "id": "fortune",
+        "title": "Fortune",
+        "question": "Can we master fortune?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "divine-comedy-longfellows-translation-complete-dante-alighieri",
+            "place": "Inferno, canto 7",
+            "text": "He in like manner to the mundane splendours\nOrdained a general ministress and guide,\n\nThat she might change at times the empty treasures\nFrom race to race, from one blood to another,\nBeyond resistance of all human wisdom."
+          },
+          {
+            "side": 0,
+            "work": "divine-comedy-longfellows-translation-complete-dante-alighieri",
+            "place": "Inferno, canto 7",
+            "text": "Your knowledge has no counterstand against her;\nShe makes provision, judges, and pursues\nHer governance, as theirs the other gods."
+          },
+          {
+            "side": 1,
+            "work": "the-prince-niccolo-machiavelli-1232",
+            "place": "Chapter 25",
+            "text": "Nevertheless, not to extinguish our free will, I hold it to be true that Fortune is the arbiter of one-half of our actions, but that she still leaves us to direct the other half, or perhaps a little less."
+          },
+          {
+            "side": 1,
+            "work": "the-prince-niccolo-machiavelli-1232",
+            "place": "Chapter 25",
+            "text": "I conclude, therefore that, fortune being changeful and mankind steadfast in their ways, so long as the two are in agreement men are successful, but unsuccessful when they fall out."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Machiavelli is answering a common opinion of his day, that human affairs are governed by fortune and by God. He does not name Dante.",
+        "stake": "In Dante’s poem Virgil explains that Fortune is a servant of God. She moves wealth and power from one people to another according to a plan that no human can see or resist, and those who curse her ought to praise her. Machiavelli grants fortune half of what happens and claims the other half for us. He compares her to a river in flood, which cannot be stopped but can be prepared for with banks and dykes. The ruler who changes his methods as the times change can stay ahead of her. For Dante that hope is itself the error."
+      },
+      {
+        "id": "church-and-state",
+        "title": "Church and state",
+        "question": "What has the Church done to Italy?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "de-monarchia-henry-translation-dante-alighieri",
+            "place": "Book 3, chapter 16",
+            "text": "Wherefore a twofold directive agent was necessary to man, in accordance with the twofold end; the Supreme Pontiff to lead the human race to life eternal by means of revelation, and the Emperor to guide it to temporal felicity by means of philosophic instruction."
+          },
+          {
+            "side": 0,
+            "work": "divine-comedy-longfellows-translation-complete-dante-alighieri",
+            "place": "Purgatorio, canto 16",
+            "text": "Say thou henceforward that the Church of Rome,\nConfounding in itself two governments,\nFalls in the mire, and soils itself and burden."
+          },
+          {
+            "side": 1,
+            "work": "discourses-on-the-first-decade-of-titus-livius-niccolo-machiavelli",
+            "place": "Book 1, chapter 12",
+            "text": "To the Church, therefore, and to the priests, we Italians owe this first debt, that through them we have become wicked and irreligious. And a still greater debt we owe them for what is the immediate cause of our ruin, namely, that by the Church our country is kept divided."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "The two agree on much here, and Machiavelli does not refer to Dante.",
+        "stake": "Both blame the popes for Italy’s troubles. Dante’s complaint is that the Church took hold of political power, which was never meant for it. People have two goals, happiness in this life and in the next, and God gave them two guides. The pope should keep to souls and leave government to the emperor. Dante says this as a believer who wants the Church made clean. Machiavelli’s charge is political. The Church was too weak to unite Italy and too strong to let anyone else do it. He values religion for what it does for a state, and by that measure the Roman Church had failed."
+      },
+      {
+        "id": "fraud",
+        "title": "Fraud",
+        "question": "May a ruler deceive?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "divine-comedy-longfellows-translation-complete-dante-alighieri",
+            "place": "Inferno, canto 11",
+            "text": "Of every malice that wins hate in Heaven,\nInjury is the end; and all such end\nEither by force or fraud afflicteth others.\n\nBut because fraud is man’s peculiar vice,\nMore it displeases God; and so stand lowest\nThe fraudulent, and greater dole assails them."
+          },
+          {
+            "side": 1,
+            "work": "the-prince-niccolo-machiavelli-1232",
+            "place": "Chapter 18",
+            "text": "Every one admits how praiseworthy it is in a prince to keep faith, and to live with integrity and not with craft. Nevertheless our experience has been that those princes who have done great things have held good faith of little account, and have known how to circumvent the intellect of men by craft, and in the end have overcome those who have relied on their word."
+          },
+          {
+            "side": 1,
+            "work": "the-prince-niccolo-machiavelli-1232",
+            "place": "Chapter 18",
+            "text": "Of this endless modern examples could be given, showing how many treaties and engagements have been made void and of no effect through the faithlessness of princes; and he who has known best how to employ the fox has succeeded best."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Machiavelli does not mention Dante. Both are drawing on the same passage of Cicero, which compares force to the lion and fraud to the fox.",
+        "stake": "Dante’s hell is arranged by how bad the sin is, and fraud lies below violence. An animal can use force, but only a creature with reason can deceive, so deceit is the worse abuse of what makes us human. The lowest pit of all holds those who betrayed people who trusted them. Machiavelli looks at who wins. The princes who did great things, he says, were the ones who broke their word when it paid. A ruler needs the lion’s force and the fox’s cunning, and the fox matters more. The men Dante puts at the bottom of hell are the men Machiavelli holds up as models of success."
+      }
+    ],
+    "debate": {
+      "first": "Dante Alighieri",
+      "second": "Niccolò Machiavelli",
+      "question": "May a ruler deceive his people?"
+    },
+    "works": [
+      {
+        "slug": "divine-comedy-longfellows-translation-complete-dante-alighieri",
+        "side": 0,
+        "title": "The Divine Comedy",
+        "translator": "Henry Wadsworth Longfellow",
+        "bookId": 1004,
+        "audiobookId": "67"
+      },
+      {
+        "slug": "de-monarchia-henry-translation-dante-alighieri",
+        "side": 0,
+        "title": "De Monarchia",
+        "translator": "Aurelia Henry",
+        "bookId": 9000059,
+        "audiobookId": "8972"
+      },
+      {
+        "slug": "the-prince-niccolo-machiavelli-1232",
+        "side": 1,
+        "title": "The Prince",
+        "translator": "W. K. Marriott",
+        "bookId": 1232,
+        "audiobookId": "368"
+      },
+      {
+        "slug": "discourses-on-the-first-decade-of-titus-livius-niccolo-machiavelli",
+        "side": 1,
+        "title": "Discourses on the First Decade of Titus Livius",
+        "translator": "Ninian Hill Thomson",
+        "bookId": 10827,
+        "audiobookId": "13444"
+      }
+    ]
   }
 ]
