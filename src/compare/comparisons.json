@@ -4428,5 +4428,549 @@
         "audiobookId": "1670"
       }
     ]
+  },
+  {
+    "slug": "weber-vs-marx",
+    "title": "Weber vs Marx",
+    "headline": "Weber vs Marx: five disagreements, in their own words",
+    "description": "Marx said economic life shapes a society’s ideas. Weber answered that a religious idea helped to create capitalism. Five disputes, in cited passages you can read.",
+    "updated": "2026-12-30",
+    "audio": {"seconds": 596, "version": "43e8d52b4459"},
+    "sides": [
+      {
+        "name": "Max Weber",
+        "handle": "WorkEthic",
+        "life": "1864–1920",
+        "portrait": "/Images/Max-Weber-Ill-small@3x.png",
+        "color": "lightGreen"
+      },
+      {
+        "name": "Karl Marx",
+        "handle": "MarxTheSpot",
+        "life": "1818–1883",
+        "portrait": "/Images/Karl-Marx-Ill-small@3x.png",
+        "color": "lightRed"
+      }
+    ],
+    "intro": [
+      "Marx died in 1883, when Weber was eighteen, so the argument runs one way. By the time Weber began to write, Marx’s account of history was the one that every student of society in Germany had to accept or answer. Weber answered it. He never dismissed it, and he borrowed its terms when they suited him.",
+      "Each section gives Marx first and then Weber. Weber names Marx’s theory in the first section. In the others he is working on the same questions without addressing him. His replies come from The Protestant Ethic and the Spirit of Capitalism, first published in 1904 and 1905, and from two lectures he gave in Munich near the end of his life."
+    ],
+    "facts": [
+      [
+        "Born",
+        "Erfurt, in Prussian Saxony",
+        "Trier, in Prussia’s Rhine province"
+      ],
+      [
+        "Position",
+        "Professor of economics at Freiburg, Heidelberg and Munich",
+        "Journalist and exile, living in London"
+      ],
+      [
+        "Wrote in",
+        "German",
+        "German, and English for newspapers"
+      ],
+      [
+        "What made capitalism",
+        "A religious ethic of work and saving, among other causes",
+        "Force, which parted working people from their land and tools"
+      ],
+      [
+        "In the library",
+        "The Protestant Ethic, Science as a Vocation and Politics as a Vocation",
+        "Capital, The Communist Manifesto and the Critique of Political Economy"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "ideas-and-material-life",
+        "title": "Ideas and material life",
+        "question": "Do a society’s ideas come from its economy?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "a-contribution-to-the-critique-of-political-economy-karl-marx",
+            "place": "Preface",
+            "text": "It is not the consciousness of men that determines their existence, but, on the contrary, their social existence determines their consciousness."
+          },
+          {
+            "side": 1,
+            "work": "the-communist-manifesto-karl-marx",
+            "place": "Section 2",
+            "text": "The ruling ideas of each age have ever been the ideas of its ruling class."
+          },
+          {
+            "side": 0,
+            "work": "the-protestant-ethic-and-the-spirit-of-capitalism-max-weber",
+            "place": "Chapter 2",
+            "text": "To speak here of a reflection of material conditions in the ideal superstructure would be patent nonsense."
+          },
+          {
+            "side": 0,
+            "work": "the-protestant-ethic-and-the-spirit-of-capitalism-max-weber",
+            "place": "Chapter 5",
+            "text": "But it is, of course, not my aim to substitute for a one-sided materialistic an equally one-sided spiritualistic causal interpretation of culture and of history. Each is equally possible, but each, if it does not serve as the preparation, but as the conclusion of an investigation, accomplishes equally little in the interest of historical truth."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Weber does not name Marx here, but “superstructure” is Marx’s word, and a few pages earlier Weber calls the view he is answering “the more naïve historical materialism”.",
+        "stake": "Marx holds that the way people earn their living shapes what they believe, so a society’s ideas reflect its economy. Weber’s counter-example is eighteenth-century Pennsylvania. It was a poor backwoods colony with almost no large business, and yet making money was already treated there as a moral duty. The idea came before the economy it was supposed to reflect. Weber does not claim the reverse, that ideas explain everything. He says each kind of cause has to be traced case by case."
+      },
+      {
+        "id": "religion-and-capitalism",
+        "title": "Religion and capitalism",
+        "question": "Did Protestantism help to create capitalism, or only suit it?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "capital-volume-i-karl-marx",
+            "place": "Chapter 1, section 4",
+            "text": "The religious world is but the reflex of the real world. And for a society based upon the production of commodities, in which the producers in general enter into social relations with one another by treating their products as commodities and values, whereby they reduce their individual private labour to the standard of homogeneous human labour – for such a society, Christianity with its cultus of abstract man, more especially in its bourgeois developments, Protestantism, Deism, &c., is the most fitting form of religion."
+          },
+          {
+            "side": 1,
+            "work": "capital-volume-i-karl-marx",
+            "place": "Chapter 24, section 3",
+            "text": "But that which in the miser is a mere idiosyncrasy, is, in the capitalist, the effect of the social mechanism, of which he is but one of the wheels."
+          },
+          {
+            "side": 0,
+            "work": "the-protestant-ethic-and-the-spirit-of-capitalism-max-weber",
+            "place": "Chapter 5",
+            "text": "When the limitation of consumption is combined with this release of acquisitive activity, the inevitable practical result is obvious: accumulation of capital through ascetic compulsion to save."
+          },
+          {
+            "side": 0,
+            "work": "the-protestant-ethic-and-the-spirit-of-capitalism-max-weber",
+            "place": "Chapter 5",
+            "text": "The Puritan wanted to work in a calling; we are forced to do so."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Weber is not answering these passages. In a note to the same chapter he does restate his finding “in Marxian terms”: asceticism trained the masses to produce surplus value.",
+        "stake": "Both men noticed that Protestantism and capitalism grew up together. For Marx the economy comes first. A society of buyers and sellers finds the religion that fits it, and the capitalist saves and reinvests because competition forces him to. Weber asks how that system got started before the pressure existed. His answer is the Puritans, who believed that steady work was a duty to God and that spending on pleasure was a sin. People who earn and do not spend end up with capital. Weber grants that Marx’s account fits the present. The faith has gone, and the compulsion to work remains."
+      },
+      {
+        "id": "the-state",
+        "title": "The state",
+        "question": "What is the state?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "the-communist-manifesto-karl-marx",
+            "place": "Section 2",
+            "text": "Political power, properly so called, is merely the organised power of one class for oppressing another."
+          },
+          {
+            "side": 0,
+            "work": "politics-as-a-vocation-max-weber",
+            "place": "on the state",
+            "text": "Today, by contrast, we have to say: a state is that human community which, within a given territory — and “territory” belongs to its defining mark — claims for itself (with success) the monopoly of legitimate physical violence."
+          },
+          {
+            "side": 0,
+            "work": "politics-as-a-vocation-max-weber",
+            "place": "on the state",
+            "text": "“Politics,” then, would mean for us: striving for a share of power or for influence over the distribution of power, whether between states or within a state among the groups of people it encompasses."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Weber is not replying to the Manifesto. He starts from a remark of Trotsky’s, “Every state is founded on violence,” and says it is correct.",
+        "stake": "The two agree that the state rests on force. Marx defines it by whom the force serves: the state is the weapon of the class that owns. It follows that when classes disappear, the state has no work left to do. Weber defines it by its means alone. A state is whatever body holds the sole right to use force in a territory, and it may serve any purpose. On his account power is something people will always compete for, and a state run by workers is still a state, with officials who give orders and people who must obey them."
+      },
+      {
+        "id": "after-capitalism",
+        "title": "After capitalism",
+        "question": "Would ending private ownership set people free?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "capital-volume-i-karl-marx",
+            "place": "Chapter 32",
+            "text": "Centralisation of the means of production and socialisation of labour at last reach a point where they become incompatible with their capitalist integument. This integument is burst asunder. The knell of capitalist private property sounds. The expropriators are expropriated."
+          },
+          {
+            "side": 1,
+            "work": "the-communist-manifesto-karl-marx",
+            "place": "Section 2",
+            "text": "In place of the old bourgeois society, with its classes and class antagonisms, we shall have an association, in which the free development of each is the condition for the free development of all."
+          },
+          {
+            "side": 0,
+            "work": "the-protestant-ethic-and-the-spirit-of-capitalism-max-weber",
+            "place": "Chapter 5",
+            "text": "This order is now bound to the technical and economic conditions of machine production which to-day determine the lives of all the individuals who are born into this mechanism, not only those directly concerned with economic acquisition, with irresistible force. Perhaps it will so determine them until the last ton of fossilized coal is burnt."
+          },
+          {
+            "side": 0,
+            "work": "politics-as-a-vocation-max-weber",
+            "place": "closing section",
+            "text": "Not summer’s bloom lies before us, but first a polar night of icy darkness and hardness, whichever group may now outwardly prevail."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Weber’s second passage is addressed to the revolutionaries of 1919, not to Marx. Earlier in the same lecture he borrows Marx’s phrase and speaks of “the expropriation of this expropriator”.",
+        "stake": "Marx expects capitalism to end when the workers take over the factories from their owners. With no owning class left, he says, people will at last be free to develop as they choose. Weber thinks the trouble lies deeper than ownership. Modern production needs machines, discipline and management whoever holds the title deeds, and that order binds everyone born into it. He was speaking weeks after the German revolution of 1918, and he told its supporters to expect something harder than the spring they hoped for. In the same lecture he notes that the Soviets had already brought back high-paid managers, piecework and factory discipline."
+      },
+      {
+        "id": "science-and-values",
+        "title": "Science and values",
+        "question": "Can a science of society tell us what to do?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "capital-volume-i-karl-marx",
+            "place": "Preface to the first German edition",
+            "text": "And even when a society has got upon the right track for the discovery of the natural laws of its movement — and it is the ultimate aim of this work, to lay bare the economic law of motion of modern society — it can neither clear by bold leaps, nor remove by legal enactments, the obstacles offered by the successive phases of its normal development. But it can shorten and lessen the birth-pangs."
+          },
+          {
+            "side": 1,
+            "work": "the-communist-manifesto-karl-marx",
+            "place": "Section 1",
+            "text": "What the bourgeoisie, therefore, produces, above all, is its own grave-diggers. Its fall and the victory of the proletariat are equally inevitable."
+          },
+          {
+            "side": 0,
+            "work": "science-as-a-vocation-max-weber",
+            "place": "on Tolstoy’s question",
+            "text": "Tolstoy gave the simplest answer in the words: “It is meaningless, because it gives no answer to the only question that matters to us: ‘What shall we do? How shall we live?’” The fact that it does not give this answer is flatly indisputable."
+          },
+          {
+            "side": 0,
+            "work": "science-as-a-vocation-max-weber",
+            "place": "on politics in the lecture hall",
+            "text": "If he asks further why he should not treat both in the lecture hall, the answer is: because the prophet and the demagogue do not belong at the lectern of a lecture hall."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Weber is speaking about university teachers in general and does not mention Marx or socialism in these passages.",
+        "stake": "Marx presents his work as science. It finds the laws by which society moves, and those laws show where history is going and which side will win. Knowing that, a person knows what to work for. Weber denies that any science can do this. Science can establish facts and show what follows from a given choice. It cannot say which ends are worth choosing, because that is a question of values, and each person has to answer it alone. A teacher who offers his own answer as a finding of science is, in Weber’s words, a prophet in the wrong place."
+      }
+    ],
+    "debate": {
+      "first": "Karl Marx",
+      "second": "Max Weber",
+      "question": "Did religion help to create capitalism?"
+    },
+    "works": [
+      {
+        "slug": "the-protestant-ethic-and-the-spirit-of-capitalism-max-weber",
+        "side": 0,
+        "title": "The Protestant Ethic and the Spirit of Capitalism",
+        "translator": "Talcott Parsons",
+        "bookId": 9000075
+      },
+      {
+        "slug": "politics-as-a-vocation-max-weber",
+        "side": 0,
+        "title": "Politics as a Vocation",
+        "translator": "Antigravity (Gemini AI)",
+        "bookId": 9000083
+      },
+      {
+        "slug": "science-as-a-vocation-max-weber",
+        "side": 0,
+        "title": "Science as a Vocation",
+        "translator": "Antigravity (Gemini AI)",
+        "bookId": 9000081
+      },
+      {
+        "slug": "capital-volume-i-karl-marx",
+        "side": 1,
+        "title": "Capital, Volume I",
+        "translator": "Samuel Moore and Edward Aveling",
+        "bookId": 9000066,
+        "audiobookId": "1010"
+      },
+      {
+        "slug": "the-communist-manifesto-karl-marx",
+        "side": 1,
+        "title": "The Communist Manifesto",
+        "translator": "Samuel Moore",
+        "bookId": 61,
+        "audiobookId": "461"
+      },
+      {
+        "slug": "a-contribution-to-the-critique-of-political-economy-karl-marx",
+        "side": 1,
+        "title": "A Contribution to the Critique of Political Economy",
+        "translator": "N. I. Stone",
+        "bookId": 46423,
+        "audiobookId": "16029"
+      }
+    ]
+  },
+  {
+    "slug": "weber-vs-machiavelli",
+    "title": "Weber vs Machiavelli",
+    "headline": "Weber vs Machiavelli: five disagreements, in their own words",
+    "description": "Machiavelli taught rulers how to do wrong when they must. Four centuries later Weber asked what that costs the person who does it. Five disputes, in cited passages you can read.",
+    "updated": "2026-12-30",
+    "audio": {"seconds": 651, "version": "eda13e82821a"},
+    "sides": [
+      {
+        "name": "Max Weber",
+        "handle": "WorkEthic",
+        "life": "1864–1920",
+        "portrait": "/Images/Max-Weber-Ill-small@3x.png",
+        "color": "lightGreen"
+      },
+      {
+        "name": "Niccolò Machiavelli",
+        "handle": "MachSpeed",
+        "life": "1469–1527",
+        "portrait": "/Images/Niccolo-Machiavelli-Ill-small@3x.png",
+        "color": "lightPurple"
+      }
+    ],
+    "intro": [
+      "Machiavelli wrote The Prince in 1513, after the Medici had returned to Florence and removed him from office. Weber gave the lecture Politics as a Vocation in Munich in January 1919, weeks after Germany’s defeat and revolution. Both men were writing about politics in a state that had just collapsed, and both refused to describe politics as better than it is.",
+      "The argument runs one way, across four hundred years. Each section gives Machiavelli first and then Weber, who names him in the lecture and cites two of his books. Weber accepts most of what Machiavelli says about how power works. Where he differs is on what a person owes for using it."
+    ],
+    "facts": [
+      [
+        "Born",
+        "Erfurt, in Prussian Saxony",
+        "Florence"
+      ],
+      [
+        "Position",
+        "Professor of economics at Freiburg, Heidelberg and Munich",
+        "Secretary and diplomat of the Florentine republic, dismissed in 1512"
+      ],
+      [
+        "Wrote in",
+        "German",
+        "Italian"
+      ],
+      [
+        "Wrote for",
+        "Students in Munich, after a lost war",
+        "A Medici ruler, and readers who wanted a republic"
+      ],
+      [
+        "In the library",
+        "Politics as a Vocation, Science as a Vocation and The Protestant Ethic",
+        "The Prince, the Discourses on Livy and the History of Florence"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "morality-and-politics",
+        "title": "Morality and politics",
+        "question": "Can a good person succeed in politics?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "the-prince-niccolo-machiavelli-1232",
+            "place": "Chapter 15",
+            "text": "Hence it is necessary for a prince wishing to hold his own to know how to do wrong, and to make use of it or not according to necessity."
+          },
+          {
+            "side": 1,
+            "work": "the-prince-niccolo-machiavelli-1232",
+            "place": "Chapter 18",
+            "text": "If men were entirely good this precept would not hold, but because they are bad, and will not keep faith with you, you too are not bound to observe it with them."
+          },
+          {
+            "side": 0,
+            "work": "politics-as-a-vocation-max-weber",
+            "place": "on the ethics of politics",
+            "text": "The early Christians too knew very well that the world is ruled by demons, and that whoever enters into politics — that is, engages with power and violence as means — concludes a pact with diabolical powers, and that for his action it is not true that only good can come from good and only evil from evil, but often the opposite. Whoever does not see that is, in truth, politically a child."
+          },
+          {
+            "side": 0,
+            "work": "politics-as-a-vocation-max-weber",
+            "place": "on the ethics of politics",
+            "text": "Truly radical “Machiavellianism,” in the popular sense of the word, finds its classic expression in Indian literature in Kautilya’s Arthashastra (long pre-Christian, reputedly from the time of Chandragupta); beside it, Machiavelli’s Prince is harmless."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Weber names The Prince and calls it harmless beside an ancient Indian manual of statecraft. He is not answering these two chapters in particular.",
+        "stake": "Machiavelli’s advice shocked his readers. A ruler who always keeps his word and always does right will lose to those who do not, so he must learn to do wrong when he has to. Weber agrees with the facts. Politics works by force, and in politics good acts can have evil results and evil acts good ones. Anyone who denies this, he says, is a child. The difference is in the tone. Machiavelli treats wrongdoing as a skill to be learned. Weber calls it a pact with the devil, which means that a price will be asked."
+      },
+      {
+        "id": "city-and-soul",
+        "title": "City and soul",
+        "question": "Is your country worth more than your soul?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "history-of-florence-and-of-the-affairs-of-italy-from-the-niccolo-machiavelli",
+            "place": "Book 3, chapter 2",
+            "text": "So much did citizens at that time prefer the good of their country to their ghostly consolations, and thus showed the church, that if as her friends they had defended, they could as enemies depress her; for the whole of Romagna, the Marches, and Perugia were excited to rebellion."
+          },
+          {
+            "side": 1,
+            "work": "discourses-on-the-first-decade-of-titus-livius-niccolo-machiavelli",
+            "place": "Book 3, chapter 41",
+            "text": "Now this incident deserves to be noted and pondered over by every citizen who is called on to advise his country; for when the entire safety of our country is at stake, no consideration of what is just or unjust, merciful or cruel, praiseworthy or shameful, must intervene.",
+            "audiobookId": "13835"
+          },
+          {
+            "side": 0,
+            "work": "politics-as-a-vocation-max-weber",
+            "place": "on the ethics of politics",
+            "text": "And it is with reference to such situations that Machiavelli, in a fine passage — if I am not mistaken, of the Florentine Histories — has one of his heroes praise those citizens who placed the greatness of their native city higher than the salvation of their souls."
+          },
+          {
+            "side": 0,
+            "work": "politics-as-a-vocation-max-weber",
+            "place": "on the ethics of politics",
+            "text": "Whoever seeks the salvation of his soul and the rescue of other souls does not seek it along the path of politics, which has altogether different tasks — ones that can be solved only through violence."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Weber names Machiavelli and cites this passage from memory. In the History it is Machiavelli himself who praises the citizens, not one of his characters.",
+        "stake": "In the 1370s Florence fought a war against the pope. The pope barred the city from the sacraments, and the eight men who ran the war carried on regardless. Machiavelli admires them for it. Weber admires the passage, and draws a harder conclusion from it than Machiavelli does. Machiavelli says that when the country is in danger, right and wrong should not be considered at all. Weber says the danger to the soul is real, and that the politician must know this and accept it. Someone who wants above all to keep clean hands should stay out of politics."
+      },
+      {
+        "id": "ends-and-means",
+        "title": "Ends and means",
+        "question": "Does a good end excuse the means?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "discourses-on-the-first-decade-of-titus-livius-niccolo-machiavelli",
+            "place": "Book 1, chapter 9",
+            "text": "For although the act condemn the doer, the end may justify him; and when, as in the case of Romulus, the end is good, it will always excuse the means; since it is he who does violence with intent to injure, not he who does it with the design to secure tranquility, who merits blame."
+          },
+          {
+            "side": 1,
+            "work": "the-prince-niccolo-machiavelli-1232",
+            "place": "Chapter 18",
+            "text": "Every one sees what you appear to be, few really know what you are, and those few dare not oppose themselves to the opinion of the many, who have the majesty of the state to defend them; and in the actions of all men, and especially of princes, which it is not prudent to challenge, one judges by the result."
+          },
+          {
+            "side": 0,
+            "work": "politics-as-a-vocation-max-weber",
+            "place": "on the two ethics",
+            "text": "No ethic in the world gets around the fact that in numerous cases the attainment of “good” ends is bound up with accepting into the bargain morally dubious or at least dangerous means, along with the possibility or even probability of evil side-effects; and no ethic in the world can determine when and to what extent the ethically good end “sanctifies” the ethically dangerous means and side-effects."
+          },
+          {
+            "side": 0,
+            "work": "politics-as-a-vocation-max-weber",
+            "place": "closing section",
+            "text": "By contrast, it shakes one immeasurably when a mature human being — whether old or young in years — who genuinely feels this responsibility for the consequences with his whole soul, and acts under the ethic of responsibility, reaches some point where he says: “I can do no other; here I stand.”"
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Weber does not mention Machiavelli here. His targets are the revolutionaries and pacifists of 1919.",
+        "stake": "Romulus killed his brother and went on to found Rome. Machiavelli says the founding excuses the killing, and adds that people judge rulers by results in any case. Weber agrees that a politician must answer for results. He calls this the ethic of responsibility, and sets it against the ethic of conviction, which asks only whether one’s intentions were pure. But he refuses Machiavelli’s word “excuse”. No rule can say when a good end makes up for a bad means. The politician has to decide and carry the guilt, and there may come a point where he will go no further."
+      },
+      {
+        "id": "why-people-obey",
+        "title": "Why people obey",
+        "question": "Does rule rest on fear or on belief?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "the-prince-niccolo-machiavelli-1232",
+            "place": "Chapter 17",
+            "text": "Upon this a question arises: whether it be better to be loved than feared or feared than loved? It may be answered that one should wish to be both, but, because it is difficult to unite them in one person, it is much safer to be feared than loved, when, of the two, either must be dispensed with."
+          },
+          {
+            "side": 1,
+            "work": "the-prince-niccolo-machiavelli-1232",
+            "place": "Chapter 6",
+            "text": "Hence it is that all armed prophets have conquered, and the unarmed ones have been destroyed."
+          },
+          {
+            "side": 0,
+            "work": "politics-as-a-vocation-max-weber",
+            "place": "on the state",
+            "text": "The state, just like the political associations preceding it historically, is a relation of domination of people over people, resting on the means of legitimate (that is, regarded as legitimate) violence. For it to endure, therefore, the people who are ruled must submit to the authority claimed by the rulers of the moment."
+          },
+          {
+            "side": 0,
+            "work": "politics-as-a-vocation-max-weber",
+            "place": "on legitimacy",
+            "text": "It goes without saying that in reality exceedingly blunt motives of fear and hope — fear of the vengeance of magical powers or of the power-holder, hope for reward in the next world or in this one — and alongside them interests of the most varied kind condition this compliance."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Weber is setting out his own theory of the state and does not refer to The Prince.",
+        "stake": "For Machiavelli a ruler stays in power through arms and through fear, because people are fickle and love does not last under pressure. Weber grants that fear and self-interest do much of the work. He adds something Machiavelli says little about. Force has to be seen as rightful by the people it is used on, or the state will not last. He lists three grounds on which people accept a ruler: tradition, the personal gift of a leader, which he calls charisma, and law. Machiavelli’s armed prophet has arms and charisma together."
+      },
+      {
+        "id": "the-leader",
+        "title": "The leader",
+        "question": "What makes someone fit to lead?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "the-prince-niccolo-machiavelli-1232",
+            "place": "Chapter 18",
+            "text": "A prince, therefore, being compelled knowingly to adopt the beast, ought to choose the fox and the lion; because the lion cannot defend himself against snares and the fox cannot defend himself against wolves."
+          },
+          {
+            "side": 1,
+            "work": "the-prince-niccolo-machiavelli-1232",
+            "place": "Chapter 25",
+            "text": "For my part I consider that it is better to be adventurous than cautious, because fortune is a woman, and if you wish to keep her under it is necessary to beat and ill-use her; and it is seen that she allows herself to be mastered by the adventurous rather than by those who go to work more coldly."
+          },
+          {
+            "side": 0,
+            "work": "politics-as-a-vocation-max-weber",
+            "place": "on the politician’s qualities",
+            "text": "One may say that three qualities are preeminently decisive for the politician: passion — sense of responsibility — sense of proportion."
+          },
+          {
+            "side": 0,
+            "work": "politics-as-a-vocation-max-weber",
+            "place": "on the politician’s qualities",
+            "text": "A thoroughly trivial, all-too-human enemy, therefore, the politician must overcome within himself every day and every hour: quite ordinary vanity, the mortal enemy of all devotion to a cause and of all distance — in this case, distance toward oneself."
+          },
+          {
+            "side": 0,
+            "work": "politics-as-a-vocation-max-weber",
+            "place": "closing section",
+            "text": "Politics means a strong, slow boring of hard boards, with passion and proportion alike."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Weber is describing the politician he hopes for and does not refer to Machiavelli’s prince.",
+        "stake": "Machiavelli’s prince needs cunning to see traps and force to frighten enemies, and he does better bold than careful, because fortune favours those who seize her. His aim is to win power and keep it. Weber’s politician needs passion for a cause, a sense of responsibility for what follows from his acts, and the coolness to judge things at a distance. Weber fears vanity most, the love of power for its own sake and of being seen to hold it. For him power is only a means, and the work is slow. He compares it to boring through hard boards."
+      }
+    ],
+    "debate": {
+      "first": "Niccolò Machiavelli",
+      "second": "Max Weber",
+      "question": "Does a good end excuse the means?"
+    },
+    "works": [
+      {
+        "slug": "politics-as-a-vocation-max-weber",
+        "side": 0,
+        "title": "Politics as a Vocation",
+        "translator": "Antigravity (Gemini AI)",
+        "bookId": 9000083
+      },
+      {
+        "slug": "the-prince-niccolo-machiavelli-1232",
+        "side": 1,
+        "title": "The Prince",
+        "translator": "W. K. Marriott",
+        "bookId": 1232,
+        "audiobookId": "368"
+      },
+      {
+        "slug": "discourses-on-the-first-decade-of-titus-livius-niccolo-machiavelli",
+        "side": 1,
+        "title": "Discourses on the First Decade of Titus Livius",
+        "translator": "Ninian Hill Thomson",
+        "bookId": 10827,
+        "audiobookId": "13444"
+      },
+      {
+        "slug": "history-of-florence-and-of-the-affairs-of-italy-from-the-niccolo-machiavelli",
+        "side": 1,
+        "title": "History of Florence",
+        "bookId": 2464,
+        "audiobookId": "2337"
+      }
+    ]
   }
 ]

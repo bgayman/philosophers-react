@@ -394,6 +394,8 @@ const CORE_LINKS = [
   ['Spencer vs William James', '/search/compare/spencer-vs-william-james'],
   ['Kierkegaard vs Hegel', '/search/compare/kierkegaard-vs-hegel'],
   ['Marx vs Hegel', '/search/compare/marx-vs-hegel'],
+  ['Weber vs Marx', '/search/compare/weber-vs-marx'],
+  ['Weber vs Machiavelli', '/search/compare/weber-vs-machiavelli'],
   ['Search Library & Quotes', '/search'],
   ['Free Philosophy API (No Key)', 'https://philosophersapi.com'],
   ['Remote MCP Server', 'https://philosophersapi.com/mcp'],

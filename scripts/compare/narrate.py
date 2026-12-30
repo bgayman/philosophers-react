@@ -43,6 +43,7 @@ def quoted(text):
     for old, new in SPOKEN.items():
         text = re.sub(rf'\b{old}\b', lambda m: new[0].upper() + new[1:] if m[0][0].isupper() else new, text, flags=re.I)
     text = re.sub(r'\bviz\.', 'namely', text)
+    text = text.replace('&c.,', 'et cetera,')
     text = re.sub(r'\bi\. ?e\.,?', 'that is,', text)
     text = text.replace('Philosophy of Law, p. xix, are', 'Philosophy of Law are')
     text = text.replace('(by Def. vi.)', '(by Definition 6)').replace('(in the note to Prop. x.)', '(in the note to Proposition 10)')
@@ -80,7 +81,9 @@ HEARD = {'the disagreements below are': 'the disagreements here are', 'Summa The
          'So every section below is': 'So every section here is', ' (Works, volume 3)': '', ' (Works, volume 1)': '',
          'so no section below is': 'so no section here is',
          'Each section below sets': 'Each section sets', 'The bracketed “Plato” is': 'The name “Plato” there is',
-         'The “he” is Hume, named in the sentence before.': 'Kant is speaking of Hume, whom he names in the sentence before.'}
+         'The “he” is Hume, named in the sentence before.': 'Kant is speaking of Hume, whom he names in the sentence before.',
+         ' again, in on ': ' again, on ', ' again, in closing section.': ' again, in the closing section.',
+         'Politics as a Vocation, closing section.': 'Politics as a Vocation, the closing section.'}
 
 
 def script(page):
