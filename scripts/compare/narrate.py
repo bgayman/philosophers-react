@@ -24,6 +24,8 @@ SPOKEN = {'warre': 'war', 'continuall': 'continual', 'feare': 'fear', 'poore': '
           'my selfe': 'myself', 'signes': 'signs', 'dommage': 'damage', 'pitty': 'pity', 'speake': 'speak', 'mortall': 'mortal',
           'immortall': 'immortal', 'wee': 'we', 'temporall': 'temporal', 'spirituall': 'spiritual', 'lawfull': 'lawful',
           'magna charta': 'Magna Carta', 'œdipus': 'Oedipus',
+          'errour': 'error', 'corporiety': 'corporeity', 'indued': 'endued', 'sence': 'sense', 'fabrick': 'fabric',
+          'her self': 'herself', 'it self': 'itself', 'cartes': 'Descartes',
           'cogito ergo sum': 'cogito ergo sum'}
 
 
@@ -106,7 +108,7 @@ def script(page):
         out += [dispute['engagementNote'], dispute['stake']]
     for shown, said in HEARD.items():
         out = [line.replace(shown, said) for line in out]
-    return out
+    return [re.sub(r'\?\.$', '?', line) for line in out]  # a chapter whose title is a question
 
 
 def main():

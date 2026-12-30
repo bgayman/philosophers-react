@@ -5227,5 +5227,489 @@
         "audiobookId": "13444"
       }
     ]
+  },
+  {
+    "slug": "conway-vs-descartes",
+    "title": "Conway vs Descartes",
+    "headline": "Conway vs Descartes: five disagreements, in their own words",
+    "description": "Anne Conway learned philosophy from Descartes’s books and then called her own system Anti-Cartesian. Is matter dead? Are animals machines? Five disputes, in cited passages.",
+    "updated": "2026-12-30",
+    "audio": {"seconds": 660, "version": "3357de423dfc"},
+    "sides": [
+      {
+        "name": "Anne Conway",
+        "handle": "LadyA",
+        "life": "1631–1679",
+        "portrait": "/Images/Anne-Conway-Ill-small@3x.png",
+        "color": "lightGreen"
+      },
+      {
+        "name": "René Descartes",
+        "handle": "realReneDescartes",
+        "life": "1596–1650",
+        "portrait": "/Images/Rene-Descartes-Ill-small@3x.png",
+        "color": "lightBlue"
+      }
+    ],
+    "intro": [
+      "Descartes divided the world in two. Mind thinks and takes up no room. Body takes up room and does nothing else: it has no life or feeling of its own, and everything it does can be explained as one part pushing another. Anne Conway was eighteen when he died. She was not allowed to attend a university, so she studied his philosophy by letter with Henry More of Cambridge.",
+      "In time she rejected its foundations. Her one book says that nothing God made is dead, and that body and spirit are the same stuff in different degrees. She names Descartes and calls her own philosophy Anti-Cartesian. The book was found among her papers and printed after her death, first in Latin; the English text here was translated back from that. Each section gives Descartes first and then Conway."
+    ],
+    "facts": [
+      [
+        "Born",
+        "London",
+        "La Haye en Touraine, France"
+      ],
+      [
+        "Education",
+        "Taught at home, then by letter with Henry More",
+        "Jesuit college at La Flèche; law degree at Poitiers"
+      ],
+      [
+        "Wrote in",
+        "English; her book survives only through its Latin translation",
+        "French and Latin"
+      ],
+      [
+        "What exists",
+        "One created substance, more or less spiritual",
+        "Two kinds of substance: thinking mind and extended body"
+      ],
+      [
+        "In the library",
+        "The Principles of the Most Ancient and Modern Philosophy",
+        "The Discourse on Method, the Meditations and the Principles of Philosophy"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "mind-and-body",
+        "title": "Mind and body",
+        "question": "Are mind and body two different things?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "meditations-on-first-philosophy-rene-descartes",
+            "place": "Meditation VI",
+            "text": "because, on the one hand, I have a clear and distinct idea of myself, in as far as I am only a thinking and unextended thing, and as, on the other hand, I possess a distinct idea of body, in as far as it is only an extended and unthinking thing, it is certain that I, [that is, my mind, by which I am what I am], is entirely and truly distinct from my body, and may exist without it."
+          },
+          {
+            "side": 0,
+            "work": "the-principles-of-the-most-ancient-and-modern-philosophy-anne-conway",
+            "place": "Chapter IX, section 2",
+            "text": "as touching the Cartesian Philosophy, this saith that every Body is a mere dead Mass, not only void of all kind of Life and Sense, but utterly uncapable thereof to all Eternity; this grand Errour also is to be imputed to all those who affirm Body and Spirit to be contrary Things, and inconvertible one into another, so as to deny a Body all Life and Sense; which is quite contrary to the grounds of this our Philosophy. Wherefore it is so far from being a Cartesian Principle, under a new Mask, that it may be truly said it is Anti-Cartesian, in regard of their Fundamental Principles"
+          },
+          {
+            "side": 0,
+            "work": "the-principles-of-the-most-ancient-and-modern-philosophy-anne-conway",
+            "place": "Chapter VII, section 1",
+            "text": "which Creature is but one Essence or Substance, as to Nature or Essence, as is above demonstrated, so that it only differs secundum modos existendi; or, according to the manners of existence; among which one is Corporiety; whereof also there are many degrees; so that a Thing may more or less approach to, or recede from the State and Condition of a Body or a Spirit"
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Conway names the Cartesian philosophy and says hers is its opposite.",
+        "stake": "Descartes can think of himself without thinking of his body, and of body without any thought in it. He concludes that they are two things and that the mind could exist alone. Conway denies that there are two things to separate. Body and spirit are one substance, and they differ as ice differs from water. A body is spirit grown thick and slow, and it can become finer again. On her view nothing in the world is only a body."
+      },
+      {
+        "id": "dead-matter",
+        "title": "Dead matter",
+        "question": "Is matter lifeless?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "selections-from-the-principles-of-philosophy-rene-descartes",
+            "place": "Part II, section 4",
+            "text": "the nature of matter or body, considered in general, does not consist in its being hard, or ponderous, or coloured, or that which affects our senses in any other way, but simply in its being a substance extended in length, breadth, and depth."
+          },
+          {
+            "side": 0,
+            "work": "the-principles-of-the-most-ancient-and-modern-philosophy-anne-conway",
+            "place": "Chapter IX, section 6",
+            "text": "For what do they understand by Matter and Body? Or, What Attributes do they ascribe to them? None, certainly, but these following as are Extension and Impenetrability, which nevertheless are but one Attribute; to which also may be referred Figurability and Mobility. But, suppose, these are distinct Attributes, certainly this profits nothing, nor will ever help us to understand what that excellent Substance is, which they call Body and Matter; for they have never proceeded beyond the Husk or Shell, nor ever reached the Kernel"
+          },
+          {
+            "side": 0,
+            "work": "the-principles-of-the-most-ancient-and-modern-philosophy-anne-conway",
+            "place": "Chapter VII, section 2",
+            "text": "It is truly said of one that God made not Death, and it is as true, that he made no dead Thing: For how can a dead Thing depend of him, who is infinitely Life and Charity?"
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "“They” in the first Conway passage are Hobbes and Descartes, whom she has just named.",
+        "stake": "For Descartes a body is its size, shape and motion, and nothing more. Weight, colour and hardness can be taken away and body is still there, so extension is all that it is. Conway replies that this describes the shell and misses the kernel. The best attributes of matter are life, feeling and knowledge, and even dust is capable of them. Her main reason is about God. A living and good God shares something of himself with everything he makes, and lifeless matter would share nothing with him."
+      },
+      {
+        "id": "machines",
+        "title": "Nature as a machine",
+        "question": "Can mechanics explain all of nature?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "selections-from-the-principles-of-philosophy-rene-descartes",
+            "place": "Part IV, section 203",
+            "text": "And it is certain that all the rules of mechanics belong also to physics, of which it is a part or species, [so that all that is artificial is withal natural]: for it is not less natural for a clock, made of the requisite number of wheels, to mark the hours, than for a tree, which has sprung from this or that seed, to produce the fruit peculiar to it."
+          },
+          {
+            "side": 0,
+            "work": "the-principles-of-the-most-ancient-and-modern-philosophy-anne-conway",
+            "place": "Chapter IX, section 2",
+            "text": "it cannot be denied that Cartes taught many excellent and ingenious Things concerning the Mechanical part of Natural Operations, and how all Natural Motions proceed according to Rules and Laws Mechanical, even as indeed Nature her self, i. e. the Creature, hath an excellent Mechanical Skill and Wisdom in it self, (given it from God, who is the Fountain of all Wisdom,) by which it operates: But yet in Nature, and her Operations, they are far more than merely Mechanical; and the same is not a mere Organical Body, like a Clock, wherein there is not a vital Principle of Motion; but a living Body, having Life and Sense, which Body is far more sublime than a mere Mechanism, or Mechanical Motion."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Conway names Descartes, grants him the mechanics and rejects the clock.",
+        "stake": "Descartes holds that a tree bears fruit in the same way that a clock tells the time. The parts are too small to see, but the rules are the same, and no other kind of explanation is needed. Conway accepts the mechanics as far as it goes, and this is the one place where she praises him. Her objection is that motion from place to place is only the instrument. In a living thing something uses that motion to see, to feel and to act, and a clock has nothing of the kind."
+      },
+      {
+        "id": "animals",
+        "title": "Animals",
+        "question": "Are animals machines?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "discourse-on-the-method-of-rightly-conducting-ones-reason-and-rene-descartes",
+            "place": "Part V",
+            "text": "Such persons will look upon this body as a machine made by the hands of God, which is incomparably better arranged, and adequate to movements more admirable than is any machine of human invention."
+          },
+          {
+            "side": 1,
+            "work": "discourse-on-the-method-of-rightly-conducting-ones-reason-and-rene-descartes",
+            "place": "Part V",
+            "text": "And this proves not only that the brutes have less reason than man, but that they have none at all"
+          },
+          {
+            "side": 0,
+            "work": "the-principles-of-the-most-ancient-and-modern-philosophy-anne-conway",
+            "place": "Chapter VI, section 6",
+            "text": "let us take an Horse, which is a Creature indued with divers degrees of perfection by his Creator, as not only strength of Body, but (as I may so say) a certain kind of knowledge, how he ought to serve his Master, and moreover also Love, Fear, Courage, Memory, and divers other Qualities which are in Man: which also we may observe in a Dog, and many other Animals"
+          },
+          {
+            "side": 0,
+            "work": "the-principles-of-the-most-ancient-and-modern-philosophy-anne-conway",
+            "place": "Chapter VI, section 6",
+            "text": "Is a Horse then a mere Fabrick or dead Matter? or hath he a Spirit in him, having Knowledge, Sence, and Love, and divers other Faculties and Properties of a Spirit? if he hath, which cannot be denied, what becomes of this Spirit when the Horse dies?"
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Conway does not name Descartes in this chapter. The view that a horse is “a mere Fabrick” is the one he sets out in the Discourse.",
+        "stake": "Descartes argues that an animal’s body is a machine and that nothing more is needed to explain what animals do. They cannot use language, and he takes that to show they have no reason at all. Conway starts from what anyone who has kept a horse or a dog can see: knowledge of a kind, love, fear, courage and memory. For her these are a spirit’s powers, the same in kind as ours, and a spirit does not end when the animal dies. She concludes that creatures can rise by degrees, and that God’s justice reaches animals as well as people."
+      },
+      {
+        "id": "pain",
+        "title": "Soul and body",
+        "question": "How can a soul feel the body’s pain?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "meditations-on-first-philosophy-rene-descartes",
+            "place": "Meditation VI",
+            "text": "Nature likewise teaches me by these sensations of pain, hunger, thirst, etc., that I am not only lodged in my body as a pilot in a vessel, but that I am besides so intimately conjoined, and as it were intermixed with it, that my mind and body compose a certain unity. For if this were not the case, I should not feel pain when my body is hurt, seeing I am merely a thinking thing, but should perceive the wound by the understanding alone"
+          },
+          {
+            "side": 0,
+            "work": "the-principles-of-the-most-ancient-and-modern-philosophy-anne-conway",
+            "place": "Chapter VIII, section 1",
+            "text": "What (I pray you) is that which doth so join or unite them together? Or, what are those Links or Chains, whereby they have so firm a connexion, and that for so long a space of Time?"
+          },
+          {
+            "side": 0,
+            "work": "the-principles-of-the-most-ancient-and-modern-philosophy-anne-conway",
+            "place": "Chapter VIII, section 2",
+            "text": "Why is the Spirit or Soul so passible in corporal Pains? For if when it is united with the Body, it hath nothing of Corporeity, or a bodily Nature, Why is it grieved or wounded when the Body is wounded, which is quite of a different Nature?"
+          },
+          {
+            "side": 0,
+            "work": "the-principles-of-the-most-ancient-and-modern-philosophy-anne-conway",
+            "place": "Chapter VIII, section 2",
+            "text": "But if it be granted, that the Soul is of one Nature and Substance with the Body, although it is many degrees more excellent in regard of Life and Spirituality, as also in swiftness of Motion, and Penetrability, and divers other Perfections; then all the aforesaid difficulties will vanish, and it will be easily conceived, how the Body and Soul are united together, and how the Soul moves the Body, and suffers by it or with it."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Conway argues here against everyone who makes soul and body opposites and names no one. Some of her wording fits her teacher Henry More better than Descartes.",
+        "stake": "Both start from the same fact: when the body is hurt, the soul feels it. Descartes takes this to show how closely the two are joined, closer than a pilot and his ship. Conway asks what the joining could consist of. If a soul has nothing bodily about it, a wound to the body should pass straight through it and leave it untouched. She says the difficulty disappears once soul and body are the same kind of thing, because then one can move the other and suffer with it, as one body does with another."
+      }
+    ],
+    "debate": {
+      "first": "René Descartes",
+      "second": "Anne Conway",
+      "question": "Are animals machines?"
+    },
+    "works": [
+      {
+        "slug": "the-principles-of-the-most-ancient-and-modern-philosophy-anne-conway",
+        "side": 0,
+        "title": "The Principles of the Most Ancient and Modern Philosophy",
+        "translator": "Jodocus Crull",
+        "bookId": 9000086
+      },
+      {
+        "slug": "discourse-on-the-method-of-rightly-conducting-ones-reason-and-rene-descartes",
+        "side": 1,
+        "title": "Discourse on the Method",
+        "translator": "John Veitch",
+        "bookId": 59,
+        "audiobookId": "269"
+      },
+      {
+        "slug": "meditations-on-first-philosophy-rene-descartes",
+        "side": 1,
+        "title": "Meditations on First Philosophy",
+        "translator": "John Veitch",
+        "bookId": 9000001,
+        "audiobookId": "1502"
+      },
+      {
+        "slug": "selections-from-the-principles-of-philosophy-rene-descartes",
+        "side": 1,
+        "title": "Selections from the Principles of Philosophy",
+        "translator": "John Veitch",
+        "bookId": 4391,
+        "audiobookId": "13192"
+      }
+    ]
+  },
+  {
+    "slug": "du-bois-vs-cooper",
+    "title": "Du Bois vs Cooper",
+    "headline": "Du Bois vs Cooper: five disagreements, in their own words",
+    "description": "Anna Julia Cooper said no man can represent the race. W. E. B. Du Bois looked to its exceptional men, and later quoted her without her name. Five disputes, in cited passages.",
+    "updated": "2026-12-30",
+    "audio": {"seconds": 600, "version": "92cb034f04bc"},
+    "sides": [
+      {
+        "name": "W. E. B. Du Bois",
+        "handle": "duBois",
+        "life": "1868–1963",
+        "portrait": "/Images/W.-E.-B.-Du-Bois-Ill-small@3x.png",
+        "color": "lightOrange"
+      },
+      {
+        "name": "Anna Julia Cooper",
+        "handle": "hanging_with_mrs_cooper",
+        "life": "1858–1964",
+        "portrait": "/Images/Anna-Julia-Cooper-Ill-small@3x.png",
+        "color": "lightPurple"
+      }
+    ],
+    "intro": [
+      "Anna Julia Cooper was born into slavery in North Carolina and became a teacher and school principal in Washington. Her book A Voice from the South came out in 1892, eleven years before The Souls of Black Folk. W. E. B. Du Bois was ten years younger, born free in Massachusetts and trained at Fisk, Harvard and Berlin. They worked for the same cause and knew the same people, and on most questions they stood on the same side.",
+      "The differences are about where to look. Cooper measures a people by its homes and by the women in them. Du Bois, in his early work, looks to the college-trained few who will lead. By 1920 he had moved much closer to her, and in Darkwater he quotes her best-known sentence without giving her name. Each section gives Cooper first and then Du Bois."
+    ],
+    "facts": [
+      [
+        "Born",
+        "Great Barrington, Massachusetts, free",
+        "Raleigh, North Carolina, enslaved"
+      ],
+      [
+        "Education",
+        "Fisk, Harvard and Berlin; doctorate from Harvard",
+        "Oberlin College; doctorate from the Sorbonne at sixty-six"
+      ],
+      [
+        "Work",
+        "Professor at Atlanta University; a founder of the NAACP",
+        "Teacher and principal of the M Street High School, Washington"
+      ],
+      [
+        "Measure of progress",
+        "The trained leaders a people can produce",
+        "The homes of ordinary people, and the women in them"
+      ],
+      [
+        "In the library",
+        "The Souls of Black Folk, Darkwater and nine more",
+        "A Voice from the South"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "when-and-where-i-enter",
+        "title": "When and where I enter",
+        "question": "Can one man represent a race?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "a-voice-from-the-south-anna-julia-cooper",
+            "place": "Womanhood a Vital Element in the Regeneration and Progress of a Race",
+            "text": "But our present record of eminent men, when placed beside the actual status of the race in America to-day, proves that no man can represent the race. Whatever the attainments of the individual may be, unless his home has moved on pari passu, he can never be regarded as identical with or representative of the whole."
+          },
+          {
+            "side": 1,
+            "work": "a-voice-from-the-south-anna-julia-cooper",
+            "place": "Womanhood a Vital Element in the Regeneration and Progress of a Race",
+            "text": "Only the Black Woman can say “when and where I enter, in the quiet, undisputed dignity of my womanhood, without violence and without suing or special patronage, then and there the whole Negro race enters with me.”"
+          },
+          {
+            "side": 0,
+            "work": "darkwater-voices-from-within-the-veil-w-e-b-du-bois",
+            "place": "Chapter VII, The Damnation of Women",
+            "text": "To no modern race does its women mean so much as to the Negro nor come so near to the fulfilment of its meaning. As one of our women writes: “Only the black woman can say ‘when and where I enter, in the quiet, undisputed dignity of my womanhood, without violence and without suing or special patronage, then and there the whole Negro race enters with me.’”"
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Du Bois quotes Cooper’s sentence word for word in 1920 and calls her only “one of our women”.",
+        "stake": "Cooper is answering Martin Delany, who used to say that when he entered the council of kings the black race entered with him. She replies that an eminent man shows only what one man has done. The race has arrived when its poorest and least protected member can walk in with her dignity intact, and that member is a woman. Du Bois agrees so fully that he borrows the sentence. What he leaves out is her name, in an essay whose subject is how the world forgets black women."
+      },
+      {
+        "id": "leaders-or-homes",
+        "title": "Leaders or homes",
+        "question": "Is a people lifted from the top or from the home?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "a-voice-from-the-south-anna-julia-cooper",
+            "place": "Womanhood a Vital Element in the Regeneration and Progress of a Race",
+            "text": "We too often mistake individuals’ honor for race development and so are ready to substitute pretty accomplishments for sound sense and earnest purpose. A stream cannot rise higher than its source. The atmosphere of homes is no rarer and purer and sweeter than are the mothers in those homes. A race is but a total of families."
+          },
+          {
+            "side": 0,
+            "work": "the-souls-of-black-folk-w-e-b-du-bois",
+            "place": "Chapter VI, Of the Training of Black Men",
+            "text": "Progress in human affairs is more often a pull than a push, a surging forward of the exceptional man, and the lifting of his duller brethren slowly and painfully to his vantage-ground. Thus it was no accident that gave birth to universities centuries before the common schools, that made fair Harvard the first flower of our wilderness."
+          },
+          {
+            "side": 0,
+            "work": "the-souls-of-black-folk-w-e-b-du-bois",
+            "place": "Chapter VI, Of the Training of Black Men",
+            "text": "Here, then, is the plain thirst for training; by refusing to give this Talented Tenth the key to knowledge, can any sane man imagine that they will lightly lay aside their yearning and contentedly become hewers of wood and drawers of water?"
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Du Bois is arguing with those who thought industrial training was enough. He does not mention Cooper, whose essay is older.",
+        "stake": "Cooper holds that a race is the sum of its families, and that a family is formed by its mother. Honours won by a few men prove little while the homes stay as they were, so the work begins with girls and women. Du Bois argues that progress comes the other way. An exceptional few go ahead and pull the rest up after them, which is why universities came before common schools. He wants the ablest tenth given the best education there is. In these pages the leaders he has in mind are men."
+      },
+      {
+        "id": "trades-or-college",
+        "title": "Trades or college",
+        "question": "Should schooling aim first at a living?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "a-voice-from-the-south-anna-julia-cooper",
+            "place": "What Are We Worth?",
+            "text": "it is leisure, the natural outgrowth of work and wealth, which must furnish room, opportunity, possibility for the highest endeavor and most brilliant achievement. Labor must be the solid foundation stone—the sine qua non of our material value; and the only effective preparation for success in this, as it seems to me, lies in the establishment of industrial and technical schools for teaching our colored youth trades."
+          },
+          {
+            "side": 1,
+            "work": "a-voice-from-the-south-anna-julia-cooper",
+            "place": "What Are We Worth?",
+            "text": "I want nothing I may say to be construed into an attack on classical training or on art development and culture. I believe in allowing every longing of the human soul to attain its utmost reach and grasp."
+          },
+          {
+            "side": 0,
+            "work": "the-souls-of-black-folk-w-e-b-du-bois",
+            "place": "Chapter V, Of the Wings of Atalanta",
+            "text": "What if the Negro people be wooed from a strife for righteousness, from a love of knowing, to regard dollars as the be-all and end-all of life?"
+          },
+          {
+            "side": 0,
+            "work": "the-souls-of-black-folk-w-e-b-du-bois",
+            "place": "Chapter V, Of the Wings of Atalanta",
+            "text": "the true college will ever have one goal,—not to earn meat, but to know the end and aim of that life which meat nourishes."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Neither names the other. Cooper herself took the classical course at Oberlin and taught Latin, and she defends that training in the same essay.",
+        "stake": "Cooper asks what the race is worth to a practical, businesslike world, and answers in terms of labour and wealth. Work comes first, wealth follows, and wealth buys the leisure that the highest achievement needs. So she calls for trade schools, while refusing to speak against the classics. Du Bois fears that order of things. If a people learns to count its worth in dollars it may never get round to the rest, and a college that exists to earn a living has forgotten what a college is for. They agree that both kinds of school are needed and differ on which danger is greater."
+      },
+      {
+        "id": "women",
+        "title": "Women’s education and work",
+        "question": "What do men owe to women’s ambitions?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "a-voice-from-the-south-anna-julia-cooper",
+            "place": "The Higher Education of Women",
+            "text": "I fear the majority of colored men do not yet think it worth while that women aspire to higher education."
+          },
+          {
+            "side": 1,
+            "work": "a-voice-from-the-south-anna-julia-cooper",
+            "place": "The Higher Education of Women",
+            "text": "I grant you that intellectual development, with the self-reliance and capacity for earning a livelihood which it gives, renders woman less dependent on the marriage relation for physical support (which, by the way, does not always accompany it)."
+          },
+          {
+            "side": 0,
+            "work": "darkwater-voices-from-within-the-veil-w-e-b-du-bois",
+            "place": "Chapter VII, The Damnation of Women",
+            "text": "The future woman must have a life work and economic independence. She must have knowledge. She must have the right of motherhood at her own discretion."
+          },
+          {
+            "side": 0,
+            "work": "darkwater-voices-from-within-the-veil-w-e-b-du-bois",
+            "place": "Chapter VII, The Damnation of Women",
+            "text": "The uplift of women is, next to the problem of the color line and the peace movement, our greatest modern cause."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Cooper wrote in 1892 and Du Bois in 1920. He does not present his essay as a reply to her.",
+        "stake": "Cooper’s complaint is against the men of her own side. They are gallant enough, she says, but most of them do not think a woman needs more than a little schooling and a good dressmaker. Twenty-eight years later Du Bois says what she was asking men to say, and goes further: a woman must have work of her own, her own income and the choice of whether to have children. One difference remains. He ranks the cause of women third among the great causes, after the colour line and peace. For Cooper it was never a separate cause that could be ranked below the race’s, because the race could not rise without it."
+      },
+      {
+        "id": "race-difference",
+        "title": "Race and difference",
+        "question": "Is living between two races a strength or a wound?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "a-voice-from-the-south-anna-julia-cooper",
+            "place": "Has America a Race Problem; If So, How Can It Best Be Solved?",
+            "text": "Progressive peace in a nation is the result of conflict; and conflict, such as is healthy, stimulating, and progressive, is produced through the co-existence of radically opposing or racially different elements."
+          },
+          {
+            "side": 1,
+            "work": "a-voice-from-the-south-anna-julia-cooper",
+            "place": "Has America a Race Problem; If So, How Can It Best Be Solved?",
+            "text": "Each race has its badge, its exponent, its message, branded in its forehead by the great Master’s hand which is its own peculiar key-note, and its contribution to the harmony of nations."
+          },
+          {
+            "side": 0,
+            "work": "the-souls-of-black-folk-w-e-b-du-bois",
+            "place": "Chapter I, Of Our Spiritual Strivings",
+            "text": "One ever feels his twoness,—an American, a Negro; two souls, two thoughts, two unreconciled strivings; two warring ideals in one dark body, whose dogged strength alone keeps it from being torn asunder."
+          },
+          {
+            "side": 0,
+            "work": "the-souls-of-black-folk-w-e-b-du-bois",
+            "place": "Chapter I, Of Our Spiritual Strivings",
+            "text": "He would not bleach his Negro soul in a flood of white Americanism, for he knows that Negro blood has a message for the world. He simply wishes to make it possible for a man to be both a Negro and an American, without being cursed and spit upon by his fellows, without having the doors of Opportunity closed roughly in his face."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Neither names the other. Both say that each race carries a message of its own.",
+        "stake": "Cooper looks at the question from the height of history. A nation with one race and one idea stagnates, she argues, and the nations that advance are those where different peoples check and balance each other. America’s race problem is therefore a sign of its promise, and no race will be allowed to rule alone. Du Bois describes the same situation from inside one person. To be both a Negro and an American is to carry two ideals at war with each other, and it takes great strength not to be torn apart. He shares her hope that neither side will be lost, and he counts a cost she does not dwell on."
+      }
+    ],
+    "debate": {
+      "first": "Anna Julia Cooper",
+      "second": "W. E. B. Du Bois",
+      "question": "Can one man represent a race?"
+    },
+    "works": [
+      {
+        "slug": "the-souls-of-black-folk-w-e-b-du-bois",
+        "side": 0,
+        "title": "The Souls of Black Folk",
+        "bookId": 408,
+        "audiobookId": "727"
+      },
+      {
+        "slug": "darkwater-voices-from-within-the-veil-w-e-b-du-bois",
+        "side": 0,
+        "title": "Darkwater: Voices from Within the Veil",
+        "bookId": 15210,
+        "audiobookId": "22929"
+      },
+      {
+        "slug": "a-voice-from-the-south-anna-julia-cooper",
+        "side": 1,
+        "title": "A Voice from the South",
+        "bookId": 9000009,
+        "audiobookId": "18998"
+      }
+    ]
   }
 ]
