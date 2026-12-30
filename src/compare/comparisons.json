@@ -5711,5 +5711,265 @@
         "audiobookId": "18998"
       }
     ]
+  },
+  {
+    "slug": "heraclitus-vs-parmenides",
+    "title": "Heraclitus vs Parmenides",
+    "headline": "Heraclitus vs Parmenides: five disagreements, in their own words",
+    "description": "Heraclitus says you cannot step twice into the same river. Parmenides says nothing ever comes to be or passes away. Five disputes, in cited fragments.",
+    "updated": "2026-12-30",
+    "audio": {"seconds": 566, "version": "6c10a8153fcb"},
+    "sides": [
+      {
+        "name": "Heraclitus",
+        "handle": "heraclitus",
+        "life": "c. 535–c. 475 BCE",
+        "portrait": "/Images/Heraclitus-Ill-small@3x.png",
+        "color": "lightOrange"
+      },
+      {
+        "name": "Parmenides",
+        "handle": "onpar",
+        "life": "c. 515–c. 450 BCE",
+        "portrait": "/Images/Parmenides-Ill-small@3x.png",
+        "color": "lightBlue"
+      }
+    ],
+    "intro": [
+      "Heraclitus of Ephesus and Parmenides of Elea lived at about the same time, around 500 BCE, at opposite ends of the Greek world. Heraclitus wrote short, dark sayings in prose. Parmenides wrote one poem, in which a goddess tells a young man what can and cannot be thought. Only fragments of either survive, quoted by later writers. The two are usually set against each other as the philosopher of change and the philosopher of what never changes.",
+      "Neither names the other. John Burnet, whose translation is used here, held that Parmenides wrote second and attacks Heraclitus in one passage, which is given in section 2. Other scholars doubt this. The fragment numbers are those of the library’s editions. Each section gives Heraclitus first and then Parmenides."
+    ],
+    "facts": [
+      [
+        "Born",
+        "Ephesus, on the coast of Asia Minor",
+        "Elea, a Greek city in southern Italy"
+      ],
+      [
+        "Wrote",
+        "Prose sayings, known for their obscurity",
+        "One poem in hexameter verse"
+      ],
+      [
+        "Survives",
+        "About 130 fragments",
+        "Nineteen fragments, with most of the Way of Truth"
+      ],
+      [
+        "What is real",
+        "An ever-living fire, changing by measure",
+        "One thing, whole, unmoving and unchanging"
+      ],
+      [
+        "In the library",
+        "The Fragments of Heraclitus",
+        "On Nature"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "the-river",
+        "title": "The river",
+        "question": "Does anything really change?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "the-fragments-of-heraclitus",
+            "place": "Fragments 41 and 42",
+            "text": "You cannot step twice into the same rivers; for fresh waters are ever flowing in upon you."
+          },
+          {
+            "side": 0,
+            "work": "the-fragments-of-heraclitus",
+            "place": "Fragment 39",
+            "text": "Cold things become warm, and what is warm cools; what is wet dries, and the parched is moistened."
+          },
+          {
+            "side": 1,
+            "work": "on-nature-parmenides",
+            "place": "The Way of Truth, fragment 8",
+            "text": "One path only is left for us to speak of, namely, that It is. In this path are very many tokens that what is is uncreated and indestructible; for it is complete, immovable, and without end. Nor was it ever, nor will it be; for now it is, all at once, a continuous one."
+          },
+          {
+            "side": 1,
+            "work": "on-nature-parmenides",
+            "place": "The Way of Truth, fragment 8",
+            "text": "How, then, can what is be going to be in the future? Or how could it come into being? If it came into being, it is not; nor is it if it is going to be in the future. Thus is becoming extinguished and passing away not to be heard of."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Neither names the other. Parmenides argues against coming into being in general.",
+        "stake": "Heraclitus points at the plainest fact of experience. A river stays the same river only because new water keeps arriving, and hot things cool while wet things dry. Parmenides does not deny that it looks this way. He argues that it cannot be so. If a thing comes into being, there was a time when it was not, and what is not cannot be thought or spoken of. So what is never began and will never end. It has no past or future, only a present. This is among the earliest arguments that reasoning should overrule what we see."
+      },
+      {
+        "id": "is-and-is-not",
+        "title": "Is and is not",
+        "question": "Can a thing both be and not be?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "the-fragments-of-heraclitus",
+            "place": "Fragment 81",
+            "text": "We step and do not step into the same rivers; we are and are not."
+          },
+          {
+            "side": 0,
+            "work": "the-fragments-of-heraclitus",
+            "place": "Fragment 78",
+            "text": "And it is the same thing in us that is quick and dead, awake and asleep, young and old; the former are shifted and become the latter, and the latter in turn are shifted and become the former."
+          },
+          {
+            "side": 0,
+            "work": "the-fragments-of-heraclitus",
+            "place": "Fragment 69",
+            "text": "The way up and the way down is one and the same."
+          },
+          {
+            "side": 1,
+            "work": "on-nature-parmenides",
+            "place": "The Way of Truth, fragments 4 and 5",
+            "text": "The first, namely, that It is, and that it is impossible for it not to be, is the way of belief, for truth is its companion. The other, namely, that It is not, and that it must needs not be,—that, I tell thee, is a path that none can learn of at all."
+          },
+          {
+            "side": 1,
+            "work": "on-nature-parmenides",
+            "place": "The Way of Truth, fragment 6",
+            "text": "I hold thee back from this first way of inquiry, and from this other also, upon which mortals knowing naught wander two-faced; for helplessness guides the wandering thought in their breasts, so that they are borne along stupefied like men deaf and blind. Undiscerning crowds, who hold that it is and is not the same and not the same, and all things travel in opposite directions!"
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Parmenides names no one. Burnet reads these lines as an attack on Heraclitus; other scholars think he means people in general.",
+        "stake": "Heraclitus puts opposites together on purpose. We are and are not. The young and the old are the same thing at different turns, and the road uphill is the road downhill. For him this is how things really stand, since each state exists only by passing into its opposite. Parmenides allows two ways of inquiry, that it is or that it is not, and the second cannot be followed. A third way, on which a thing both is and is not, belongs to people who are “deaf and blind”. Burnet took the last words, about opposite directions, as a reference to Heraclitus’ way up and way down."
+      },
+      {
+        "id": "all-things-are-one",
+        "title": "All things are one",
+        "question": "What kind of unity does the world have?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "the-fragments-of-heraclitus",
+            "place": "Fragment 1",
+            "text": "It is wise to hearken, not to me, but to my Word, and to confess that all things are one."
+          },
+          {
+            "side": 0,
+            "work": "the-fragments-of-heraclitus",
+            "place": "Fragment 59",
+            "text": "Couples are things whole and things not whole, what is drawn together and what is drawn asunder, the harmonious and the discordant. The one is made up of all things, and all things issue from the one."
+          },
+          {
+            "side": 1,
+            "work": "on-nature-parmenides",
+            "place": "The Way of Truth, fragment 8",
+            "text": "Nor is it divisible, since it is all alike, and there is no more of it in one place than in another, to hinder it from holding together, nor less of it, but everything is full of what is. Wherefore it is wholly continuous; for what is, is in contact with what is."
+          },
+          {
+            "side": 1,
+            "work": "on-nature-parmenides",
+            "place": "The Way of Truth, fragment 8",
+            "text": "And there is not, and never shall be, anything besides what is, since fate has chained it so as to be whole and immovable."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Neither answers the other. Both describe the world as one, and they mean different things by it.",
+        "stake": "The two kinds of unity are opposites. Heraclitus’ one is made of many. It is a unity of things drawn apart and drawn together, and it would not exist without the differences inside it. Parmenides’ one has no parts and no differences at all. It is the same everywhere, with no gaps and nothing beside it. Heraclitus keeps the many things and finds a pattern that joins them. Parmenides keeps the one and gives up the many."
+      },
+      {
+        "id": "eyes-and-ears",
+        "title": "Eyes and ears",
+        "question": "Can the senses be trusted?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "the-fragments-of-heraclitus",
+            "place": "Fragment 13",
+            "text": "The things that can be seen, heard, and learned are what I prize the most."
+          },
+          {
+            "side": 0,
+            "work": "the-fragments-of-heraclitus",
+            "place": "Fragment 4",
+            "text": "Eyes and ears are bad witnesses to men if they have souls that understand not their language."
+          },
+          {
+            "side": 1,
+            "work": "on-nature-parmenides",
+            "place": "Proem, fragment 1",
+            "text": "But do thou restrain thy thought from this way of inquiry, nor let habit by its much experience force thee to cast upon this way a wandering eye or sounding ear or tongue; but judge by argument the much disputed proof uttered by me."
+          },
+          {
+            "side": 1,
+            "work": "on-nature-parmenides",
+            "place": "The Way of Truth, fragment 8",
+            "text": "Wherefore all these things are but names which mortals have given, believing them to be true—coming into being and passing away, being and not being, change of place and alteration of bright colour."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Neither mentions the other. Both complain that most people do not understand what is in front of them.",
+        "stake": "Heraclitus values what can be seen and heard, on one condition. Eyes and ears report truly, but only a soul that understands their language can use the report, and he thinks most people look without understanding. Parmenides goes further. The goddess tells her pupil to turn away from eye, ear and tongue and to judge by argument alone. Birth, death, movement and colour are then only names that people have agreed on. Heraclitus wants the senses read correctly. Parmenides wants them overruled."
+      },
+      {
+        "id": "strife-and-justice",
+        "title": "Strife and Justice",
+        "question": "What keeps the world in order?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "the-fragments-of-heraclitus",
+            "place": "Fragment 20",
+            "text": "This world, which is the same for all, no one of gods or men has made; but it was ever, is now, and ever shall be an ever-living Fire, with measures of it kindling, and measures going out."
+          },
+          {
+            "side": 0,
+            "work": "the-fragments-of-heraclitus",
+            "place": "Fragment 44",
+            "text": "War is the father of all and the king of all; and some he has made gods and some men, some bond and some free."
+          },
+          {
+            "side": 0,
+            "work": "the-fragments-of-heraclitus",
+            "place": "Fragment 29",
+            "text": "The sun will not overstep his measures; if he does, the Erinyes, the handmaids of Justice, will find him out."
+          },
+          {
+            "side": 1,
+            "work": "on-nature-parmenides",
+            "place": "The Way of Truth, fragment 8",
+            "text": "Wherefore, Justice doth not loose her fetters and let anything come into being or pass away, but holds it fast."
+          },
+          {
+            "side": 1,
+            "work": "on-nature-parmenides",
+            "place": "The Way of Truth, fragment 8",
+            "text": "And thus it remaineth constant in its place; for hard necessity keeps it in the bonds of the limit that holds it fast on every side."
+          }
+        ],
+        "engagement": "indirect",
+        "engagementNote": "Neither answers the other. Both call on Justice to keep the world within limits.",
+        "stake": "For Heraclitus the order of the world is a kind of contest. The world is a fire that kindles and goes out in equal measures, war produces every rank of being, and Justice sees that even the sun keeps to its limits. Order is a balance held between things in motion. For Parmenides Justice has a different task. She holds what is in fetters so that nothing can begin or end, and necessity keeps it in its place. Both appeal to Justice and to limits. One uses them to regulate change and the other to forbid it."
+      }
+    ],
+    "debate": {
+      "first": "Heraclitus",
+      "second": "Parmenides",
+      "question": "Does anything really change?"
+    },
+    "works": [
+      {
+        "slug": "the-fragments-of-heraclitus",
+        "side": 0,
+        "title": "The Fragments of Heraclitus",
+        "translator": "John Burnet",
+        "bookId": 9000088
+      },
+      {
+        "slug": "on-nature-parmenides",
+        "side": 1,
+        "title": "On Nature",
+        "translator": "John Burnet",
+        "bookId": 9000089
+      }
+    ]
   }
 ]

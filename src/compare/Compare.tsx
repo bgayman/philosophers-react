@@ -215,10 +215,11 @@ const Compare: React.FC = () => {
         </section>
 
         <section>
-          <h2>Read and hear the sources</h2>
+          <h2>{page.works.some(work => work.audiobookId) ? 'Read and hear the sources' : 'Read the sources'}</h2>
           <p className="cmp-intro">
             {page.works.every(work => work.audiobookId)
               ? 'Every book quoted above is free to read here, with an audiobook that follows the text.'
+              : !page.works.some(work => work.audiobookId) ? 'Every book quoted above is free to read here.'
               : `Every book quoted above is free to read here, ${page.works.filter(work => work.audiobookId).length * 2 > page.works.length ? 'most' : 'some'} with an audiobook that follows the text.`}
           </p>
           <ul className="cmp-works">

@@ -258,7 +258,7 @@ function compareMeta(page) {
       '</tbody></table></section>'
   );
   parts.push(
-    '<section><h2>Read and hear the sources</h2><ul>' +
+    `<section><h2>${page.works.some((work) => work.audiobookId) ? 'Read and hear' : 'Read'} the sources</h2><ul>` +
       page.works
         .map((work) => `<li><a href="/library/${e(work.slug)}">${e(work.title)}, ${e(page.sides[work.side].name)}</a></li>`)
         .join('') +
@@ -399,6 +399,7 @@ const CORE_LINKS = [
   ['Dante vs Machiavelli', '/search/compare/dante-vs-machiavelli'],
   ['Conway vs Descartes', '/search/compare/conway-vs-descartes'],
   ['Du Bois vs Cooper', '/search/compare/du-bois-vs-cooper'],
+  ['Heraclitus vs Parmenides', '/search/compare/heraclitus-vs-parmenides'],
   ['Search Library & Quotes', '/search'],
   ['Free Philosophy API (No Key)', 'https://philosophersapi.com'],
   ['Remote MCP Server', 'https://philosophersapi.com/mcp'],
