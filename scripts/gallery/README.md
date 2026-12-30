@@ -8,7 +8,7 @@ The gallery models below are built from editable geometry in Blender. The concep
 | `trolleyProblem` | 14 seconds | 38.5 × 23.5 × 18.6 cm |
 | `rousseauBust` | Static | 18.4 × 14.5 × 29.2 cm |
 | `owlOfMinerva` | 16 seconds | 19.1 × 17.7 × 24.0 cm |
-| `berkeleysTree` | Static | 17.3 × 21.8 × 24.3 cm |
+| `berkeleysTree` | Static | 17.3 × 14.7 × 24.1 cm |
 
 ## Build
 
@@ -46,9 +46,18 @@ Rousseau shares the neutral face and wig in [the face filter generator](../faces
 
 The owl’s feet stay fixed to the capital. The `Breath` pivot moves the torso, wings and head together. `Lookout` turns the head above the shoulders. The four eyelids rotate around the centers of the eyes. Keep the `Glaze` point color attribute on each iris, the `separate_bake` property on the head and `skip_occlusion` on the moving lids. These prevent shadows from the resting pose appearing during a turn or a blink. Use `--view cover,front,wing,back,side,face,perch,top` for stills. Append a frame number to a view to study a pose, as in `--view face:36,wing:148,cover:282`.
 
-Berkeley’s tree has eight separate groups of boughs in collections 10 through 17. Look through the saved perspective camera to see them form one fir. The front view looks down 15° from 62 cm away, aimed at a point 12 cm above the floor. In the gallery that is `camera-orbit="0deg 75deg 0.62m"` and `camera-target="0m 0.12m 0m"`. Change the field of view to adjust the framing. Changing the camera position changes the alignment.
+Berkeley’s fir stands on a mossy island above a thought cloud. The trunk, roots and major forks share a single surface. Only the two small bubbles beside the cloud float free. The front camera looks down 15° from 62 cm away, aimed 12 cm above the floor. Use `--view cover,side,other,top,back,island,bishop,aside,crown` to inspect the silhouette, branches and figure.
 
-Each branch starts in the front drawing. `sight` places a point at the chosen depth on the ray through that mark. `fragment` scales a whole bough around the eye, preserving its silhouette. To change the separation, edit the shift in that call. Moving the group alone in Blender will change the silhouette. Keep the `Glaze` color attribute on the trunk and foliage. Use `--view cover,side,other,top,back,island,bishop,aside,crown` to inspect the illusion and the details. The thought experiment comes from [George Berkeley’s *Principles of Human Knowledge*, Part I, §23](https://www.gutenberg.org/files/4723/4723-h/4723-h.htm).
+In `berkeley.py`, `sight` places the control points of the drawing in space. `whorl` grows the branches around the back of the tree. Keep the `Glaze` color attribute on the trunk and foliage. If you move a bough, check that it still meets the wood or an adjoining spray from all sides.
+
+To check the tree after an edit, run the following command from this directory. It tests physical contact between closed meshes in the Blender project. It reports any parts that lose their connection to the trunk, except for the two loose thought bubbles.
+
+```sh
+"${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}" -b --factory-startup --disable-autoexec \
+  "$work/Models/berkeleysTree.blend" --python-exit-code 1 -P check_berkeley.py
+```
+
+The gallery pairs [George Berkeley’s trees in an empty park, *Principles of Human Knowledge*, Part I, §§22–23](https://www.gutenberg.org/files/4723/4723-h/4723-h.htm#knowledge:~:text=trees%2C%20for%20instance%2C%20in%20a%20park) with the later question about the sound of a falling tree. [The June 1883 issue of *The Chautauquan*](https://www.gutenberg.org/cache/epub/49705/pg49705-images.html#Page_544:~:text=If%20a%20tree%20were%20to%20fall%20on%20an%20island) places the tree on an uninhabited island.
 
 To export a saved edit, supply the project path. The original Blender file stays untouched.
 
@@ -64,6 +73,6 @@ The exporter reads mesh data and samples object transforms at each frame. Apply 
 - `railway.py` lays the track, builds the tram and bridge, and synchronizes wheel rotation and the gestures. The carriage winds back before it reaches the switch.
 - `rousseau.py` fits the shared head to the original bust height, builds the clothes and pedestal, and applies the marble finish.
 - `minerva.py` sculpts the owl, the Ionic capital and the olive branch, and animates the bird.
-- `berkeley.py` builds the island, the tree, the suspended branches and the figure of Berkeley.
+- `berkeley.py` builds the fir, the island, the cloud and the figure of Berkeley.
 - `figures.py`, `botany.py`, `clay.py` and `bench.py` provide the people, planting, modeling tools, cases and studio.
 - `make.py` assembles a scene, saves it and renders camera views. `delivery.py` bakes lighting, groups rigid parts, and writes the same motion hierarchy to glTF and USD. Only the web model uses 16-bit local mesh indices and normalized 16-bit texture coordinates.

@@ -754,14 +754,14 @@
   },
   {
     "file": "berkeleysTree",
-    "version": "1b4cb73dd2c6",
+    "version": "39e54684ae0d",
     "slug": "berkeleys-tree",
     "title": "Berkeley’s Tree",
     "person": "George Berkeley",
     "handle": "@BishopBerkeley",
     "kind": "object",
-    "height": 24.335,
-    "description": "Picture a tree in an empty park. You’ve left everyone out of the picture, Berkeley suggests, except the person imagining it.\n\nTry “Step aside” or walk around the tree in AR. From the front, the branches line up again.",
+    "height": 24.104,
+    "description": "If a tree falls in the woods and no one is there to hear it, does it make a sound?\n\nBerkeley’s own puzzle starts with a standing tree. Picture it in a park with no one there to see it. Who’s picturing it?",
     "views": [
       {
         "label": "The tree",
@@ -777,15 +777,15 @@
         ]
       },
       {
-        "label": "Step aside",
-        "az": 90,
-        "el": 15,
+        "label": "Profile",
+        "az": 52,
+        "el": 7,
         "zoom": 1,
         "distanceCm": 62,
-        "fov": 26.9,
+        "fov": 25.9,
         "target": [
           0,
-          13.42,
+          12,
           0
         ]
       },
@@ -795,7 +795,7 @@
         "el": 78,
         "zoom": 1,
         "distanceCm": 62,
-        "fov": 26.2,
+        "fov": 20.8,
         "target": [
           0,
           12,
@@ -816,7 +816,7 @@
         ]
       }
     ],
-    "alt": "A turquoise fir towers above a tiny George Berkeley on a floating island. Seen from the side, its boughs hang separately in the air."
+    "alt": "George Berkeley looks up at a turquoise fir with curling branches and pine cones. Its roots spread across a mossy island resting on a white thought cloud."
   },
   {
     "file": "nietzscheBust",

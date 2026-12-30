@@ -234,7 +234,7 @@ def camera(az, el, span, target, aspect=1, distance=None):
     camera.data.ortho_scale = span
     v = V((sin(rad(az)) * cos(rad(el)), -cos(rad(az)) * cos(rad(el)), sin(rad(el))))
     if distance:
-        # The tree's boughs meet along sightlines from a particular point.
+        # Match the gallery's perspective at the given distance and framing.
         camera.data.type = "PERSP"
         camera.data.lens = camera.data.sensor_width * distance / span
     camera.location = V(target) + v * (distance or 32)

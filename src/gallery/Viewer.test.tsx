@@ -86,14 +86,14 @@ test('turning on reduced motion pauses a playing model', async () => {
   expect(control('Play animation')).toBeVisible();
 });
 
-test.each([false, true])('the tree returns to its sightline with reduced motion %s', async reduce => {
+test.each([false, true])('the tree returns to the front view with reduced motion %s', async reduce => {
   const {model} = await loadScene(false, reduce, 'berkeleys-tree');
   const jump = jest.spyOn(model, 'jumpCameraToGoal');
   expect(model.cameraOrbit).toBe('0deg 75deg 0.62m');
   expect(model.cameraTarget).toBe('0m 0.12m 0m');
   expect(screen.queryByRole('button', {name: /animation/i})).toBeNull();
-  fireEvent.click(control('Step aside'));
-  expect(model.cameraOrbit).toBe('90deg 75deg 0.62m');
+  fireEvent.click(control('Profile'));
+  expect(model.cameraOrbit).toBe('52deg 83deg 0.62m');
   expect(jump).toHaveBeenCalledTimes(reduce ? 1 : 0);
   fireEvent.click(control('Berkeley'));
   fireEvent.click(control('Reset view'));

@@ -43,7 +43,7 @@ function canRender() {
 
 function pointAt(el: Model, view: Shot, instant = false) {
   el.cameraTarget = view.target ? view.target.map(n => n / 100 + 'm').join(' ') : 'auto auto auto';
-  // The tree's sightlines and the view from a cell rely on a fixed distance.
+  // A measured camera distance keeps close-ups consistent across screen sizes.
   const distance = view.distanceCm === undefined ? (100 / view.zoom) + '%' : (view.distanceCm / 100) + 'm';
   el.fieldOfView = (view.fov ?? 28) + 'deg';
   el.cameraOrbit = view.az + 'deg ' + (90 - view.el) + 'deg ' + distance;
@@ -160,7 +160,6 @@ export default function Viewer({item}: {item: Exhibit}) {
         'ar-placement': 'floor', 'loading': 'eager',
       };
       if (item.file === 'berkeleysTree') {
-        // Leave time to see the boughs separate as the camera orbits.
         attributes['interpolation-decay'] = '120';
         attributes['shadow-intensity'] = '0.63';
       }
@@ -226,7 +225,7 @@ export default function Viewer({item}: {item: Exhibit}) {
   const select = (i: number) => {
     if (turn.current) return turn.current.aim(i*180);
     setActive(i);
-    // Cut across prison walls. Keep the parallax visible between the tree's views.
+    // Skip the fly-through when a camera moves across the prison wall.
     const next: Shot = item.views[i];
     const acrossWall = item.file === 'panOpticon' &&
       (current.distanceCm !== undefined || next.distanceCm !== undefined);
