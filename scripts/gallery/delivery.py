@@ -33,9 +33,8 @@ def png(path, data):
     )
 
 
-def paint_strip(work, materials):
+def paint_strip(work, materials, n, pieces, paint_detail):
     """A narrow shading ramp per glaze with one continuous ramp for the pool."""
-    n = 1 << (len(materials) - 1).bit_length()
     ramp = np.linspace(0, 1, 256)
     albedo = np.zeros((256, n, 3))
     props = np.zeros_like(albedo)
@@ -53,9 +52,14 @@ def paint_strip(work, materials):
             light[:, j, :] = color * 0.91
         albedo[:, j, :] = base
         props[:, j, :] = 1, rough, metal
+    # A scene can append painted detail below the ramps and assign its UVs.
+    # Keep all three maps aligned for Quick Look and the web viewer.
+    patch = paint_detail(pieces, 16 * n, len(ramp)) if paint_detail else None
     for name, table in [("paint", c.srgb(albedo)), ("finish", props), ("light", c.srgb(light))]:
-        png(work / (name + ".png"), np.rint(np.clip(np.repeat(table, 16, axis=1), 0, 1) * 255).astype(np.uint8))
-    return n
+        pixels = np.repeat(table, 16, axis=1)
+        if patch:
+            pixels = np.concatenate([pixels, patch[name]])
+        png(work / (name + ".png"), np.rint(np.clip(pixels, 0, 1) * 255).astype(np.uint8))
 
 
 def get_tracking(root):
@@ -587,7 +591,7 @@ def write_usdz(target, work, parts):
     shutil.copy2(work / target.name, target)
 
 
-def package(args, root, info):
+def package(args, root, info, paint_detail=None):
     folder = args.out / "Delivery"
     name = args.scene
     with tempfile.TemporaryDirectory() as tmp:
@@ -597,7 +601,7 @@ def package(args, root, info):
             {m for items in buckets.values() for ob in items for m in ob.data.materials}, key=lambda m: m.name
         )
         lookup = {m.name: i for i, m in enumerate(materials)}
-        ncols = paint_strip(work, materials)
+        ncols = 1 << (len(materials) - 1).bit_length()
         info((len(materials), "pigments", len(joints), "moving groups"))
         pieces = [[gather(o, j, lookup) for o in buckets[j]] for j in joints]
         others = [p for group in pieces for p in group]
@@ -606,6 +610,7 @@ def package(args, root, info):
             bake(others, info)
         for g in others:
             tint(g, lookup, ncols, g.get("occlusion"))
+        paint_strip(work, materials, ncols, others, paint_detail)
         parts = []
         for obj, dad, move, group in zip(joints, parents, poses, pieces):
             meshes = [combine(group)] if group else []

@@ -44,6 +44,26 @@ def connected_component(seed, graph):
     return seen
 
 
+def check_details(names, graph):
+    """A cone rests on its stalk even when the nearby foliage is moved.
+    A moss tip must grow out of the carpet or a colony on the cliff.
+    """
+    cones = defaultdict(set)
+    tips = 0
+    for i, name in enumerate(names):
+        if name.startswith("Fir cone"):
+            cones[name.split("#")[0]].add(i)
+        elif name.startswith("Moss tips"):
+            assert any(names[j].startswith(("The clearing#", "Cliff garden#")) for j in graph[i]), name
+            tips += 1
+
+    for cone, parts in cones.items():
+        local = {i: graph[i] & parts for i in parts}
+        assert connected_component(min(parts), local) == parts, f"Detached scale in {cone}"
+        assert any(names[j].startswith("Cone stem") for i in parts for j in graph[i]), f"Missing stalk on {cone}"
+    print(f"{len(cones)} connected cones and {tips} rooted moss tips")
+
+
 def inspect(scene):
     """Find contacts between shells in 3D, regardless of the camera position."""
     objects = [obj for obj in scene.objects["Berkeley’s Tree"].children_recursive if obj.type == "MESH"]
@@ -86,6 +106,7 @@ def inspect(scene):
         labels = sorted({names[i].split("#")[0] for i in detached})
         raise ValueError(f"{len(detached)} detached pieces in {', '.join(labels)}")
 
+    check_details(names, graph)
     minimum = boxes[:, 0].min(axis=0)
     size = (boxes[:, 1].max(axis=0) - minimum) * scene.unit_settings.scale_length * 100
     assert abs(minimum[2]) < 1e-6, "The cloud must rest on the ground"

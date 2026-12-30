@@ -32,6 +32,9 @@ VIEWS = {
     "island": (0, ELEVATION, 8.4, (0, 0, 3.16)),
     "bishop": (4, 8, 3.45, (1.78, -0.5, 4.89)),
     "crown": (0, ELEVATION, 6.6, (0, 0, 9.66)),
+    "cone": (0, 9, 1.35, (0.694, -0.932, 10.282), 1, DISTANCE),
+    "moss": (-4, 14, 3.92, (-0.67, -1.95, 3.535), 1, DISTANCE),
+    "bank": (0, 15, 7.35, (-0.13, -0.05, 3.67), 1.86, DISTANCE),
 }
 
 
@@ -55,15 +58,18 @@ def palette():
         ("Linen", "F6E2C9", "silk"),
         ("Soil", "A7613B", "matte"),
         ("Cut stone", "E1AF61", "matte"),
-        ("Velvet", "82912F", "matte"),
-        ("Cushion", "9DA83D", "matte"),
+        ("Velvet", "8A912E", "matte"),
+        ("Cushion", "A7A941", "matte"),
         ("Spurge", "9BA441", "matte"),
         ("Dapple", "B3B955", "matte"),
         ("Bog myrtle", "68782A", "matte"),
         ("Rust", "98512C", "clay"),
         ("Cedar", "AA6134", "clay"),
         ("Sapwood", "C58049", "clay"),
-        ("Pitch", "733C26", "clay"),
+        ("Cone heart", "6C361D", "matte"),
+        ("Amber scales", "AD692E", "matte"),
+        ("Honey scales", "B87536", "matte"),
+        ("Fir bark", "935128", "matte"),
         ("Deep pine", "113F30", "matte"),
         ("Bottle", "1D4A32", "matte"),
         ("Forest", "29583A", "silk"),
@@ -78,8 +84,8 @@ def palette():
         ("Orchard", "819C4D", "silk"),
         ("Quince", "9EB65A", "silk"),
         ("Juniper", "628C4E", "silk"),
-        ("Parchment", "FFE9B4", "silk"),
-        ("Petal", "FFF5D5", "silk"),
+        ("Parchment", "FFE5A6", "silk"),
+        ("Petal", "FFF1C7", "silk"),
         ("Foxglove", "C86571", "silk"),
         ("Heather", "EC9692", "silk"),
         ("Aster", "FFB595", "silk"),
@@ -120,13 +126,16 @@ def light():
 
 
 def texture():
-    """Fine tool marks for studio close-ups. Vertex colors carry the wash into AR."""
+    """Fine tool marks for studio close-ups. The AR exports bake the wash and moss separately."""
     for name, scale, depth, roughness, variation in [
-        ("Velvet", 32, 0.14, 0.79, 0.88),
+        ("Velvet", 23, 0.128, 0.66, 0.786),
         ("Cushion", 38, 0.094, 0.79, 0.72),
         ("Spurge", 38, 0.086, 0.8, 0.52),
         ("Cut stone", 26, 0.041, 0.61, 0.36),
         ("Cedar", 12, 0.027, 0.59, 0.41),
+        ("Honey scales", 30, 0.008, 0.61, 0.455),
+        ("Amber scales", 30, 0.008, 0.61, 0.466),
+        ("Fir bark", 31, 0.008, 0.61, 0.431),
     ]:
         mat = c.paint(name)
         tree = mat.node_tree
@@ -210,37 +219,171 @@ def moss(x, y, z):
     )
 
 
+def fringe(a):
+    """Short lobes either side of longer, trailing clumps. The biggest pair
+    hang under the front primroses. A gap on the right exposes the sandstone.
+    """
+    hang = 0.034 * np.cos(31 * a + 1.1) + 0.019 * np.sin(53 * a) + 0.012 * np.cos(84 * a + 0.6)
+    for angle, height, breadth in [
+        (-3.0, 0.17, 0.14),
+        (-2.75, 0.26, 0.09),
+        (-2.43, 0.08, 0.16),
+        (-2.075, 0.31, 0.096),
+        (-1.88, 0.115, 0.09),
+        (-1.77, 0.43, 0.075),
+        (-1.657, 0.315, 0.054),
+        (-1.558, 0.075, 0.089),
+        (-1.03, 0.32, 0.09),
+        (-0.86, 0.07, 0.074),
+        (-0.38, 0.26, 0.146),
+        (-0.056, 0.12, 0.065),
+        (0.32, 0.32, 0.094),
+        (0.56, 0.22, 0.16),
+        (0.68, 0.25, 0.056),
+        (1.08, 0.13, 0.084),
+        (1.65, 0.26, 0.15),
+        (1.83, 0.225, 0.064),
+        (2.1, 0.13, 0.11),
+        (2.44, 0.27, 0.073),
+        (2.76, 0.16, 0.135),
+    ]:
+        hang += height * np.exp(-((2 * np.sin((a - angle) / 2) / breadth) ** 2))
+    return hang
+
+
+def clearing(x, y):
+    """A lightly trodden patch under Berkeley's feet."""
+    return np.exp(-(((x - 1.75 + 0.49 * (y + 0.37)) / 0.54) ** 2) - ((y + 0.42) / 0.89) ** 2)
+
+
 def turf():
-    a = np.arange(168) * tau / 168
+    n = 248
+    a = np.arange(n) * tau / n
     u = np.cos(a) * shore(a) * RX
     v = np.sin(a) * shore(a) * RY
-    drips = (
-        0.46 + 0.253 * np.cos(13 * a) - 0.184 * np.sin(19 * a) + 0.167 * np.cos(29 * a) + 0.107 * np.sin(38 * a + 1.1)
-    ) ** 2
+    hang = fringe(a)
+    hem = 3.604 + 0.037 * np.sin(8 * a) + 0.021 * np.sin(19 * a) + 0.066 * np.cos(3 * a + 4.3)
     rolls = []
+    # Turn the edge back beneath itself to form a cushion around the rock.
     for rad, drop, depth in [
-        (0.55, -0.4, 0.0),
-        (0.9, -0.36, 0.37),
-        (0.99, -0.249, 0.444),
-        (1.015, -0.184, 0.39),
-        (1.019, -0.13, 0.35),
-        (1.01, -0.045, 0.25),
+        (0.56, -0.394, 0.00),
+        (0.863, -0.346, 0.14),
+        (0.935, -0.189, 0.68),
+        (0.970, -0.146, 0.94),
+        (0.994, -0.133, 1.0),
+        (1.007, -0.113, 0.96),
+        (1.016, -0.070, 0.81),
+        (1.018, -0.016, 0.59),
+        (1.014, 0.028, 0.36),
+        (1.005, 0.067, 0.19),
+        (0.986, 0.092, 0.086),
     ]:
-        r = rad + 0.022 * drips
+        r = rad + depth * (0.059 * hang + 0.005 * np.sin(67 * a))
         x, y = CX + u * r, CY + v * r
-        h = bank(CX + u, CY + v) + drop - depth * drips
+        h = hem + drop - depth * hang
         rolls.append(np.stack([x, y, h], axis=1))
-    for r in np.linspace(0.986, 0.01, 22):
+    for r in np.linspace(0.96, 0.012, 24):
         x, y = CX + u * r, CY + v * r
-        h = bank(x, y) - drips * 0.106 * r**22
+        soft = (
+            0.035
+            + 0.050 * np.sin(5 * x + 3 * y) * np.cos(4 * y - x)
+            + 0.156 * np.exp(-((x + 0.91) ** 2 + (y + 1.17) ** 2) / 0.157)
+        )
+        soft += 0.107 * np.exp(-((x + 0.35) ** 2 + (y + 1.981) ** 2) / 0.082)
+        h = bank(x, y) + (1 - clearing(x, y)) * soft
+        h += (hem + 0.129 - h) * (r / 0.99) ** 17
         rolls.append(np.stack([x, y, h], axis=1))
     verts = np.asarray(rolls)
     xx, yy, zz = verts.reshape(-1, 3).T
-    texture = moss(xx, yy, zz)
-    verts[:, :, 2] += 0.046 * texture.reshape(verts.shape[:2])
-    with Part("The clearing") as p:
+    path = clearing(xx, yy)
+    texture = moss(xx, yy, zz) * (1 - 0.94 * path)
+    # Keep the top of each clump rounded and break up the edge in relief.
+    verts[:, :, 2] += (0.036 * texture).reshape(verts.shape[:2])
+    verts[3:11, :, :2] += (
+        0.026 * texture.reshape(verts.shape[:2])[3:11, :, None] * np.column_stack([np.cos(a), np.sin(a)])
+    )
+    with Part("The clearing", sharp=102) as p:
         p.grid("Velvet", verts)
-    c.glaze(p.obj, 1.0 + 0.38 * texture + 0.125 * np.cos(6 * xx - 8 * yy + zz) + 0.115 * np.sin(13 * xx + 17 * yy))
+    p.obj.data["moss_columns"] = n
+    p.obj.data["moss_rows"] = len(rolls)
+    wash = (
+        0.939
+        + 0.345 * texture
+        + 0.13 * np.cos(7 * xx - 9 * yy + zz)
+        + 0.096 * np.sin(13 * xx + 17 * yy)
+        + 0.49 * path
+    )
+    wash.reshape(verts.shape[:2])[:9, :] *= np.linspace(0.53, 0.945, 9)[:, None]
+    c.glaze(p.obj, wash)
+
+
+def velvet(width, height):
+    """Fine, tufted nap for the tiny spaces between the sculpted tips."""
+    rng = np.random.default_rng(1723)
+
+    def noise(grain):
+        x = np.arange(width) / grain
+        y = np.arange(height)[:, None] / grain
+        i, j = x.astype(int), y.astype(int)
+        table = rng.standard_normal((j.max() + 2, i.max() + 2))
+        top = table[j, i] + (table[j, i + 1] - table[j, i]) * (x - i)
+        base = table[j + 1, i] + (table[j + 1, i + 1] - table[j + 1, i]) * (x - i)
+        return top + (y - j) * (base - top)
+
+    pile = 0.52 * noise(8.3) + 0.64 * noise(3.75) + noise(1.47)
+    dy, dx = np.gradient(pile)
+    return 0.267 * pile + 0.285 * (dy + 0.63 * dx) + 0.072 * noise(1.0)
+
+
+def paint_detail(pieces, width, strip_height):
+    """Unroll the turf into a disc. Bake its contact shadows, glaze and nap
+    together below the palette so the same detail travels in GLB and USDZ.
+    """
+    ground = next((g for g in pieces if g["obj"].data.get("moss_columns")), None)
+    if ground is None or width <= strip_height:
+        return
+    mesh = ground["obj"].data
+    n = mesh["moss_columns"]
+    rows, remainder = divmod(len(mesh.vertices), n)
+    if remainder or rows != mesh.get("moss_rows") or rows < 2:
+        return  # Hand-edited topology can still use the regular glaze ramp.
+    height = width - strip_height
+    radius = 0.48
+    rings = rows - 0.74
+    # Inverse of the radial unwrap below, sampled at the texel centres.
+    x = ((np.arange(width) + 0.5) / width - 0.5) / radius
+    y = ((np.arange(height)[:, None] + 0.5) / height - 0.5) / radius
+    rho = np.hypot(x, y)
+    a = np.arctan2(y, x) * n / tau
+    b = np.clip((1 - rho) * rings, 0, rows - 1)
+    i, j = np.floor(a).astype(int), b.astype(int).clip(max=rows - 2)
+
+    def sample(values):
+        table = np.zeros(n * rows)
+        table[ground["vert"]] = values
+        table = table.reshape(rows, n)
+        low = table[j, i] + (table[j, i + 1] - table[j, i]) * (a - i)
+        high = table[j + 1, i] + (table[j + 1, i + 1] - table[j + 1, i]) * (a - i)
+        return low + (b - j) * (high - low)
+
+    wash = 0.14 + 1.22 * sample(ground["uv"][:, 1])
+    path = sample(clearing(*ground["world"][:, :2].T))
+    shade = wash * (1.0 + (1 - 0.88 * path) * velvet(width, height))
+    shade = np.where(rho < 1.01, np.rint(np.clip(shade, 0.08, 2.04) * 40) / 40, 0.65)
+    color = c.lin(mesh.materials[0]["pigment"])
+    paint = c.srgb(shade[:, :, None] * color)
+    # A trace of umber in the darker hollows, warmer ochre on the footpath.
+    warm = np.clip(0.25 + np.rint(10 * path) / 10 + 0.48 * (1 - shade), 0, 1)
+    paint[:, :, 0] *= 1.0 + 0.112 * warm
+    paint[:, :, 1] *= 1.0 - 0.061 * warm
+    finish = (1, *c.KIND[mesh.materials[0]["kind"]])
+    for g in pieces:
+        g["uv"][:, 1] *= strip_height / width
+    row, col = np.divmod(ground["vert"], n)
+    r = radius * (1 - row / rings)
+    ground["uv"][:, 0] = 0.5 + r * np.cos(col * tau / n)
+    ground["uv"][:, 1] = (strip_height + height * (0.5 + r * np.sin(col * tau / n))) / width
+    return {"paint": paint, "finish": np.broadcast_to(finish, paint.shape), "light": np.zeros_like(paint)}
 
 
 def rock():
@@ -309,47 +452,74 @@ def rock():
         p.loft("Soil", [(3.16, 2.44, 1.76, CX, CY), (3.32, 2.76, 2.04, CX, CY), (3.45, 2.71, 1.91, CX, CY)], 32)
 
 
+def cushion_tips(patch, centres, rng):
+    """Tiny pointed leaves catch light at the lip of each mound.
+    Root each one in the actual surface, even on a steep overhang.
+    """
+    wash = []
+    with Part("Moss tips", sharp=150) as p:
+        for site, count, size in centres:
+            lean = rng.uniform(0, tau)
+            for j in range(count):
+                a = j * 2.39996 + lean
+                step = 0.024 * (j**0.5)
+                sample = site + V((cos(a), sin(a), rng.uniform(-1, 1))) * step
+                found, point, normal, _ = patch.closest_point_on_mesh(sample)
+                if not found:
+                    continue
+                tangent = normal.orthogonal().normalized()
+                bend = normal.cross(tangent)
+                side = tangent * cos(a) + bend * sin(a)
+                across = normal.cross(side)
+                height = size * rng.uniform(0.020, 0.045)
+                radius = size * rng.uniform(0.009, 0.021)
+                mid = point + normal * (height * 0.39) + side * (height * 0.14)
+                pole = point + normal * height + side * (height * 0.56)
+                base = point - normal * 0.018
+                long = across * radius
+                short = side * (0.63 * radius)
+                pts = [base, mid + long, mid + short, mid - long, mid - short, pole]
+                faces = [(0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 1), (5, 2, 1), (5, 3, 2), (5, 4, 3), (5, 1, 4)]
+                p.add("Velvet" if rng.random() < 0.69 else "Cushion", pts, faces)
+                wash.extend([0.44, 0.79, 0.91, 0.84, 0.89, rng.uniform(1.02, 1.36)])
+    c.glaze(p.obj, wash)
+
+
 def undergrowth():
     rng = Random(1069)
-    with Part("Banks of moss") as p:
-        for i in range(51):
-            a = rng.uniform(0, tau)
-            x, y = CX + RX * cos(a) * shore(a), CY + RY * sin(a) * shore(a)
-            for j in range(rng.randint(2, 5)):
-                u = rng.uniform(0.87, 0.98)
-                xx, yy = x * u, y * u
-                r = rng.uniform(0.042, 0.151)
-                p.ball(
-                    rng.choice(("Velvet", "Cushion", "Velvet")),
-                    (xx, yy, bank(xx, yy) - 0.033),
-                    (r, r * 0.95, r * 0.55),
-                    n=7,
-                    k=4,
-                )
-    # Seat each cushion on the outcrop, including where a face recedes.
+    ground = bpy.data.objects["The clearing"]
+    n = ground.data["moss_columns"]
+    centres = []
+    for col in range(n):
+        for row in (rng.randint(4, 6), rng.randint(7, 10), rng.randint(11, 15)):
+            v = ground.data.vertices[row * n + col].co
+            if clearing(v.x, v.y) < 0.38 and rng.random() < (0.86 if row < 11 else 0.52):
+                centres.append((v, rng.randint(3, 6), rng.uniform(0.68, 1.18)))
+    cushion_tips(ground, centres, rng)
+    # Small, irregular colonies below the main carpet.
     stone = bpy.data.objects["Outcrop"]
-    with Part("Cliff garden") as p:
+    centres = []
+    with Part("Cliff garden", sharp=109) as p:
         for a, h, r0 in [
-            (-2.41, 2.79, 0.21),
-            (-1.74, 1.787, 0.14),
-            (-0.51, 3.09, 0.15),
-            (0.42, 2.97, 0.19),
-            (2, 2.87, 0.2),
+            (-2.089, 1.917, 0.183),
+            (0.41, 2.97, 0.165),
+            (2.09, 2.87, 0.194),
         ]:
-            for i in range(8):
-                t, r = a + rng.uniform(-0.10, 0.10), rng.uniform(r0 * 0.43, r0)
-                z = h + rng.uniform(-0.04, 0.23)
+            for i in range(13):
+                t = a + rng.uniform(-0.083, 0.083)
+                r = rng.uniform(0.41, 1) * r0
+                z = h + rng.uniform(-0.066, 0.115)
                 ray = V((RX * cos(t), RY * sin(t), 0))
                 found, at, normal, _ = stone.ray_cast(V((CX, CY, z)) + ray * 1.4, -ray)
                 if not found:
                     continue
-                p.ball(
-                    "Velvet" if i % 3 else "Cushion",
-                    at - normal * (r * 0.22),
-                    (r * 0.78, r * 0.94, r * 0.82),
-                    n=8,
-                    k=5,
-                )
+                p.ball("Velvet", at - normal * (r * 0.18), (r * 0.9, r, r * 0.85), n=8, k=5)
+                for j in range(5):
+                    q = j * tau / 5 + i
+                    pos = at + normal * r * 0.89 + V((r * cos(q), -0.04, r * sin(q)))
+                    centres.append((pos, 4, 0.952))
+    c.glaze(p.obj, [rng.uniform(0.39, 1.26) for v in p.verts])
+    cushion_tips(p.obj, centres, rng)
 
 
 def island():
@@ -418,8 +588,8 @@ def trunk():
         # Coordinates in plan. Height at the tips follows the curved ground.
         for x, y, mx, my, length, size, color in [
             (-2.48, -1.32, -1.49, -0.59, 0.54, 0.39, "Cedar"),
-            (-1.49, -1.92, -1.315, -0.99, 0.38, 0.26, "Rust"),
-            (0.58, -2.01, -0.17, -1.08, 0.43, 0.392, "Sapwood"),
+            (-1.50, -1.636, -1.315, -0.99, 0.38, 0.26, "Rust"),
+            (0.545, -1.85, -0.17, -1.08, 0.43, 0.392, "Sapwood"),
             (1.42, -1.06, 0.32, -0.54, 0.57, 0.31, "Cedar"),
             (1.20, 0.40, 0.23, 0.17, 0.42, 0.30, "Rust"),
             (0.76, 1.75, 0.18, 0.99, 0.41, 0.38, "Cedar"),
@@ -1160,78 +1330,93 @@ def wig(head):
             )
 
 
-def cone(p):
-    """The bud points down. Each whorl covers the tops of the one below."""
-    p.rod("Bough", (0, 0, 0.265), (0, 0, 0.407), 0.025, end=0.033)
+def cone(p, seed):
+    """Small woody scales spring from the axis and curl away at the lip."""
+    rng = Random(seed)
+    p.rod("Rust", (0, 0, 0.211), (0, 0, 0.377), 0.020, end=0.021)
     p.loft(
-        "Pitch",
+        "Cone heart",
         [
-            (-0.301, 0.013, 0.013),
-            (-0.215, 0.094, 0.094),
-            (0.105, 0.163, 0.163),
-            (0.251, 0.113, 0.113),
-            (0.285, 0.04, 0.04),
+            (-0.283, 0.017, 0.021),
+            (-0.203, 0.087, 0.087),
+            (-0.044, 0.137, 0.137),
+            (0.092, 0.14, 0.14),
+            (0.192, 0.092, 0.092),
+            (0.25, 0.021, 0.021),
         ],
-        14,
+        13,
     )
-    for j, (h, w, count) in enumerate(
-        [
-            (-0.18, 0.072, 4),
-            (-0.10, 0.116, 5),
-            (-0.02, 0.155, 6),
-            (0.08, 0.178, 7),
-            (0.17, 0.155, 6),
-            (0.246, 0.102, 5),
-        ]
-    ):
-        for i in range(count):
-            a = tau * (i + 0.43 * j) / count
-            with p.local(Z(a) @ T((0, -w + 0.046, h)) @ X(-0.51)):
-                mat = ("Oak", "Rust", "Sapwood", "Pitch")[int((i + j * 3) % 4)]
-                b = 2.81 * w / count
-                p.loft(
-                    mat,
-                    [
-                        (-0.133, b * 0.28, 0.009),
-                        (-0.113, b * 0.95, 0.027),
-                        (-0.073, b * 1.13, 0.037),
-                        (-0.017, b * 0.96, 0.033),
-                        (0.053, b * 0.33, 0.012),
-                    ],
-                    6,
-                )
+    wash = [0.69] * len(p.verts)
+    # Lower edge, radius, height, scale count and offset from the previous row.
+    rows = [
+        (-0.291, 0.077, 0.145, 4, 0.55),
+        (-0.226, 0.132, 0.166, 5, 0.10),
+        (-0.148, 0.177, 0.18, 5, 0.54),
+        (-0.057, 0.205, 0.189, 6, 0.945),
+        (0.039, 0.216, 0.17, 6, 0.427),
+        (0.127, 0.188, 0.146, 5, 0.066),
+    ]
+    # A thin, broad fan with a rounded outer face and a darker return.
+    profile = [
+        (0.0, 0.27, 0.891, 0.051, 0.59),
+        (0.074, 0.72, 0.935, 0.081, 1.525),
+        (0.19, 0.958, 0.905, 0.122, 1.07),
+        (0.517, 1.0, 0.731, 0.152, 0.57),
+        (0.81, 0.701, 0.52, 0.142, 0.58),
+        (1.0, 0.24, 0.139, 0.090, 0.53),
+    ]
+    x, y = c.circle(10, 0.716).T
+    phase = rng.uniform(-0.42, 0.42)
+    for j, (z, r, h, n, start) in enumerate(rows):
+        for i in range(n):
+            phi = phase + tau * (start + i + rng.uniform(-0.037, 0.037)) / n
+            half = pi * 1.134 / n
+            tone = rng.uniform(0.94, 1.04)
+            radius = r * rng.uniform(0.970, 1.031)
+            height = z + rng.uniform(-0.007, 0.007)
+            rings = []
+            for t, w, d, thick, light in profile:
+                a = phi + half * w * x + 0.072 * t
+                rho = radius * d - h * thick * y
+                zz = height + h * (t + 0.184 * w * x**2 + 0.044 * w * x + 0.022 * y)
+                rings.append(np.column_stack((rho * np.sin(a), -rho * np.cos(a), zz)))
+                wash.extend(light * tone * (1.0 - 0.112 * y))
+            mat = "Fir bark" if j < 2 else ("Honey scales" if (i + 3 * j) % 4 == 1 or j == 5 else "Amber scales")
+            p.grid(mat, rings)
+    return wash
 
 
-def fruit(group, socket, base):
+def fruit(group, socket, base, lift=0.235):
     """Fit the stalk into a curving twig, back to the parent branch."""
-    tip = socket @ V((0, 0, 0.38))
-    mid = (tip + base) * 0.5 + V((0.017, 0, 0.235))
+    tip = socket @ V((0, 0, 0.355))
+    mid = (tip + base) * 0.5 + V((0.017, 0, lift))
     with Part("Cone stem", group) as p:
-        p.tube("Rust", [(*base, 0.057), (*mid, 0.038), (*tip, 0.028)], n=9, steps=4)
-    with Part("Fir cone", group, socket) as p:
-        cone(p)
+        p.tube("Rust", [(*base, 0.057), (*mid, 0.025), (*tip, 0.021)], n=9, steps=4)
+    with Part("Fir cone", group, socket, sharp=115) as p:
+        wash = cone(p, int(group.name[:2]))
+    c.glaze(p.obj, wash)
 
 
 def cones():
     for idx, u, v, y, size, tilt, seam in [
-        (13, 405, 423, -1.27, 1.18, 0.11, (458, 348, -0.14)),
-        (14, 857, 475, -1.24, 1.055, -0.26, (779, 404, -0.04)),
-        (15, 694, 243, -0.881, 0.965, -0.21, (666, 212, 0.18)),
-        (11, 854, 612, -1.34, 0.72, -0.24, (810, 573, 0.19)),
+        (13, 405, 431, -1.511, 1.13, 0.133, (458, 348, -0.14)),
+        (14, 856, 471, -0.984, 0.99, -0.19, (779, 404, -0.04)),
+        (15, 695, 233, -0.922, 0.94, -0.19, (666, 212, 0.18)),
+        (11, 854, 616, -1.101, 0.76, -0.22, (810, 573, 0.19)),
     ]:
         group = next(ob for ob in c.root.children if ob.name.startswith(str(idx)))
         layer(group.name)
-        socket = T(sight(u, v, y)) @ Y(tilt) @ X(0.14) @ S(size)
+        socket = T(sight(u, v, y)) @ Y(tilt) @ X(-0.07) @ S(size)
         fruit(group, socket, V(sight(*seam)))
 
     # A pair under the branches at the back.
-    for idx, at, base, tilt, size in [
-        (18, (-1.51, 2.29, 5.92), (-1.47, 1.73, 7.04), -0.17, 0.96),
-        (19, (1.73, 1.44, 8.03), (1.45, 1.19, 8.98), 0.19, 0.84),
+    for idx, at, base, tilt, size, lift in [
+        (18, (-1.51, 2.29, 5.92), (-1.47, 1.73, 7.04), -0.17, 0.96, 0.235),
+        (19, (1.893, 2.153, 8.414), (1.45, 1.19, 8.98), 0.19, 0.84, -0.123),
     ]:
         group = next(ob for ob in c.root.children if ob.name.startswith(str(idx)))
         layer(group.name)
-        fruit(group, T(at) @ Y(tilt) @ X(-0.12) @ S(size), V(base))
+        fruit(group, T(at) @ Y(tilt) @ X(-0.12) @ S(size), V(base), lift)
 
 
 def rosette(p, rng, x, y, size, n=8):
@@ -1239,32 +1424,33 @@ def rosette(p, rng, x, y, size, n=8):
     for j in range(n):
         a = j * 2.39996 + x
         r = size * rng.uniform(0.72, 1.12)
-        length = r * (1.04 - 0.42 * j / n)
-        height = r * (0.1 + 0.63 * j / n)
+        length = r * (1.121 - 0.39 * j / n)
+        height = r * (0.075 + 0.49 * j / n - 0.205 * max(0, -sin(a)) - 0.102 * max(0, cos(a)))
         m = rng.choice(["Bog myrtle", "Spurge", "Olive", "Dapple"])
         p.leaf(
             m,
             (x, y, z - 0.047),
             (x + length * cos(a), y + length * sin(a), z + height),
-            0.26 * r,
-            bow=(0, 0, 0.31 * r),
+            0.302 * r,
+            bow=(0, 0, 0.272 * r),
             width=(-sin(a), cos(a), 0),
-            n=6,
-            segments=5,
-            tip=0.135,
+            depth=0.521,
+            n=8 if n > 8 else 7,
+            segments=6 if n > 8 else 5,
+            tip=0.174,
         )
 
 
 def flower(p, x, y, h, scale, tilt, pink=False):
     z = bank(x, y)
     center = (x, y, z + h)
-    p.rod("Woodland", (x, y, z - 0.07), center, scale * 0.13, n=7)
+    p.rod("Woodland", (x, y + 0.115, z - 0.106), center, scale * 0.13, n=7)
     with p.local(T(center) @ Z(tilt) @ X(0.94) @ Z(x + y) @ S(scale)):
         for j in range(5):
             a = j * tau / 5
             with p.local(Z(a)):
                 petal = ("Heather" if j % 3 else "Aster") if pink else ("Petal" if j % 2 else "Parchment")
-                p.ball(petal, (0, 0.60, 0.05), (0.328, 0.508, 0.21), 8, 5, X(0.19), power=0.88)
+                p.ball(petal, (0, 0.60, 0.05), (0.374, 0.535, 0.221), 10, 6, X(0.19), power=0.88)
         p.ball("Marigold", (0, 0, 0.14), (0.315, 0.315, 0.262), 10, 7)
 
 
@@ -1284,8 +1470,8 @@ def garden():
     rng = Random(823)
     with Part("Pebbles") as p:
         for x, y, r, m in [
-            (-1.80, -1.52, 0.315, "Sandstone"),
-            (-1.24, -1.81, 0.222, "Pebble"),
+            (-1.80, -1.52, 0.345, "Sandstone"),
+            (-1.24, -1.81, 0.231, "Pebble"),
             (2.38, -0.59, 0.208, "Granite"),
             (-2.60, -0.38, 0.178, "Shale"),
             (0.51, 1.73, 0.22, "Shale"),
@@ -1294,24 +1480,24 @@ def garden():
             (0.85, -1.60, 0.084, "Granite"),
             (2.43, -0.35, 0.10, "Shale"),
         ]:
-            p.ball(m, (x, y, bank(x, y) - 0.033), (r, r * 0.94, r * 0.63), 14, 9, Z(r * 8) @ Y(0.21))
+            p.ball(m, (x, y, bank(x, y) + 0.049), (r, r * 0.94, r * 0.63), 14, 9, Z(r * 8) @ Y(0.21))
     with Part("Primroses") as p:
         for x, y, size, h, tone, a in [
-            (-0.51, -1.718, 0.56, 0.385, False, 0.03),
-            (-2.48, -0.57, 0.55, 0.375, False, -0.46),
-            (2.50, 0.11, 0.47, 0.28, True, 0.34),
-            (0.61, 0.73, 0.47, 0.72, False, 0.5),
-            (-1.69, 1.40, 0.42, 0.37, True, 2.83),
+            (-0.49, -1.667, 0.56, 0.427, False, 0.03),
+            (-2.48, -0.57, 0.55, 0.43, False, -0.46),
+            (2.50, 0.11, 0.47, 0.34, True, 0.34),
+            (0.61, 0.73, 0.579, 0.576, False, 0.5),
+            (-1.69, 1.40, 0.42, 0.394, True, 2.83),
             (1.12, 1.61, 0.35, 0.35, False, 3.35),
         ]:
-            rosette(p, rng, x, y, size * 0.89, n=11)
-            for dx, dy, dz in [(-0.34, 0, 0.05), (0.11, -0.37, -0.076), (0.47, -0.04, 0.018)]:
+            rosette(p, rng, x, y, size * 1.026, n=14)
+            for dx, dy, dz in [(-0.39, -0.05, 0.077), (0.089, -0.591, 0.028), (0.586, -0.30, 0.046)]:
                 flower(
                     p,
                     x + size * dx,
                     y + size * dy,
                     h + dz,
-                    size * rng.uniform(0.236, 0.34),
+                    size * rng.uniform(0.251, 0.323) * (1.14 if dx < 0 else 1),
                     a + rng.uniform(-0.59, 0.59),
                     tone,
                 )
@@ -1342,6 +1528,9 @@ def garden():
             (1.33, 0.82, 0.31),
             (2.79, -0.05, 0.19),
             (-0.82, -1.33, 0.25),
+            (-0.396, -1.954, 0.336),
+            (0.69, 0.55, 0.541),
+            (-2.635, -0.304, 0.483),
             (-0.46, 1.75, 0.35),
             (0.35, 1.83, 0.22),
         ]:

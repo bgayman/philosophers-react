@@ -130,5 +130,5 @@ if args.export:
     sc.frame_set(0)
     import delivery
 
-    delivery.package(args, root, info)
+    delivery.package(args, root, info, getattr(show, "paint_detail", None))
 info("Complete")
