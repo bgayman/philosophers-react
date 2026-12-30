@@ -85,7 +85,9 @@ HEARD = {'the disagreements below are': 'the disagreements here are', 'Summa The
          'Each section below sets': 'Each section sets', 'The bracketed “Plato” is': 'The name “Plato” there is',
          'The “he” is Hume, named in the sentence before.': 'Kant is speaking of Hume, whom he names in the sentence before.',
          ' again, in on ': ' again, on ', ' again, in closing section.': ' again, in the closing section.',
-         'Politics as a Vocation, closing section.': 'Politics as a Vocation, the closing section.'}
+         'Politics as a Vocation, closing section.': 'Politics as a Vocation, the closing section.',
+         ' Words in capitals are James’s emphasis, as the library’s edition prints it.': '', 'that they PAY.': 'that they pay.',
+         'The Will to Believe, The Will to Believe, section': 'The Will to Believe, the title essay, section'}
 
 
 def script(page):
@@ -108,7 +110,7 @@ def script(page):
         out += [dispute['engagementNote'], dispute['stake']]
     for shown, said in HEARD.items():
         out = [line.replace(shown, said) for line in out]
-    return [re.sub(r'\?\.$', '?', line) for line in out]  # a chapter whose title is a question
+    return [re.sub(r'\?\.(?= |$)', '?', line) for line in out]  # a chapter or section whose title is a question
 
 
 def main():

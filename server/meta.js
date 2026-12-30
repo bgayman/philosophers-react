@@ -400,6 +400,7 @@ const CORE_LINKS = [
   ['Conway vs Descartes', '/search/compare/conway-vs-descartes'],
   ['Du Bois vs Cooper', '/search/compare/du-bois-vs-cooper'],
   ['Heraclitus vs Parmenides', '/search/compare/heraclitus-vs-parmenides'],
+  ['Russell vs William James', '/search/compare/russell-vs-william-james'],
   ['Search Library & Quotes', '/search'],
   ['Free Philosophy API (No Key)', 'https://philosophersapi.com'],
   ['Remote MCP Server', 'https://philosophersapi.com/mcp'],

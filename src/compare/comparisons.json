@@ -5971,5 +5971,247 @@
         "bookId": 9000089
       }
     ]
+  },
+  {
+    "slug": "russell-vs-william-james",
+    "title": "Russell vs William James",
+    "headline": "Russell vs William James: five disagreements, in their own words",
+    "description": "William James said the true is what it pays to believe. Bertrand Russell said truth is agreement with fact, and James answered him by name. Five disputes, in cited passages.",
+    "updated": "2026-12-30",
+    "audio": {"seconds": 597, "version": "c5a0e4f7a7df"},
+    "sides": [
+      {
+        "name": "Bertrand Russell",
+        "handle": "brussell",
+        "life": "1872–1970",
+        "portrait": "/Images/Bertrand-Russell-Ill-small@3x.png",
+        "color": "lightGreen"
+      },
+      {
+        "name": "William James",
+        "handle": "HenrysBro",
+        "life": "1842–1910",
+        "portrait": "/Images/William-James-Ill-small@3x.png",
+        "color": "lightOrange"
+      }
+    ],
+    "intro": [
+      "In 1907 William James published Pragmatism, a set of popular lectures arguing that a belief is true when it works. Bertrand Russell, thirty years younger and a mathematical logician at Cambridge, reviewed it under the title “Transatlantic Truth”. He agreed with James’s respect for facts and rejected his account of truth. James replied in The Meaning of Truth in 1909, in a chapter called “Two English Critics”. Russell wrote a second, longer essay the same year. James died in 1910.",
+      "Both of Russell’s essays are reprinted in his Philosophical Essays, and every book quoted here is in the library. In most sections James’s original claim comes first, then Russell’s objection, then James’s answer where he gave one. Words in capitals are James’s emphasis, as the library’s edition prints it."
+    ],
+    "facts": [
+      [
+        "Born",
+        "Trellech, Wales",
+        "New York City"
+      ],
+      [
+        "Trained as",
+        "Mathematician and logician, at Cambridge",
+        "Medicine; taught at Harvard"
+      ],
+      [
+        "Known for",
+        "Principia Mathematica and the theory of descriptions",
+        "Pragmatism and The Principles of Psychology"
+      ],
+      [
+        "A belief is true when",
+        "It agrees with fact",
+        "It works, in the long run and on the whole"
+      ],
+      [
+        "In the library",
+        "Philosophical Essays, The Problems of Philosophy and more",
+        "Pragmatism, The Meaning of Truth and The Will to Believe"
+      ]
+    ],
+    "disputes": [
+      {
+        "id": "what-true-means",
+        "title": "What “true” means",
+        "question": "Does “true” mean “useful to believe”?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "pragmatism-a-new-name-for-some-old-ways-of-thinking-william-james",
+            "place": "Lecture VI, Pragmatism’s Conception of Truth",
+            "text": "‘The true,’ to put it very briefly, is only the expedient in the way of our thinking, just as ‘the right’ is only the expedient in the way of our behaving."
+          },
+          {
+            "side": 0,
+            "work": "philosophical-essays-bertrand-russell",
+            "place": "Essay V, William James’s Conception of Truth",
+            "text": "But even supposing the catalogue perfect, it is obvious that when you say the book is in the library you do not mean that it is mentioned in the catalogue. You mean that the actual book is to be found somewhere in the shelves."
+          },
+          {
+            "side": 0,
+            "work": "philosophical-essays-bertrand-russell",
+            "place": "Essay V, William James’s Conception of Truth",
+            "text": "This shows that the word “true” represents for us a different idea from that represented by the phrase “useful to believe,” and that, therefore, the pragmatic definition of truth ignores, without destroying, the meaning commonly given to the word “true,” which meaning, in my opinion, is of fundamental importance, and can only be ignored at the cost of hopeless inadequacy."
+          },
+          {
+            "side": 1,
+            "work": "the-meaning-of-truth-william-james",
+            "place": "Chapter XIV, Two English Critics",
+            "text": "When I call a belief true, and define its truth to mean its workings, I certainly do not mean that the belief is a belief ABOUT the workings. It is a belief about the object, and I who talk about the workings am a different subject, with a different universe of discourse, from that of the believer of whose concrete thinking I profess to give an account."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Russell is reviewing James’s Pragmatism. James answers him by name.",
+        "stake": "James defines truth by what a belief does for us. Russell grants that usefulness might be a sign of truth, as a catalogue entry is a sign that a book is on the shelf. A sign is still a different thing from what it points to. When I move from “this belief is useful” to “this belief is true”, I have taken a step, so the two cannot mean the same. James answers that Russell has mixed up two speakers. The believer is thinking about the object. The pragmatist is describing the believer, and only he talks about workings."
+      },
+      {
+        "id": "does-it-pay",
+        "title": "Does it pay?",
+        "question": "Can we tell whether a belief pays?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "pragmatism-a-new-name-for-some-old-ways-of-thinking-william-james",
+            "place": "Lecture VI, Pragmatism’s Conception of Truth",
+            "text": "Our account of truth is an account of truths in the plural, of processes of leading, realized in rebus, and having only this quality in common, that they PAY."
+          },
+          {
+            "side": 0,
+            "work": "philosophical-essays-bertrand-russell",
+            "place": "Essay V, William James’s Conception of Truth",
+            "text": "It is far easier, it seems to me, to settle the plain question of fact: “Have Popes been always infallible?” than to settle the question whether the effects of thinking them infallible are on the whole good."
+          },
+          {
+            "side": 1,
+            "work": "the-meaning-of-truth-william-james",
+            "place": "Chapter XIV, Two English Critics",
+            "text": "We affirm nothing as silly as Mr. Russell supposes. Good consequences are not proposed by us merely as a sure sign, mark, or criterion, by which truth’s presence is habitually ascertained, tho they may indeed serve on occasion as such a sign; they are proposed rather as the lurking motive inside of every truth-claim, whether the ‘trower’ be conscious of such motive, or whether he obey it blindly."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "James quotes Russell’s sentence about the popes and concedes that it is just.",
+        "stake": "Russell’s objection is practical. If truth is what pays, then to find out whether a belief is true we must add up all its effects and judge them good or bad. That is usually much harder than checking the fact itself, so the test is useless where it is needed. James accepts the point about difficulty and denies that he ever offered a test. Good consequences, he says, are the motive that lies behind every claim to truth, whether or not the person making it knows this. They explain why we call beliefs true. They are not a method for sorting them."
+      },
+      {
+        "id": "fact",
+        "title": "Truth without fact",
+        "question": "Can a belief be true when its object does not exist?",
+        "passages": [
+          {
+            "side": 0,
+            "work": "philosophical-essays-bertrand-russell",
+            "place": "Essay V, William James’s Conception of Truth",
+            "text": "For what I desire is not that the belief in solipsism should be false in the pragmatist’s sense, but that other people should in fact exist. And with the pragmatist’s meaning of truth, these two do not necessarily go together."
+          },
+          {
+            "side": 0,
+            "work": "philosophical-essays-bertrand-russell",
+            "place": "Essay V, William James’s Conception of Truth",
+            "text": "If, to avoid disputes about words, we agree to accept the pragmatic definition of the word “truth,” we find that the belief that A exists may be “true” even when A does not exist."
+          },
+          {
+            "side": 1,
+            "work": "the-meaning-of-truth-william-james",
+            "place": "Chapter XIV, Two English Critics",
+            "text": "Mr. Russell next joins the army of those who inform their readers that according to the pragmatist definition of the word ‘truth’ the belief that A exists may be ‘true’ even when A does not exist. This is the usual slander repeated to satiety by our critics."
+          },
+          {
+            "side": 1,
+            "work": "the-meaning-of-truth-william-james",
+            "place": "Chapter XIV, Two English Critics",
+            "text": "If any one believe that other men exist, it is both a content of his belief and an implication of its truth, that they should exist in fact."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "James repeats Russell’s charge in Russell’s own words and calls it a slander.",
+        "stake": "This is Russell’s sharpest charge, and here his passages come first because James is replying. A belief that other people exist would work just as well if they did not, so on James’s definition it could be true in an empty world. What a lonely person wants is the people themselves. James is indignant. On sound pragmatic principles, he says, a belief counts as true only if its object can be found and nothing contradicts it. When I say truly that something exists, it must exist. Russell would answer that James has then brought back the ordinary idea of truth."
+      },
+      {
+        "id": "god",
+        "title": "The hypothesis of God",
+        "question": "If belief in God works, does God exist?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "pragmatism-a-new-name-for-some-old-ways-of-thinking-william-james",
+            "place": "Lecture VIII, Pragmatism and Religion",
+            "text": "On pragmatistic principles, if the hypothesis of God works satisfactorily in the widest sense of the word, it is true. Now whatever its residual difficulties may be, experience shows that it certainly does work, and that the problem is to build it out and determine it, so that it will combine satisfactorily with all the other working truths."
+          },
+          {
+            "side": 0,
+            "work": "philosophical-essays-bertrand-russell",
+            "place": "Essay V, William James’s Conception of Truth",
+            "text": "The advantage of the pragmatic method is that it decides the question of the truth of the existence of God by purely mundane arguments, namely, by the effects of belief in His existence upon our life in this world. But unfortunately this gives a merely mundane conclusion, namely, that belief in God is true, i.e. useful, whereas what religion desires is the conclusion that God exists, which pragmatism never even approaches."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Russell quotes James’s first sentence. James’s chapter on Russell does not come back to this point.",
+        "stake": "James offers pragmatism as a way to keep religion alongside science. If believing in God makes life go better, the belief is true in the only sense he recognises. Russell replies that this gives believers less than they think. They do not want to hear that their belief is useful. They want God to be there. On James’s definition the first can be shown without touching the second, and the comfort depends on forgetting that the word “true” has changed its meaning along the way."
+      },
+      {
+        "id": "will-to-believe",
+        "title": "The will to believe",
+        "question": "May we believe before the evidence is in?",
+        "passages": [
+          {
+            "side": 1,
+            "work": "the-will-to-believe-and-other-essays-in-popular-philosophy-william-james",
+            "place": "The Will to Believe, section IV",
+            "text": "Our passional nature not only lawfully may, but must, decide an option between propositions, whenever it is a genuine option that cannot by its nature be decided on intellectual grounds; for to say, under such circumstances, “Do not decide, but leave the question open,” is itself a passional decision,—just like deciding yes or no,—and is attended with the same risk of losing the truth."
+          },
+          {
+            "side": 1,
+            "work": "the-will-to-believe-and-other-essays-in-popular-philosophy-william-james",
+            "place": "The Will to Believe, section X",
+            "text": "Dupery for dupery, what proof is there that dupery through hope is so much worse than dupery through fear?"
+          },
+          {
+            "side": 0,
+            "work": "philosophical-essays-bertrand-russell",
+            "place": "Essay IV, Pragmatism",
+            "text": "The true precept of veracity, which includes both the pursuit of truth and the avoidance of error, is this: “We ought to give to every proposition which we consider as nearly as possible that degree of credence which is warranted by the probability it acquires from the evidence known to us.”"
+          },
+          {
+            "side": 0,
+            "work": "philosophical-essays-bertrand-russell",
+            "place": "Essay IV, Pragmatism",
+            "text": "But to go about the world believing everything in the hope that thereby we shall believe as much truth as possible is like practising polygamy in the hope that among so many we shall find some one who will make us happy."
+          }
+        ],
+        "engagement": "direct",
+        "engagementNote": "Russell is criticising James’s essay of 1896. James saw Russell’s essay and added only a postscript, saying that on truth it did not improve on the first.",
+        "stake": "James argues that some questions cannot wait. Where a choice is live, forced and important, and the evidence cannot settle it, refusing to believe is also a choice, made out of fear of being wrong. Russell says James has left out the ordinary middle course. A traveller at an unmarked fork takes one road without believing it is the right one. We can act on a guess, hold it loosely, and give each claim only as much belief as the evidence supports. For Russell that is what honesty about truth requires."
+      }
+    ],
+    "debate": {
+      "first": "William James",
+      "second": "Bertrand Russell",
+      "question": "Is a belief true because it works?"
+    },
+    "works": [
+      {
+        "slug": "philosophical-essays-bertrand-russell",
+        "side": 0,
+        "title": "Philosophical Essays",
+        "bookId": 9000007,
+        "audiobookId": "14700"
+      },
+      {
+        "slug": "pragmatism-a-new-name-for-some-old-ways-of-thinking-william-james",
+        "side": 1,
+        "title": "Pragmatism",
+        "bookId": 5116,
+        "audiobookId": "3933"
+      },
+      {
+        "slug": "the-meaning-of-truth-william-james",
+        "side": 1,
+        "title": "The Meaning of Truth",
+        "bookId": 5117
+      },
+      {
+        "slug": "the-will-to-believe-and-other-essays-in-popular-philosophy-william-james",
+        "side": 1,
+        "title": "The Will to Believe",
+        "bookId": 26659
+      }
+    ]
   }
 ]
