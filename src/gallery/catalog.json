@@ -673,6 +673,152 @@
     "alt": "A red trolley approaches a switch. Five people lie on the main line and one on the siding. One bystander reaches for the lever while another stands behind a stranger on the footbridge."
   },
   {
+    "file": "owlOfMinerva",
+    "version": "dfeb2fe99296",
+    "slug": "owl-of-minerva",
+    "title": "The Owl of Minerva",
+    "person": "Georg Wilhelm Friedrich Hegel",
+    "handle": "@GWFHegel",
+    "kind": "object",
+    "height": 24.0,
+    "description": "“The owl of Minerva first begins her flight with the onset of dusk.”\n\nWhy dusk? In the preface to Elements of the Philosophy of Right, Hegel suggests that we see an age most clearly as it draws to a close.",
+    "views": [
+      {
+        "label": "Overview",
+        "az": -6,
+        "el": 5.4,
+        "zoom": 0.941,
+        "target": [
+          0,
+          11.37,
+          0
+        ]
+      },
+      {
+        "label": "Amber eyes",
+        "az": 0,
+        "el": 3,
+        "zoom": 1.78,
+        "target": [
+          -0.1,
+          19.51,
+          2.2
+        ]
+      },
+      {
+        "label": "Wing",
+        "az": -54,
+        "el": 10,
+        "zoom": 0.926,
+        "target": [
+          -1.37,
+          11.45,
+          -0.52
+        ]
+      },
+      {
+        "label": "Perch",
+        "az": -7,
+        "el": 16,
+        "zoom": 1.537,
+        "target": [
+          0.84,
+          5.12,
+          2.34
+        ]
+      },
+      {
+        "label": "Olive branch",
+        "az": 10,
+        "el": 19,
+        "zoom": 2.66,
+        "target": [
+          5.28,
+          5.24,
+          3.14
+        ]
+      },
+      {
+        "label": "Reverse",
+        "az": 160,
+        "el": 10,
+        "zoom": 0.941,
+        "target": [
+          0,
+          11.37,
+          -0.48
+        ]
+      }
+    ],
+    "alt": "An amber-eyed owl turns its head on a stone capital with gold scrolls. An olive sprig rests beside its talons."
+  },
+  {
+    "file": "berkeleysTree",
+    "version": "5a2a1acc787c",
+    "slug": "berkeleys-tree",
+    "title": "Berkeley’s Tree",
+    "person": "George Berkeley",
+    "handle": "@BishopBerkeley",
+    "kind": "object",
+    "height": 24.104,
+    "description": "If a tree falls in the woods and no one is there to hear it, does it make a sound?\n\nBerkeley’s own puzzle starts with a standing tree. Picture it in a park with no one there to see it. Who’s picturing it?",
+    "views": [
+      {
+        "label": "The tree",
+        "az": 0,
+        "el": 15,
+        "zoom": 1,
+        "distanceCm": 62,
+        "fov": 25.6,
+        "target": [
+          0,
+          12,
+          0
+        ]
+      },
+      {
+        "label": "Profile",
+        "az": 52,
+        "el": 7,
+        "zoom": 1,
+        "distanceCm": 62,
+        "fov": 25.9,
+        "target": [
+          0,
+          12,
+          0
+        ]
+      },
+      {
+        "label": "Above",
+        "az": -28,
+        "el": 78,
+        "zoom": 1,
+        "distanceCm": 62,
+        "fov": 20.8,
+        "target": [
+          0,
+          12,
+          0
+        ]
+      },
+      {
+        "label": "Berkeley",
+        "az": 4,
+        "el": 9,
+        "zoom": 1,
+        "distanceCm": 52,
+        "fov": 8.9,
+        "target": [
+          3.72,
+          9.76,
+          0.22
+        ]
+      }
+    ],
+    "alt": "George Berkeley looks up at a turquoise fir with curling branches and pine cones. Its roots spread across a mossy island resting on a white thought cloud."
+  },
+  {
     "file": "nietzscheBust",
     "version": "48e3d9406013",
     "slug": "nietzsche-portrait",

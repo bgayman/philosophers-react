@@ -2,8 +2,8 @@
 
 Run `npm ci` and `npm start` from the website root. Open
 `/face-filters` on localhost or HTTPS. Links such as
-`/face-filters?mask=machiavelli`, `/face-filters?mask=rawls` and
-`/face-filters?mask=rousseau` select a mask.
+`/face-filters?mask=machiavelli`, `/face-filters?mask=rawls`,
+`/face-filters?mask=rousseau` and `/face-filters?mask=hegel` select a mask.
 
 The 3D preview needs WebGL 2. **Start camera** requests a front-facing video
 stream without audio. Once permission is granted, a worker loads MediaPipe
@@ -16,6 +16,16 @@ philosopher's 3D setting without requesting the camera. Dragging the mask
 shifts the viewpoint. In a live session the viewpoint follows the face
 position. Reduced motion keeps the setting still. The browser mirrors the
 camera and mask together, keeping the room oriented as in the preview.
+
+On `/face-filters?mask=nietzsche`, **Horse** brings the companion into the
+portrait independently of Lake Sils. The switch starts off. Only enabling it
+loads the model. The horse picks the roomier shoulder when tracking begins
+and stays on that side through a turn. The body cutout hides its neck behind
+the wearer, and [shoulder.ts](../../src/gallery/faces/shoulder.ts) finds the
+top of their shoulder in the same cutout so the chin can rest on it. In a
+tight close-up without a shoulder the horse stays beside the mask. Its position
+and size leave the wearer’s mask fit unchanged. On the postcard, the greeting moves to the
+opposite corner and the starter note mentions the horse.
 
 While the camera runs, the mask and the 3D setting are graded to match the
 video. A few times a second [look.ts](../../src/gallery/faces/look.ts) measures
@@ -78,11 +88,18 @@ side. The sets support limited parallax. If you change the camera travel
 in `src/gallery/faces/renderer.ts` or the lens in `backdrop.ts`, review the
 culling bounds in `scenes/build.py` before exporting.
 
+Berlin has extra sky and a terrace floor. This keeps the Owl of Minerva
+and Brandenburg Gate in frame on a tall phone. Its `MIN_ZOOM` controls
+vertical culling and the browser camera. `PREVIEW_SPAN` leaves room beside
+the mask for the owl. Preserve the scene extras with gltfpack `-ke`.
+The gabled guard and customs houses follow the [Berlin Museum’s 1830 print](https://www.berlin.museum/artikel/das-brandenburger-tor).
+The evening view is a stylized miniature.
+
 ## Updating the mask artwork
 
 ### Blender masks
 
-Machiavelli, Rawls and Rousseau are modeled in [masks.py](masks.py) from
+Machiavelli, Rawls, Rousseau and Hegel are modeled in [masks.py](masks.py) from
 the app’s sticker designs. Rousseau also uses the proportions of his
 gallery bust. The script saves editable Blender files and exports
 the heads with the same materials, pivots and naming as the SceneKit masks.
@@ -91,14 +108,16 @@ Run it from the website root with Blender 5.1 and Node.js installed.
 ```sh
 work=$(mktemp -d)
 blender -b --factory-startup --python-exit-code 1 -P scripts/faces/masks.py -- "$work"
-for id in machiavelli rawls rousseau; do
+for id in machiavelli rawls rousseau hegel; do
   npm exec --yes --package=gltfpack@1.3.0 -- gltfpack \
     -i "$work/$id.glb" -o "public/gallery/faces/$id.glb" -kn -ke -cc -ce ext -vpf
 done
 ```
 
-Keep the `cheekPuff` shape key on the face and Rawls’s paired folds (`smileLine`). The rig
-uses it to puff the cheeks while keeping the close-fitting hair in place.
+To build only Hegel, append `hegel` after the output directory and pack
+just that GLB. Keep the `cheekPuff` shape key on the face, Rawls’s paired
+folds (`smileLine`) and Hegel’s `sideburns`. The rig moves those pieces
+with the cheeks and stretches them with the jaw.
 The optional `face.extras.fitScale` adjusts coverage around the wearer’s
 temples in camera mode. The preview always uses the neutral proportions.
 
@@ -106,7 +125,7 @@ On Rousseau, keep the two forehead lines as separate parts (`wrinkletop`
 and `wrinklebottom`) so they can lift with the brows. The crown and side
 rolls share the `hairtop` pivot.
 
-To rebuild these settings, pass `florence harvard saintpierre` to the scene builder.
+To rebuild these settings, pass `florence harvard saintpierre berlin` to the scene builder.
 
 ### SceneKit masks
 
@@ -137,6 +156,26 @@ preview at its default angle. The profile mapping lives in
 its name and profile handle there. Each filter also needs its own
 [postcard](../../src/gallery/faces/postcards.ts), [lettering](../../src/gallery/faces/lettering.ts)
 and [stamp](STAMPS.md).
+
+### Nietzsche’s horse
+
+Export the companion separately from the app’s `NietzchesHorse.scn`.
+[horse.py](horse.py) preserves the original head and blaze, shortens the
+neck for the framing of the selfie, and adds a mane and forelock. `Body` carries the neck down behind the
+wearer and only shows with the camera running. Keep the part names. The
+origin stays between the horse’s eyes. Its own pivot in the renderer
+lets the mask respond to expressions independently.
+
+```sh
+source_dir=../Philosophers/Philosophers/Models.scnassets
+work=$(mktemp -d)
+swift scripts/faces/export.swift "$source_dir" "$work" --horse
+blender -b --factory-startup --python-exit-code 1 -P scripts/faces/horse.py -- "$work"
+npm exec --yes --package=gltfpack@1.3.0 -- gltfpack \
+  -i "$work/horse.glb" -o public/gallery/faces/horse.glb -kn -cc -ce ext -vpf
+```
+
+## Checks
 
 Run `npm test -- --watchAll=false --runInBand src/gallery/faces` to check the
 assets, expressions, camera lifecycle, cropping and profile links. For a

@@ -44,7 +44,9 @@
 .gallery-tools button {pointer-events:auto;color:#354252; background:rgba(255,255,255,.83);font-size:1em;backdrop-filter:blur(15px);}
 .gallery-tools button:hover{background:white;}
 .gallery .gallery-ar {display:inline-flex;align-items:center;gap:7px;position:absolute;bottom:14px;left:50%;transform:translateX(-50%);padding:12px 18px;color:white;background:#415779;border-radius:32px;font-weight:660;white-space:nowrap;}
-/* Put the action above the slope. Keep the lower edge free for the return relief. */
+.gallery-stage[data-piece="owlOfMinerva"] .gallery-ar {bottom:9px;min-height:40px;padding:8px 14px;font-size:.91rem;}
+/* Leave the base of the slope and the cloud under the tree clear. */
+.gallery-stage[data-piece="berkeleysTree"] .gallery-ar,
 .gallery-stage[data-piece="sisyphus"] .gallery-ar {top:12px;bottom:auto;left:12px;transform:none;min-height:42px;padding:8px 14px;font-size:.91rem;}
 .gallery-views {display:flex; gap:6px; align-items:center; padding:14px 0 5px; flex-wrap:wrap;}
 .gallery-turn {flex:1;min-width:0;max-width:420px;accent-color:#526c94;height:38px;margin:0 8px;cursor:ew-resize;}
@@ -64,6 +66,9 @@
  .gallery-views button[aria-pressed=true] {background:#516895;}
 }
 @container (max-width:430px) {
+ /* Keep both tall sculptures clear of the controls. */
+ .gallery-frame:not(.is-wide) .gallery-stage[data-piece="berkeleysTree"],
+ .gallery-frame:not(.is-wide) .gallery-stage[data-piece="owlOfMinerva"] {aspect-ratio:.84;min-height:350px;}
  .gallery-grid,.gallery-grid.portraits {gap:19px 12px; grid-template-columns:repeat(2,minmax(0,1fr));}
  .gallery-views {gap:5px;}
  .gallery-views button {padding:6px 10px;font-size:.845rem;}
@@ -74,6 +79,8 @@
 @container (max-width:320px) {
  .gallery-frame:not(.is-wide) .gallery-stage[data-piece="sisyphus"] {min-height:300px;}
  .gallery-stage[data-piece="sisyphus"] + .gallery-views button {padding-inline:8px;}
+ .gallery-stage[data-piece="berkeleysTree"] + .gallery-views button {padding-inline:6px;font-size:.8rem;}
+ .gallery-stage[data-piece="berkeleysTree"] .gallery-ar,
  .gallery-stage[data-piece="sisyphus"] .gallery-ar {padding-inline:8px;font-size:.8rem;}
  .gallery-lead h2 {font-size:1.31rem;}
  .gallery-lead > div > span {padding:7px 10px; font-size:.74rem;}

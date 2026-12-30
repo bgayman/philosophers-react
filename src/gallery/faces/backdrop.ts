@@ -7,6 +7,9 @@ import {
 // matches the 32.4 mm Blender camera on its 36 mm gate in portrait.
 export function createBackdrop(set: Group, plate: HTMLCanvasElement) {
   const scene = new Scene();
+  // Taller sets include extra sky and foreground for a portrait camera.
+  const minZoom: number = set.userData.minZoom ?? .9;
+  const previewSpan: number = set.userData.previewSpan ?? .67;
   scene.background = new Color(0x28334c);
   const camera = new PerspectiveCamera(2 * Math.atan(.5) * 180 / Math.PI, 1, .1, 100);
   const image = new CanvasTexture(plate);
@@ -28,13 +31,13 @@ export function createBackdrop(set: Group, plate: HTMLCanvasElement) {
     camera.aspect = width / height;
     // Reveal extra scenery in landscape, up to the sets' modeled width.
     // Beyond that, crop vertically so parallax never exposes a room edge.
-    camera.zoom = Math.max(.9, Math.min(1.35, camera.aspect), camera.aspect / 1.25);
+    camera.zoom = Math.max(minZoom, Math.min(1.35, camera.aspect), camera.aspect / 1.25);
     camera.updateProjectionMatrix();
     person.scale.set(camera.aspect / camera.zoom, 1 / camera.zoom, 1);
   }
 
   return {
-    set,
+    set, previewSpan,
     position(live: boolean, x: number, y: number) {
       // The live viewfinder and saved photo mirror the camera and mask.
       // Reverse the set once here so the room keeps its preview orientation.

@@ -1,7 +1,7 @@
 // The "Greetings from …" lettering on the front of a postcard. Every
 // philosopher has a style of their own, drawn in the units of the design
 // (a 576 × 376 picture) and scaled up to the card.
-type Draw = (ctx: CanvasRenderingContext2D, headline: string, place: string, short: string) => void;
+type Draw = (ctx: CanvasRenderingContext2D, headline: string, place: string, short: string, companion?: 'left' | 'right') => void;
 type Options = {
   fill: string; align?: 'left' | 'center' | 'right'; gap?: number; stroke?: [string, number];
   shades?: [number, number, string][]; glows?: [string, number][]; soft?: boolean;
@@ -83,9 +83,9 @@ function turned(ctx: CanvasRenderingContext2D, x: number, y: number, degrees: nu
   draw();
   ctx.restore();
 }
-/** A paper label with a ruled border, its bottom corner 20 from the picture's edge. */
-function label(ctx: CanvasRenderingContext2D, side: 'left' | 'right', wide: number, tall: number, paper: string, ink: string) {
-  const x = side === 'left' ? 20 : W - 20 - wide, y = H - 20 - tall;
+/** A paper label with a ruled border, its bottom corner `inset` from the picture's edge. */
+function label(ctx: CanvasRenderingContext2D, side: 'left' | 'right', wide: number, tall: number, paper: string, ink: string, inset = 20) {
+  const x = side === 'left' ? inset : W - inset - wide, y = H - inset - tall;
   ctx.save();
   ctx.shadowColor = 'rgba(20,12,4,.45)';
   ctx.shadowBlur = 12 * scale;
@@ -117,8 +117,20 @@ const slab: Draw = (ctx, headline, place, short) => {
   put(ctx, tag, 20, 24, tagFont, { fill: '#5A2A1C', gap: 1.6 });
 };
 
-const poster: Draw = (ctx, headline) => {
+const poster: Draw = (ctx, headline, _place, _short, companion) => {
   const font = (px: number) => px + 'px "Bebas Neue", sans-serif';
+  if (companion) {
+    // Move the greeting opposite the horse and clear the end of its muzzle.
+    const x = companion === 'left' ? W - 18 : 18;
+    const align = companion === 'left' ? 'right' : 'left';
+    put(ctx, 'GREETINGS FROM', x, H - 57, font(14), { align, fill: '#F3C969', gap: 2.6, soft: true });
+    const width = put(ctx, headline, x, H - 20, font(46), {
+      align, fill: '#FBF4E2', gap: 2, shades: [[2, 2, '#17335C']], soft: true,
+    });
+    ctx.fillStyle = '#F3C969';
+    ctx.fillRect(align === 'right' ? x - width : x, H - 14, width, 2);
+    return;
+  }
   const size = fit(ctx, [headline], font, 84, 380, .05);
   const wide = put(ctx, headline, 26, H - 30, font(size), {
     fill: '#FBF4E2', gap: size * .05, shades: [[3, 3, '#17335C']], glows: [['rgba(10,20,40,.55)', 14]],
@@ -366,6 +378,28 @@ const herbarium: Draw = (ctx, headline) => turned(ctx, 22, H - 22, -2, () => {
   ctx.restore();
 });
 
+// Gilt lettering on a Prussian blue enamel street sign, under the first stars.
+// Small and close to the corner, to clear his jaw and the Brandenburg Gate.
+const dusk: Draw = (ctx, headline) => {
+  const gold = '#EBC489';
+  const { middle, y } = label(ctx, 'right', 146, 57, '#1B324E', gold, 11);
+  put(ctx, 'Greetings from', middle, y + 18.5, 'italic 13.5px "IM Fell English", serif', {
+    fill: gold, align: 'center',
+  });
+  for (const dx of [-53, 53]) {
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4, r = i % 2 ? 1.2 : 4.2;
+      ctx.lineTo(middle + dx + r * Math.cos(a), y + 14.5 + r * Math.sin(a));
+    }
+    ctx.fillStyle = gold;
+    ctx.fill();
+  }
+  put(ctx, headline, middle, y + 46, '700 26px Cinzel, serif', {
+    gap: 3, fill: '#FFE8BD', align: 'center', shades: [[0, 1.2, '#96673B']],
+  });
+};
+
 /** Each philosopher's lettering and the fonts it needs. */
 export const lettering: Record<string, { fonts: string[]; draw: Draw }> = {
   socrates: { fonts: ['Alfa Slab One', 'Lobster'], draw: slab },
@@ -384,15 +418,16 @@ export const lettering: Record<string, { fonts: string[]; draw: Draw }> = {
   machiavelli: { fonts: ['Pinyon Script', 'Cinzel'], draw: florentine },
   rawls: { fonts: ['Alfa Slab One', 'Oswald'], draw: varsity },
   rousseau: { fonts: ['IM Fell English'], draw: herbarium },
+  hegel: { fonts: ['IM Fell English', 'Cinzel'], draw: dusk },
 };
 
 /** Draw a philosopher's lettering over a picture `wide` pixels across, starting at (x, y). */
 export function letter(ctx: CanvasRenderingContext2D, id: string, x: number, y: number, wide: number,
-                       headline: string, place: string, short: string) {
+                       headline: string, place: string, short: string, companion?: 'left' | 'right') {
   scale = wide / W;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
-  (lettering[id] ?? lettering.socrates).draw(ctx, headline, place, short);
+  (lettering[id] ?? lettering.socrates).draw(ctx, headline, place, short, companion);
   ctx.restore();
 }

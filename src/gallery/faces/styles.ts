@@ -122,7 +122,9 @@ export function seat(iw: number, ih: number, w: number, h: number, focus: Box) {
   const dw = iw * scale, dh = ih * scale;
   const top = focus.top * dh, tall = (focus.bottom - focus.top) * dh * .78;
   // Centre head-to-mouth in the clear part when it fits there; otherwise start from the top of the head.
-  const wanted = tall < clear * h ? (clear * h - tall) / 2 - top : .03 * h - top;
+  let wanted = tall < clear * h ? (clear * h - tall) / 2 - top : .03 * h - top;
+  // A companion rests lower, on the wearer's shoulder. Trim a little hair if that shows its muzzle.
+  if (focus.companion) wanted = Math.max(-.2 * h - top, Math.min(wanted, .97 * h - focus.bottom * dh));
   const y = Math.min(0, Math.max(h - dh, wanted));
   const x = Math.min(0, Math.max(w - dw, w / 2 - (focus.left + focus.right) / 2 * dw));
   return { x, y, dw, dh };
@@ -245,7 +247,7 @@ function front(image: Picture, mask: Mask, focus?: Box) {
   ctx.fillRect(0, 0, w, h);
   const [photo] = toned(image, w - 2 * edge, h - 2 * edge, postcardTone, 0, .3, focus);
   ctx.drawImage(photo, edge, edge);
-  letter(ctx, mask.id, edge, edge, w - 2 * edge, card.headline, mask.place, card.short);
+  letter(ctx, mask.id, edge, edge, w - 2 * edge, card.headline, mask.place, card.short, focus?.companion);
   return canvas;
 }
 

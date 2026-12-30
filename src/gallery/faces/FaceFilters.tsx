@@ -79,8 +79,9 @@ function Photo({ taken, mask, strip, retake, done }: { taken: Shots; mask: Mask;
   const counted = useRef<File>();
   const client = useApolloClient();
   const card = cards[mask.id];
-  const message = written ?? card.message;
   const { shots, wide } = taken;
+  const starter = (wide?.face?.companion && card.together) || card.message;
+  const message = written ?? starter;
 
   // Make the picture for the chosen style. Typing waits a moment first.
   useEffect(() => {
@@ -230,6 +231,8 @@ export default function FaceFilters({ covered }: { covered: boolean }) {
   const [loaded, setLoaded] = useState('');
   const [withBackground, setWithBackground] = useState(false);
   const [loadedBackground, setLoadedBackground] = useState('');
+  const [withHorse, setWithHorse] = useState(false);
+  const [loadedHorse, setLoadedHorse] = useState(false);
   const [unavailable, setUnavailable] = useState(supportMessage);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
@@ -247,17 +250,19 @@ export default function FaceFilters({ covered }: { covered: boolean }) {
   const detected = camera === 'tracking' || camera === 'cropped';
   const live = detected || camera === 'searching' || camera === 'switching';
   const scene = withBackground ? mask.background : '';
-  const ready = loaded === mask.id && loadedBackground === scene;
+  const nietzsche = mask.id === 'nietzsche';
+  const horse = nietzsche && withHorse;
+  const ready = loaded === mask.id && loadedBackground === scene && loadedHorse === horse;
   const preview = !live && !photo && ready;
-  const frameSettings = useRef({ ready, withBackground });
+  const frameSettings = useRef({ ready, withBackground, horse });
   seen.current = detected && ready;
 
   // A camera session outlives individual mask and background downloads. Wait
-  // for a frame rendered with both new assets before enabling the shutter.
+  // for a frame rendered with all selected assets before enabling the shutter.
   useLayoutEffect(() => {
-    frameSettings.current = { ready, withBackground };
+    frameSettings.current = { ready, withBackground, horse };
     if (live && !ready) setCamera('switching');
-  }, [ready, withBackground, live]);
+  }, [ready, withBackground, horse, live]);
 
   const stop = useCallback((message = '') => {
     session.current?.();
@@ -349,6 +354,19 @@ export default function FaceFilters({ covered }: { covered: boolean }) {
     return () => controller.abort();
   }, [scene, stop]);
 
+  useLayoutEffect(() => {
+    if (!renderer.current) return;
+    const controller = new AbortController();
+    renderer.current.horse(horse, controller.signal).then(() => {
+      if (!controller.signal.aborted) setLoadedHorse(horse);
+    }).catch(() => {
+      if (controller.signal.aborted) return;
+      setWithHorse(false);
+      setError('Couldn’t load the horse. Turn it on again to retry.');
+    });
+    return () => controller.abort();
+  }, [horse]);
+
   useEffect(() => {
     if (!preview) return;
     const stage = viewfinder.current!;
@@ -364,7 +382,7 @@ export default function FaceFilters({ covered }: { covered: boolean }) {
     });
     observer.observe(stage);
     return () => observer.disconnect();
-  }, [preview, angle, mask, scene]);
+  }, [preview, angle, mask, scene, horse]);
 
   function toggleBackground() {
     if (live) setCamera('switching');
@@ -383,7 +401,8 @@ export default function FaceFilters({ covered }: { covered: boolean }) {
     const ctx = plate.getContext('2d')!;
     session.current = startCamera(video.current!, {
       viewfinder: viewfinder.current!,
-      useBackground: () => frameSettings.current.withBackground,
+      // The horse stands behind the wearer, so it needs their outline too.
+      useCutout: () => [frameSettings.current.withBackground && 'Background', frameSettings.current.horse && 'Horse'].filter(Boolean).join(' and '),
       onAccess: () => setCamera('loading'),
       onFrame(frame, face, matte) {
         if (!frameSettings.current.ready) return;
@@ -392,12 +411,12 @@ export default function FaceFilters({ covered }: { covered: boolean }) {
           plate.height = frame.height;
         }
         ctx.drawImage(frame, 0, 0);
-        if (matte) {
+        if (matte && frameSettings.current.withBackground) {
           ctx.globalCompositeOperation = 'destination-in';
           ctx.drawImage(matte, 0, 0, frame.width, frame.height);
           ctx.globalCompositeOperation = 'source-over';
         }
-        const cropped = renderer.current!.track(face, frame.width, frame.height, frame);
+        const cropped = renderer.current!.track(face, frame.width, frame.height, frame, matte);
         setCamera(!face ? 'searching' : cropped ? 'cropped' : 'tracking');
       },
       onStop: stop,
@@ -477,6 +496,7 @@ export default function FaceFilters({ covered }: { covered: boolean }) {
   const status = camera === 'requesting' ? 'Allow camera access to try the filter.' :
     camera === 'loading' ? 'Starting face tracking…' :
     scene !== loadedBackground ? 'Changing background…' :
+    horse && !loadedHorse ? 'Loading horse…' :
     loaded !== mask.id && loaded !== 'failed' && !unavailable ? 'Loading mask…' :
     camera === 'switching' ? 'Updating filter…' :
     camera === 'searching' ? 'Center your face in the frame.' : '';
@@ -524,14 +544,20 @@ export default function FaceFilters({ covered }: { covered: boolean }) {
       </div>
       <div className="face-controls" style={{ '--faces': masks.length } as React.CSSProperties}>
         <MaskPicker mask={mask} onSelect={item => setParams({ mask: item.id }, { replace: true })} />
-        {(!unavailable || ready) && <button type="button"
-          className="face-background" role="switch" aria-label="Background"
-          aria-describedby="face-place" aria-checked={withBackground} onClick={toggleBackground}>
-          <img src={'/gallery/faces/backgrounds/' + mask.background + '.webp'} alt="" width="44" height="34" />
-          Background
-          <span id="face-place">{mask.place}</span>
-          <span className="face-switch" aria-hidden="true" />
-        </button>}
+        {(!unavailable || ready) && <div className={'face-options' + (nietzsche ? ' face-pair' : '')}>
+          <button type="button" className="face-background" role="switch" aria-label="Background"
+            aria-describedby="face-place" aria-checked={withBackground} onClick={toggleBackground}>
+            <img src={'/gallery/faces/backgrounds/' + mask.background + '.webp'} alt="" width="44" height="34" />
+            <span className="face-setting">Background <span id="face-place">{mask.place}</span></span>
+            <span className="face-switch" aria-hidden="true" />
+          </button>
+          {nietzsche && <button type="button" className="face-background face-horse" role="switch"
+            aria-checked={horse} onClick={() => { setWithHorse(!horse); setError(''); }}>
+            <img src="/gallery/faces/horse.webp" alt="" width="34" height="34" />
+            Horse
+            <span className="face-switch" aria-hidden="true" />
+          </button>}
+        </div>}
         {loaded === 'failed' ? <div className="face-actions">
           <span role="alert">Couldn’t load this mask.</span>
           <button onClick={() => setRetry(value => value + 1)}>Try again</button>
@@ -552,6 +578,7 @@ export default function FaceFilters({ covered }: { covered: boolean }) {
         {!error && !unavailable && <p className="face-note">
           {count ? 'Hold still, then change your pose for the next one.' :
             armed ? 'The photo booth starts when it sees your face.' :
+            camera === 'cropped' && horse ? 'Move back a little to fit both of you.' :
             camera === 'cropped' ? 'Center your face or move back a little.' :
             live ? 'Try a smile, a wink or a raised eyebrow.' : 'Free, no sign-up. Your camera video stays on this device.'}
         </p>}

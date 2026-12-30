@@ -1,10 +1,12 @@
 import React, { act } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import Viewer from './Viewer';
 import catalog from './catalog.json';
 
 class ModelViewer extends HTMLElement {
   availableAnimations: string[] = [];
+  cameraOrbit = '';
+  cameraTarget = '';
   paused = true;
   jumpCameraToGoal() {}
   play() {
@@ -33,12 +35,14 @@ test('without WebGL the viewer explains instead of starting the 3D renderer', as
   expect(screen.getByAltText(catalog[0].title)).toBeVisible();
 });
 
-async function loadScene(animated: boolean, reduce = false) {
+async function loadScene(animated: boolean, reduce = false, slug = animated ? 'the-cave' : 'leviathan') {
   const motion = Object.assign(new EventTarget(), { matches: reduce });
   window.matchMedia = jest.fn().mockReturnValue(motion);
-  const item = catalog.find(piece => piece.slug === (animated ? 'the-cave' : 'leviathan'))!;
-  const {unmount} = render(<Viewer item={item} />);
-  const model = await screen.findByAltText<ModelViewer>(/interactive 3D model/);
+  const item = catalog.find(piece => piece.slug === slug)!;
+  const {container, unmount} = render(<Viewer item={item} />);
+  // The poster can share the exhibit’s alt text with the interactive element.
+  await waitFor(() => expect(container.querySelector('model-viewer')).toBeInTheDocument());
+  const model = container.querySelector<ModelViewer>('model-viewer')!;
   if (animated) model.availableAnimations = ['Firelight'];
   fireEvent.load(model);
   return {model, motion, unmount};
@@ -80,4 +84,29 @@ test('turning on reduced motion pauses a playing model', async () => {
   act(() => { motion.dispatchEvent(new Event('change')); });
   expect(model.paused).toBe(true);
   expect(control('Play animation')).toBeVisible();
+});
+
+test.each([false, true])('the tree returns to the front view with reduced motion %s', async reduce => {
+  const {model} = await loadScene(false, reduce, 'berkeleys-tree');
+  const jump = jest.spyOn(model, 'jumpCameraToGoal');
+  expect(model.cameraOrbit).toBe('0deg 75deg 0.62m');
+  expect(model.cameraTarget).toBe('0m 0.12m 0m');
+  expect(screen.queryByRole('button', {name: /animation/i})).toBeNull();
+  fireEvent.click(control('Profile'));
+  expect(model.cameraOrbit).toBe('52deg 83deg 0.62m');
+  expect(jump).toHaveBeenCalledTimes(reduce ? 1 : 0);
+  fireEvent.click(control('Berkeley'));
+  fireEvent.click(control('Reset view'));
+  expect(model.cameraOrbit).toBe('0deg 75deg 0.62m');
+  expect(model.cameraTarget).toBe('0m 0.12m 0m');
+  expect(control('The tree')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the Panopticon still cuts directly to and from the cell', async () => {
+  const {model} = await loadScene(false, false, 'panopticon');
+  const jump = jest.spyOn(model, 'jumpCameraToGoal');
+  fireEvent.click(control('From a cell'));
+  fireEvent.click(control('From above'));
+  fireEvent.click(control('Overview'));
+  expect(jump).toHaveBeenCalledTimes(2);
 });

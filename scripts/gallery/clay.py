@@ -475,3 +475,31 @@ def block(p, m, pos, w, d, h, r, b=0.04, n=8):
             for v, zz in rows
         ],
     )
+
+
+def glaze(obj, strength):
+    """Per-vertex translucent wash. One pigment value feeds the Blender
+    material and the mobile lighting ramp in both delivery formats."""
+    mesh = obj.data
+    strength = np.asarray(strength, dtype=np.float32)
+    data = np.column_stack((strength, strength, strength, np.ones_like(strength)))
+    mesh.color_attributes.new("Glaze", "FLOAT_COLOR", "POINT").data.foreach_set("color", data.ravel())
+    for mat in mesh.materials:
+        nt = mat.node_tree
+        if nt.nodes.get("Underglaze"):
+            continue
+        attr = nt.nodes.new("ShaderNodeVertexColor")
+        attr.name = "Underglaze"
+        attr.layer_name = "Glaze"
+        attr.location = (-462, 513)
+        color = nt.nodes["Principled BSDF"].inputs["Base Color"]
+        mult = nt.nodes.new("ShaderNodeMixRGB")
+        mult.blend_type = "MULTIPLY"
+        mult.location = (-212, 383)
+        if color.links:
+            nt.links.new(color.links[0].from_socket, mult.inputs[1])
+        else:
+            mult.inputs[1].default_value = color.default_value
+        nt.links.new(attr.outputs["Alpha"], mult.inputs[0])
+        nt.links.new(attr.outputs["Color"], mult.inputs[2])
+        nt.links.new(mult.outputs[0], color)

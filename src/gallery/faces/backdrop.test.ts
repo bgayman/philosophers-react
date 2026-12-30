@@ -4,12 +4,13 @@ import { createBackdrop } from './backdrop';
 const matchMedia = window.matchMedia;
 afterEach(() => { window.matchMedia = matchMedia; });
 
-function setup(reduceMotion = false) {
+function setup(reduceMotion = false, minZoom?: number) {
   window.matchMedia = jest.fn().mockReturnValue({ matches: reduceMotion });
   const plate = document.createElement('canvas');
   plate.width = 480;
   plate.height = 640;
   const set = new Group();
+  if (minZoom) set.userData.minZoom = minZoom;
   const backdrop = createBackdrop(set, plate);
   const render = jest.fn();
   const renderer = { render, domElement: plate } as unknown as WebGLRenderer;
@@ -89,5 +90,22 @@ test('the set and the person can be drawn separately so only the set is graded',
   backdrop.drawPerson(renderer);
   expect(drawn()).toBe(3);
   expect([set.visible, person.visible]).toEqual([true, true]);
+  backdrop.dispose();
+});
+
+test('a tall setting keeps the sides in view on a phone without changing the person layer', () => {
+  const { backdrop, plate, camera, person, renderer } = setup(false, .43);
+  plate.width = 390;
+  plate.height = 844;
+  backdrop.position(true, 0, 0);
+  backdrop.draw(renderer);
+  expect(camera.aspect / camera.zoom).toBeCloseTo(1);
+  camera.updateMatrixWorld();
+  const corner = person.localToWorld(new Vector3(.5, .5, 0)).project(camera);
+  expect(corner.x).toBeCloseTo(1);
+  expect(corner.y).toBeCloseTo(1);
+  plate.height = 1200;
+  backdrop.draw(renderer);
+  expect(camera.zoom).toBe(.43);
   backdrop.dispose();
 });

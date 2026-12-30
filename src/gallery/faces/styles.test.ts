@@ -66,6 +66,13 @@ describe('seating a photo on a postcard', () => {
     expect(y + .2 * dh).toBeCloseTo(.03 * 1128);
   });
 
+  test('a companion lower in the picture stays in it, for at most a little of the hair', () => {
+    const { y, dh } = seat(960, 960, ...card, { left: .1, right: .8, top: .2, bottom: .85, companion: 'left' });
+    expect(y + .85 * dh).toBeCloseTo(.97 * 1128);
+    const tall = seat(960, 960, ...card, { left: .1, right: .8, top: .02, bottom: .99, companion: 'left' });
+    expect(tall.y + .02 * tall.dh).toBeCloseTo(-.2 * 1128);
+  });
+
   test('a wide photo is slid to keep the mask in the middle, as far as the photo reaches', () => {
     const middle = seat(1280, 720, ...card, { left: .4, right: .6, top: .2, bottom: .7 });
     expect(middle.x + .5 * middle.dw).toBeCloseTo(864);

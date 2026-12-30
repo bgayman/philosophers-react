@@ -1,5 +1,5 @@
 import { waitFor } from '@testing-library/react';
-import { selfie, startCamera } from './camera';
+import { framed, selfie, startCamera } from './camera';
 
 const media = navigator.mediaDevices;
 const worker = window.Worker;
@@ -21,7 +21,7 @@ function setup() {
   video.play = jest.fn().mockResolvedValue(undefined);
   const viewfinder = document.createElement('div');
   Object.defineProperties(viewfinder, { clientWidth: { value: 300 }, clientHeight: { value: 400 } });
-  const callbacks = { viewfinder, useBackground: jest.fn(() => false), onAccess: jest.fn(), onStop: jest.fn(), onFrame: jest.fn() };
+  const callbacks = { viewfinder, useCutout: jest.fn(() => ''), onAccess: jest.fn(), onStop: jest.fn(), onFrame: jest.fn() };
   const terminate = jest.fn();
   const tracker = { terminate, onmessage: jest.fn(), postMessage: jest.fn() };
   window.Worker = jest.fn().mockReturnValue(tracker);
@@ -114,12 +114,12 @@ test('only shows frames in the requested background mode and releases every bitm
   await waitFor(() => expect(window.Worker).toHaveBeenCalledTimes(1));
   const frame = { close: jest.fn() };
   const matte = { close: jest.fn() };
-  callbacks.useBackground.mockReturnValue(true);
+  callbacks.useCutout.mockReturnValue('Background');
   tracker.onmessage({ data: { frame, face: null } });
   expect(callbacks.onFrame).not.toHaveBeenCalled();
   tracker.onmessage({ data: { frame, face: null, matte } });
   expect(callbacks.onFrame).toHaveBeenCalledWith(frame, null, matte);
-  callbacks.useBackground.mockReturnValue(false);
+  callbacks.useCutout.mockReturnValue('');
   tracker.onmessage({ data: { frame, face: null, matte } });
   tracker.onmessage({ data: { error: 'background' } });
   expect(callbacks.onStop).not.toHaveBeenCalled();
@@ -131,7 +131,7 @@ test('only shows frames in the requested background mode and releases every bitm
 
 test('a segmentation error stops the camera before showing the surroundings', async () => {
   const { video, callbacks, tracker, track } = setup();
-  callbacks.useBackground.mockReturnValue(true);
+  callbacks.useCutout.mockReturnValue('Background');
   startCamera(video, callbacks);
   await waitFor(() => expect(window.Worker).toHaveBeenCalledTimes(1));
   tracker.onmessage({ data: { error: 'background' } });
@@ -139,4 +139,14 @@ test('a segmentation error stops the camera before showing the surroundings', as
   expect(tracker.terminate).toHaveBeenCalledTimes(1);
   expect(callbacks.onFrame).not.toHaveBeenCalled();
   expect(callbacks.onStop).toHaveBeenCalledWith(expect.stringMatching(/turn off Background/));
+});
+
+test('a postcard mirrors the horse’s side along with the portrait', () => {
+  const canvas = document.createElement('canvas');
+  const focus = { left: .125, right: .75, top: 0, bottom: 1 };
+  expect(framed({ ...focus, companion: 'right' }, canvas, true)).toEqual({
+    left: .25, right: .875, top: 0, bottom: 1, companion: 'left',
+  });
+  expect(framed({ ...focus, companion: 'left' }, canvas, true).companion).toBe('right');
+  expect(framed(focus, canvas, true).companion).toBeUndefined();
 });

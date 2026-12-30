@@ -4,7 +4,7 @@ Each postcard back carries a stamp of the philosopher whose mask was used. The s
 
 ## How to roll them
 
-1. In Midjourney, run the Socrates prompt first and pick the result that looks most like a real engraved stamp. Rousseau uses ImageGen with the references below.
+1. In Midjourney, run the Socrates prompt first and pick the result that looks most like a real engraved stamp. Rousseau and Hegel use ImageGen with the references below.
 2. Use that image as the style reference for the others by adding `--sref <its URL>` to each prompt. This keeps the engraving and paper the same across the set while the ink colour changes.
 3. Upscale the chosen image for each and save it as `<id>.png` in `scripts/faces/stamps/`, at least 600 by 720 pixels. The ids are the mask ids used below.
 4. Make the bundled copy, 496 by 600: `cwebp -q 86 -resize 496 600 scripts/faces/stamps/<id>.png -o public/gallery/faces/stamps/<id>.webp`. If Midjourney drew perforations along an edge anyway, crop them off first (Rawls lost 24 pixels from the bottom).
@@ -111,4 +111,20 @@ Use the Hobbes stamp for the engraving style and the app’s Rousseau portrait f
 
 ```
 One single fine historic postage stamp portrait illustration printed edge-to-edge on ivory laid paper, straight-on upright 5:6 composition. Reference 1 is our example of the engraved intaglio style and scale ONLY. Reference 2 is our likeness reference, Jean-Jacques Rousseau. Create a highly recognizable engraved Rousseau as in image 2, an elegant clean-shaven man in his 50s in three quarter view turned a little toward the viewer's left. High forehead, powdered side rolls forming elegant soft curls over the ears, straight aquiline nose, thoughtful eyes, restrained hint of smile, plain dark 18th century coat and folded white cravat. Entire hair and bust within a tall engraved oval filling almost all the frame. Fine botanical ornament of willow leaves, small wildflowers and a few curling tendrils at the four corners replacing the animals and crown. Monochrome deep forest green ink on warm ivory. Very fine copperplate linework, intricate crosshatching and sharp engraved stipple, very crisp and bright legibility. No letters, no numerals, no inscription, no signature, no crown, no perforations, no postal marks, no mockup, absolutely no texture or background outside the paper. Thin ruled rectangular frame close to edges.
+```
+
+### Georg Wilhelm Friedrich Hegel (`hegel`)
+
+Use the Hobbes stamp for technique and Hegel’s portrait from the app for
+his likeness. The two ImageGen passes keep the engraving in Prussian blue
+and give the border its own owls and olive branches.
+
+```
+Use case: stylized-concept. One beautiful engraved postage stamp portrait of Georg Wilhelm Friedrich Hegel. Use input 1 for the exact techniques, framing, and scale of the stamp (ignore the sitter). Use input 2 as the identity reference for the portrait: Hegel in his mature years, clean shaven with pronounced brow, a high forehead, sparse swept bangs, silver hair over his ears, a deep contemplative gaze looking towards the left, small sideburns, white cravat and dark formal coat. Close head and shoulders within an oval vignette. A tiny Ionic palmette at the top center and a fine neoclassical fret in the outer border. Antique copperplate engraving printed in one ink only, very deep Prussian blue, on warm ivory textured paper with very subtle ink bleed. Precise fine cross-hatching and delicate expressive intaglio portraiture. Frame it upright, about 5:6 portrait aspect. The stamp art fills the entire image edge to edge. Rectangular straight outer edges, absolutely no text, letters or numerals anywhere, no simulated perforations, no postage cancellation, no watermark, no tilted paper, no surrounding background or drop shadow.
+```
+
+Edit the resulting engraving with this prompt.
+
+```
+Edit the supplied engraved Hegel stamp design with surgical precision. Preserve the existing likeness of Georg Wilhelm Friedrich Hegel, three-quarter view, position and scale, coat, cravat, hair, dark oval, cream paper, very precise dark Prussian blue banknote engraving and Greek-key border. Keep the top palmette and the entire frame uncropped at its current aspect ratio. Replace ALL FOUR little images of fish in the corner spandrels, and the wavy lines behind them. The NEW corner motifs should be antique line-engraved tiny classical Athenian owls with two round eyes and tiny folded wings in the two upper corners, and small crossed olive leaf sprigs in the two lower corners. Show each owl front-on, an understated heraldic emblem, small and simple. Surround these tiny engravings with delicate diamond guilloche on ivory. They must be much smaller than the head. It should remain an elegant 19th century postage stamp portrait with dark finely hatched ink outlines. No fish, no letters or words, no numbers, no watermark, no fake perforations, no postmark, no shadows, no external background. Preserve the entire rectangular print.
 ```

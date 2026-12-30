@@ -223,7 +223,7 @@ def long_case(w=15.4, d=9.35, h=1.45, r=1.65):
     inscription("THE TROLLEY PROBLEM", 6.69, 0.368, 0.029, z, fy - 0.012, space=1.24)
 
 
-def camera(az, el, span, target, aspect=1):
+def camera(az, el, span, target, aspect=1, distance=None):
     scene = c.scene
     if not scene.camera:
         camera = bpy.data.objects.new("Catalogue camera", bpy.data.cameras.new("Studio lens"))
@@ -233,7 +233,11 @@ def camera(az, el, span, target, aspect=1):
     camera.data.type = "ORTHO"
     camera.data.ortho_scale = span
     v = V((sin(rad(az)) * cos(rad(el)), -cos(rad(az)) * cos(rad(el)), sin(rad(el))))
-    camera.location = V(target) + v * 32
+    if distance:
+        # Match the gallery's perspective at the given distance and framing.
+        camera.data.type = "PERSP"
+        camera.data.lens = camera.data.sensor_width * distance / span
+    camera.location = V(target) + v * (distance or 32)
     camera.rotation_euler = (-v).to_track_quat("-Z", "Y").to_euler()
     camera.data.clip_end = 1000
     if sweep := scene.objects.get("Portrait backdrop"):
@@ -265,7 +269,7 @@ def portrait_studio(area, bg):
 def studio(name, view, metal=True):
     layer("90   •   Photography")
     scene = c.scene
-    portrait = name.endswith("Bust")
+    portrait = name.endswith("Bust") or name in ("owlOfMinerva", "berkeleysTree")
     scene.world = bpy.data.worlds.new("Softbox")
     scene.world.use_nodes = True
     bg = scene.world.node_tree.nodes.get("Background")

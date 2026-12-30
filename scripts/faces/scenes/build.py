@@ -181,9 +181,15 @@ if pitch:
 if "Pigment" in data.color_attributes:
     data.color_attributes.remove(data.color_attributes["Pigment"])
     data.color_attributes.active_color = data.color_attributes["Light"]
-# Keep the backs during baking for shadows, then omit permanently hidden
-# faces. backdrop.ts shows at most 1.25 by 1/.9 at unit distance. Round
-# both half-extents up and leave room for parallax and quantization.
+# Keep the backs for shadows, then omit permanently hidden faces. The
+# standard view is at most 1.25 by 1/.9 at unit distance. A taller set
+# can request a wider field of view for portrait phones in backdrop.ts.
+min_zoom = getattr(module, "MIN_ZOOM", 0.9)
+if hasattr(module, "MIN_ZOOM"):
+    scene["minZoom"] = min_zoom
+if hasattr(module, "PREVIEW_SPAN"):
+    scene["previewSpan"] = module.PREVIEW_SPAN
+vertical_limit = max(0.58, 0.5 / min_zoom + 0.02)
 bm = bmesh.new()
 bm.from_mesh(data)
 hidden = []
@@ -194,7 +200,7 @@ for f in bm.faces:
         or all(v.co.y < 0.1 for v in f.verts)
         or any(
             all(sign * v.co[axis] > factor * v.co.y + margin for v in f.verts)
-            for axis, factor, margin in [(0, 0.65, 0.35), (2, 0.58, 0.2)]
+            for axis, factor, margin in [(0, 0.65, 0.35), (2, vertical_limit, 0.2)]
             for sign in (-1, 1)
         )
     ):
@@ -223,6 +229,7 @@ bpy.ops.export_scene.gltf(
     export_format="GLB",
     export_vertex_color="ACTIVE",
     export_animations=False,
+    export_extras="minZoom" in scene or "previewSpan" in scene,
     export_texcoords=False,
     export_normals=False,
     export_materials="EXPORT",

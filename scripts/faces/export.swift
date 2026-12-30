@@ -4,8 +4,9 @@
 import AppKit
 import SceneKit
 
-guard CommandLine.arguments.count == 3 else {
-    print("Usage: swift export.swift <Models.scnassets> <output directory>")
+let horseOnly = CommandLine.arguments.count == 4 && CommandLine.arguments[3] == "--horse"
+guard CommandLine.arguments.count == 3 || horseOnly else {
+    print("Usage: swift export.swift <Models.scnassets> <output directory> [--horse]")
     exit(1)
 }
 let source = URL(fileURLWithPath: CommandLine.arguments[1])
@@ -36,9 +37,13 @@ func partName(_ node: SCNNode) -> String {
 
 // Bake the orientation and scale of each scene into its vertices. This also converts
 // Nietzsche's Z-up model to Y-up, and gives every part the same units (metres).
-func exportMask(_ scene: SCNScene) throws -> Data {
-    let root = scene.rootNode.childNode(withName: "Mask", recursively: true)!
-    let parts = root.childNodes.filter { $0.geometry != nil && !$0.isHidden }
+func exportMask(_ scene: SCNScene, horse: Bool) throws -> Data {
+    let root = scene.rootNode.childNode(withName: horse ? "Horse" : "Mask", recursively: true)!
+    // The companion has a baked-in pose and nested parts. Center it on the
+    // eyes as well, so we can turn it towards the wearer in the viewfinder.
+    if horse { root.simdOrientation = simd_quatf(angle: 0, axis: Point(0, 1, 0)) }
+    let children = horse ? root.childNodes(passingTest: { _, _ in true }) : root.childNodes
+    let parts = children.filter { $0.geometry != nil && !$0.isHidden }
     let eyes = parts.filter { ["eyeLeft", "eyeRight"].contains(partName($0)) }
     precondition(eyes.count == 2)
     let origin = (eyes[0].simdWorldPosition + eyes[1].simdWorldPosition) / 2
@@ -92,7 +97,7 @@ func exportMask(_ scene: SCNScene) throws -> Data {
             ] as JSON])
         }
         var part: JSON = ["name": partName(node), "mesh": meshes.count, "translation": xyz(node.simdWorldPosition - origin)]
-        if partName(node) == "face" {
+        if !horse && partName(node) == "face" {
             // The app specifies brow, beard and nostril movement in the original scene units.
             part["extras"] = ["metresPerUnit": root.simdScale.y]
         }
@@ -113,7 +118,7 @@ func xyzColumns(_ m: simd_float4x4) -> [Point] {
     [m.columns.0, m.columns.1, m.columns.2].map { Point($0.x, $0.y, $0.z) }
 }
 
-for (id, file) in masks {
+for (id, file) in horseOnly ? ["horse": "NietzchesHorse"] : masks {
     let scene = try SCNScene(url: source.appendingPathComponent(file + ".scn"))
-    try exportMask(scene).write(to: output.appendingPathComponent(id + ".gltf"))
+    try exportMask(scene, horse: horseOnly).write(to: output.appendingPathComponent(id + ".gltf"))
 }

@@ -43,13 +43,11 @@ function canRender() {
 
 function pointAt(el: Model, view: Shot, instant = false) {
   el.cameraTarget = view.target ? view.target.map(n => n / 100 + 'm').join(' ') : 'auto auto auto';
-  // A view inside a room needs a fixed physical position across aspect ratios.
-  const inside = view.distanceCm !== undefined;
+  // A measured camera distance keeps close-ups consistent across screen sizes.
   const distance = view.distanceCm === undefined ? (100 / view.zoom) + '%' : (view.distanceCm / 100) + 'm';
   el.fieldOfView = (view.fov ?? 28) + 'deg';
   el.cameraOrbit = view.az + 'deg ' + (90 - view.el) + 'deg ' + distance;
-  // Cut directly between interior and exterior so the camera never flies through a wall.
-  if (inside || instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches) el.jumpCameraToGoal();
+  if (instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches) el.jumpCameraToGoal();
 }
 
 // The two readings are aligned at a fixed elevation. Keep the sculpture
@@ -161,6 +159,10 @@ export default function Viewer({item}: {item: Exhibit}) {
         ar: '', 'ar-modes': 'webxr scene-viewer quick-look', 'ios-src': assetURL(item, 'usdz'),
         'ar-placement': 'floor', 'loading': 'eager',
       };
+      if (item.file === 'berkeleysTree') {
+        attributes['interpolation-decay'] = '120';
+        attributes['shadow-intensity'] = '0.63';
+      }
       if (isTurn) {
         Object.assign(attributes, {
           'disable-zoom': '', 'disable-pan': '', 'interpolation-decay': '120',
@@ -188,7 +190,7 @@ export default function Viewer({item}: {item: Exhibit}) {
       const icon = document.createElement('span');
       icon.className = 'gallery-ar-icon';
       icon.setAttribute('aria-hidden', 'true');
-      button.append(icon, item.file === 'sisyphus' ? 'View in AR' : 'View in your space');
+      button.append(icon, item.file === 'sisyphus' || item.file === 'berkeleysTree' ? 'View in AR' : 'View in your space');
       el.appendChild(button);
       mount.replaceChildren(el);
       pointAt(el,item.views[0]);
@@ -223,7 +225,11 @@ export default function Viewer({item}: {item: Exhibit}) {
   const select = (i: number) => {
     if (turn.current) return turn.current.aim(i*180);
     setActive(i);
-    if (model.current) pointAt(model.current,item.views[i],current.distanceCm !== undefined);
+    // Skip the fly-through when a camera moves across the prison wall.
+    const next: Shot = item.views[i];
+    const acrossWall = item.file === 'panOpticon' &&
+      (current.distanceCm !== undefined || next.distanceCm !== undefined);
+    if (model.current) pointAt(model.current, next, acrossWall);
   };
   const ready = state === 'ready';
   return (

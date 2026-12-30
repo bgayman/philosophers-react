@@ -1,6 +1,8 @@
 // What each philosopher's postcard says: the front headline, the postmark, the
 // signature, and a note in their voice that the sender can keep or rewrite.
 type Card = { short: string; sign: string; headline: string; postmark: [string, string]; message: string;
+  // What the note says instead when a companion is in the picture.
+  together?: string;
   // Who the card is addressed to, one entry per ruled line.
   address: string[] };
 
@@ -10,6 +12,7 @@ export const cards: Record<string, Card> = {
     address: ['The Jury of 501', 'The People’s Court', 'Athens', '(no hard feelings)'] },
   nietzsche: { short: 'Nietzsche', sign: 'Fritz', headline: 'LAKE SILS', postmark: ['SILS', 'MARIA'],
     message: 'Walked six hours round the lake and had one good idea. Then the same idea came round again. And again. The thin air suits me.',
+    together: 'Walked six hours round the lake with a horse. He agreed with everything. Finally, a reader.',
     address: ['Whoever Finds This', 'Beyond Good & Evil', '6,000 Feet Above Everyone', '(return to sender, eternally)'] },
   debeauvoir: { short: 'De Beauvoir', sign: 'Simone', headline: 'THE SALON', postmark: ['PARIS', 'SALON'],
     message: 'Everyone here has an opinion on how I should live. I have taken notes and intend to ignore all of them. Come and argue.',
@@ -53,4 +56,7 @@ export const cards: Record<string, Card> = {
   rousseau: { short: 'Rousseau', sign: 'Jean-Jacques', headline: 'ÎLE SAINT-PIERRE', postmark: ['BIENNE', 'SUISSE'],
     message: 'Man is born free, and everywhere he is in chains. Except here. Here he is in a boat, with a sandwich.',
     address: ['Society', 'Paris', '(we’re not speaking)', '(has it asked about me?)'] },
+  hegel: { short: 'Hegel', sign: 'Georg', headline: 'BERLIN', postmark: ['BERLIN', 'PREUSSEN'],
+    message: 'The owl insisted on waiting until dusk. We now understand perfectly why we missed the last post.',
+    address: ['My Morning Self', 'Unter den Linden', 'Berlin', '(with the benefit of hindsight)'] },
 };

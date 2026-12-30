@@ -1,8 +1,8 @@
 #!/bin/zsh
 # Build in an output folder. Pass a checkout as the last argument to install locally.
 set -euo pipefail
-if (( $# < 2 || $# > 3 )) || [[ "$1" != (blackSwan|trolleyProblem|rousseauBust) ]]; then
-  print -u2 "Usage: build.zsh {blackSwan|trolleyProblem|rousseauBust} output-directory [website-checkout]"
+if (( $# < 2 || $# > 3 )) || [[ "$1" != (blackSwan|trolleyProblem|rousseauBust|owlOfMinerva|berkeleysTree) ]]; then
+  print -u2 "Usage: build.zsh {blackSwan|trolleyProblem|rousseauBust|owlOfMinerva|berkeleysTree} output-directory [website-checkout]"
   exit 2
 fi
 src=${0:A:h}

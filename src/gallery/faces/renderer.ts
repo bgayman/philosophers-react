@@ -5,10 +5,12 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { createRig, Face, fitFace } from './rig';
+import type { Box } from './camera';
 import { pipeSmoke } from './pipe';
 import { createBackdrop } from './backdrop';
 import { createLook } from './look';
 import { createLookPass } from './lookPass';
+import { createShoulder } from './shoulder';
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
@@ -55,6 +57,13 @@ export function createRenderer(canvas: HTMLCanvasElement, plate: HTMLCanvasEleme
   let bounds: Box3;
   let smoke: ReturnType<typeof pipeSmoke> | undefined;
   let tracking = false;
+  let companion: Group | undefined;
+  let shoulder: ReturnType<typeof createShoulder> | undefined;
+  let side = 1;
+  let drop = 0;
+  const chin = new Vector3();
+  const portrait = new Box3();
+  const center = new Vector3();
   let backdrop: ReturnType<typeof createBackdrop> | undefined;
 
   // Grade the 3D layers to match the camera while it runs. ?look=off turns
@@ -81,6 +90,55 @@ export function createRenderer(canvas: HTMLCanvasElement, plate: HTMLCanvasEleme
     if (signal.aborted) return release(set);
     backdrop = createBackdrop(set, plate);
     tracking = false;
+  }
+
+  // The horse shares the lights and depth buffer, but has its own pivot.
+  // Its eyes and muzzle must stay independent of the wearer's expressions.
+  async function horse(show: boolean, signal: AbortSignal) {
+    if (companion) {
+      scene.remove(companion);
+      release(companion);
+      if (shoulder) {
+        scene.remove(shoulder.shade);
+        shoulder.dispose();
+      }
+      companion = shoulder = undefined;
+    }
+    if (!show) return;
+    const model = await load('horse', signal);
+    if (signal.aborted) return release(model);
+    model.traverse(part => {
+      if (part instanceof Mesh) part.castShadow = part.receiveShadow = true;
+    });
+    shoulder = createShoulder(model);
+    scene.add(model, shoulder.shade);
+    companion = model;
+    tracking = false;
+  }
+
+  function beside(x: number, y: number, side: number, size: number, yaw: number) {
+    if (!companion) return;
+    companion.scale.setScalar(size);
+    companion.position.set(x + side * (.064 + .066 * size), y + .042 * size, -.052);
+    companion.rotation.set(.035, -.16 * side + yaw * .08, .125 * side, 'YXZ');
+  }
+
+  // Lower the horse until its chin rests on the wearer's shoulder. The reach is
+  // limited, so in a close-up it stays beside the mask instead of leaving the picture.
+  function rest(width: number, height: number, x: number, y: number, scale: number, size: number) {
+    if (!companion || !shoulder) return;
+    companion.updateMatrixWorld();
+    chin.set(0, -.163, 0).applyMatrix4(companion.matrixWorld);
+    const column = (x + chin.x * scale) / width, half = .035 * size * scale / width;
+    const top = shoulder.ledge(column - half, column + half);
+    const gap = top === undefined ? 0 : chin.y - ((1 - top) * height - y) / scale + .014 * size;
+    const target = Math.max(0, Math.min(.17, gap));
+    drop += (target - drop) * (tracking ? .25 : 1);
+    companion.position.y -= drop;
+    companion.updateMatrixWorld();
+    shoulder.shade.visible = top !== undefined && Math.abs(gap - drop) < .03;
+    shoulder.shade.scale.setScalar(size);
+    shoulder.shade.position.set(chin.x, chin.y - drop - .004 * size, companion.position.z - .06 * size);
   }
 
   // Reuse one WebGL context. The room uses perspective, while the mask is
@@ -134,11 +192,18 @@ export function createRenderer(canvas: HTMLCanvasElement, plate: HTMLCanvasEleme
     const width = Math.round(1024 * Math.min(1, aspect));
     const height = Math.round(1024 / Math.max(1, aspect));
     backdrop?.position(false, .2 * Math.sin(angle), 0);
-    const span = (backdrop ? .67 : .793) * Math.min(width, height);
+    if (companion) {
+      shoulder?.update(undefined, width, height);
+      beside(0, 0, -1, .9, angle);
+      const scale = Math.min(width, height) * (backdrop ? .76 : .85) / .31;
+      draw(width, height, width / 2 + .056 * scale, height / 2 + .006 * scale, scale);
+      return;
+    }
+    const span = (backdrop?.previewSpan ?? .793) * Math.min(width, height);
     draw(width, height, width / 2, height / 2, span / Math.max(size.x, size.y, size.z));
   }
 
-  function track(face: Face | null, width: number, height: number, frame?: ImageBitmap) {
+  function track(face: Face | null, width: number, height: number, frame?: ImageBitmap, matte?: ImageBitmap) {
     if (pass && frame) {
       // Animate the grain once per camera frame, so a photo matches the viewfinder.
       if (!still) seed = (seed + 1) % 256;
@@ -159,13 +224,30 @@ export function createRenderer(canvas: HTMLCanvasElement, plate: HTMLCanvasEleme
     rig.show(face.weights);
     smoke?.update();
     backdrop?.position(true, (position.x / width - .5) * .55, (position.y / height - .5) * .26);
+    portrait.copy(bounds);
+    if (companion) {
+      // Pick the roomier shoulder when the face appears, then hold that
+      // side through head turns. Camera right is left in the mirrored photo.
+      bounds.getCenter(center).applyQuaternion(pivot.quaternion);
+      const left = position.x / scale + center.x;
+      const right = width / scale - left;
+      if (!tracking) side = right + .025 >= left ? 1 : -1;
+      const room = side > 0 ? right : left;
+      const size = Math.max(.4, Math.min(.9, (room - .064) / .175));
+      beside(center.x, center.y, side, size, pivot.rotation.y);
+      shoulder?.update(matte, width, height);
+      if (matte) rest(width, height, position.x, position.y, scale, size);
+      companion.updateMatrixWorld();
+      // The body runs on past the bottom of the picture. Only the head has to fit.
+      for (const part of companion.children) if (part.name !== 'Body') portrait.expandByObject(part);
+    }
     draw(width, height, position.x, position.y, scale);
     tracking = true;
     // Suggest reframing if an edge of the mask is well outside the shot.
     // A small margin allows for head rotation and minor tracking jitter.
     const margin = .06 * (bounds.max.y - bounds.min.y);
-    return bounds.min.x + margin < camera.left || bounds.max.x - margin > camera.right ||
-      bounds.min.y + margin < camera.bottom || bounds.max.y - margin > camera.top;
+    return portrait.min.x + margin < camera.left || portrait.max.x - margin > camera.right ||
+      portrait.min.y + margin < camera.bottom || portrait.max.y - margin > camera.top;
   }
 
   async function select(id: string, signal: AbortSignal) {
@@ -187,13 +269,14 @@ export function createRenderer(canvas: HTMLCanvasElement, plate: HTMLCanvasEleme
     tracking = false;
   }
 
-  return { select, background, preview, track,
+  return { select, background, horse, preview, track,
     /** Where the mask sits in the picture while tracking, as fractions of its width and height from the top left. */
-    box() {
+    box(): Box | undefined {
       if (!tracking) return undefined;
       const w = camera.right - camera.left, h = camera.top - camera.bottom;
-      return { left: (bounds.min.x - camera.left) / w, right: (bounds.max.x - camera.left) / w,
-        top: (camera.top - bounds.max.y) / h, bottom: (camera.top - bounds.min.y) / h };
+      return { left: (portrait.min.x - camera.left) / w, right: (portrait.max.x - camera.left) / w,
+        top: (camera.top - portrait.max.y) / h, bottom: (camera.top - portrait.min.y) / h,
+        companion: companion ? (side > 0 ? 'right' : 'left') : undefined };
     },
     capture() {
       // WebGL may have discarded the drawing buffer since the last frame.
@@ -203,6 +286,8 @@ export function createRenderer(canvas: HTMLCanvasElement, plate: HTMLCanvasEleme
     },
     dispose() {
       if (rig) release(rig.model);
+      if (companion) release(companion);
+      shoulder?.dispose();
       clearBackground();
       smoke?.dispose();
       pass?.dispose();
